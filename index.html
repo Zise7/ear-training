@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d13">
+<meta name="description" content="기타·피아노 소리로 코드진행(가요 머니코드), 3화음, 세븐스코드, 인터벌을 연습하는 오프라인 청음 훈련 앱.">
+<title>청음연습 — Ear Training</title>
+<link rel="manifest" href="./manifest-v1.webmanifest?v=1">
+<link rel="icon" type="image/svg+xml" href="./et-icon.svg?v=1">
+<link rel="icon" type="image/png" sizes="192x192" href="./et-icon-192.png?v=1">
+<link rel="apple-touch-icon" href="./et-apple-touch-icon.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="청음연습">
+<style>
+  :root{
+    --bg:#0a0d13;
+    --surface:#121722;
+    --surface-2:#171e2c;
+    --surface-3:#1e283a;
+    --border:rgba(255,255,255,.08);
+    --border-strong:rgba(255,255,255,.15);
+    --text:#eef3fa;
+    --muted:#96a3b8;
+    --faint:#6c7a90;
+    --accent:#f6b73c;
+    --accent-2:#ffd77a;
+    --accent-ink:#1a1203;
+    --teal:#39d5c0;
+    --good:#35d39b;
+    --bad:#ff6b6b;
+    --radius:18px;
+    --radius-sm:12px;
+    --shadow:0 20px 55px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  body{
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(1100px 560px at 85% -8%, rgba(57,213,192,.10), transparent 62%),
+      radial-gradient(900px 520px at -5% 0%, rgba(246,183,60,.09), transparent 58%);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  h1,h2,h3,p{margin:0}
+
+  .app{max-width:1180px;margin:0 auto;padding:0 20px 34px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 0 12px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand-logo{
+    width:44px;height:44px;border-radius:13px;flex:none;
+    background:linear-gradient(140deg,#ffd166,#eda01f 70%,#d98b1b);
+    color:#1a1203;display:grid;place-items:center;
+    box-shadow:0 10px 24px rgba(246,183,60,.26),inset 0 2px 0 rgba(255,255,255,.4);
+  }
+  .brand h1{font-size:21px;letter-spacing:-.02em;line-height:1.15}
+  .brand p{font-size:12px;color:var(--muted);letter-spacing:.03em;margin-top:2px}
+  .top-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .seg{display:inline-flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px}
+  .seg button{
+    border:0;background:transparent;color:var(--muted);
+    padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+    transition:background .15s,color .15s,box-shadow .15s;
+  }
+  .seg button:hover{color:var(--text)}
+  .seg button.active{background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 10px rgba(246,183,60,.25)}
+  .seg.seg-teal button.active{background:var(--teal);color:#03211d;box-shadow:0 3px 10px rgba(57,213,192,.25)}
+  .vol{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 12px;color:var(--muted)}
+  .vol input[type=range]{width:96px;accent-color:var(--accent);cursor:pointer}
+  .vol .vol-val{font-size:11.5px;font-weight:700;min-width:18px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:6px;margin-top:4px}
+  .tab{
+    border:0;background:transparent;color:var(--muted);border-radius:12px;
+    padding:12px 10px;font-size:15px;font-weight:800;letter-spacing:-.01em;
+    display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+    transition:background .15s,color .15s,box-shadow .15s;
+  }
+  .tab .tab-ico{display:inline-flex;flex:none;opacity:.9}
+  .tab:hover{color:var(--text);background:rgba(255,255,255,.045)}
+  .tab.active{background:linear-gradient(180deg,#223049,#182136);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 8px 18px rgba(0,0,0,.28)}
+  .tab.active .tab-ico{color:var(--accent)}
+
+  /* ---------- stat bar ---------- */
+  .statbar{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .stat{
+    flex:1 1 150px;min-width:0;background:var(--surface);border:1px solid var(--border);
+    border-radius:14px;padding:9px 14px;display:flex;flex-direction:column;justify-content:center;gap:1px;
+  }
+  .stat-label{font-size:10.5px;font-weight:800;letter-spacing:.09em;color:var(--faint);text-transform:uppercase}
+  .stat-val{display:flex;align-items:baseline;gap:4px;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .stat-val .slash{color:var(--faint);font-weight:700}
+  .stat-val .stat-unit{font-size:12px;color:var(--muted);font-weight:700}
+  .stat-val .stat-sub{font-size:12px;color:var(--muted);font-weight:700;margin-left:2px}
+  .stat-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);
+    padding:10px 16px;border-radius:12px;font-size:14px;font-weight:800;letter-spacing:-.01em;
+    white-space:nowrap;transition:background .15s,border-color .15s,transform .12s,filter .15s;
+  }
+  .btn:hover:not(:disabled){background:var(--surface-3);border-color:rgba(255,255,255,.22)}
+  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn:disabled{opacity:.42;cursor:not-allowed}
+  .btn-sm{padding:8px 13px;font-size:13px;border-radius:11px}
+  .btn-primary{background:linear-gradient(180deg,#ffc655,#f1aa2a);border-color:transparent;color:var(--accent-ink);box-shadow:0 10px 24px rgba(246,183,60,.22)}
+  .btn-primary:hover:not(:disabled){background:linear-gradient(180deg,#ffd06b,#f5b23c);filter:none}
+  .btn-ghost{background:transparent}
+  .btn-danger{color:#ff9d9d}
+  .btn-danger:hover:not(:disabled){background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.4)}
+  .btn-on{background:rgba(57,213,192,.14);border-color:rgba(57,213,192,.45);color:#8ef2e6}
+  .btn-clean{padding:8px 12px;font-size:12.5px;border-radius:999px;background:rgba(57,213,192,.07);border:1px dashed rgba(57,213,192,.4);color:#8ee9dd}
+  .btn-clean:hover{background:rgba(57,213,192,.14)}
+  .btn-hint{padding:6px 12px;font-size:12.5px;border-radius:999px;background:rgba(255,255,255,.035);border:1px dashed var(--border-strong);color:var(--muted);font-weight:700}
+  .btn-hint:hover{color:var(--text);border-color:rgba(255,255,255,.28)}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:18px;margin-top:16px;align-items:start}
+  .layout > *{min-width:0}
+  .card{
+    background:linear-gradient(180deg,rgba(24,31,46,.94),rgba(17,22,33,.96));
+    border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+  }
+  .side{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+  /* ---------- question card ---------- */
+  .question-card{padding:20px 26px 24px;display:flex;flex-direction:column;gap:14px;min-height:560px;min-width:0}
+  .q-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:26px}
+  .q-num{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.05em}
+  .chip{font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;background:rgba(57,213,192,.13);color:#84f1e3;border:1px solid rgba(57,213,192,.24);white-space:nowrap}
+  .chip-key{background:rgba(246,183,60,.13);color:#ffd57a;border-color:rgba(246,183,60,.3)}
+  .chip-review{background:rgba(255,107,107,.13);color:#ffa3a3;border-color:rgba(255,107,107,.3)}
+  .q-prompt{font-size:21px;font-weight:800;text-align:center;letter-spacing:-.02em;line-height:1.35;margin-top:2px}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0 0}
+  .orb-wrap{position:relative;width:104px;height:104px;display:grid;place-items:center}
+  .orb-ring{position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(246,183,60,.4);opacity:0;pointer-events:none}
+  .orb-ring2{inset:-16px;border-color:rgba(246,183,60,.22)}
+  .play-orb{
+    position:relative;width:100%;height:100%;border-radius:50%;border:0;
+    background:radial-gradient(circle at 34% 28%,#ffe08a,#f2ad30 54%,#c9831b);
+    color:#1a1203;display:grid;place-items:center;
+    box-shadow:0 18px 40px rgba(240,169,43,.28),inset 0 2px 0 rgba(255,255,255,.42);
+    transition:transform .15s,box-shadow .15s;
+  }
+  .play-orb:hover{transform:scale(1.045);box-shadow:0 22px 46px rgba(240,169,43,.36),inset 0 2px 0 rgba(255,255,255,.42)}
+  .play-orb:active{transform:scale(.97)}
+  .play-orb svg{width:38px;height:38px;margin-left:4px}
+  .playing .orb-ring{animation:ringPulse 1.7s ease-out infinite}
+  .playing .orb-ring2{animation:ringPulse 1.7s ease-out .45s infinite}
+  @keyframes ringPulse{0%{transform:scale(.94);opacity:.85}100%{transform:scale(1.32);opacity:0}}
+  .wave{display:flex;align-items:center;gap:4px;height:20px}
+  .wave i{display:block;width:3px;height:5px;border-radius:2px;background:var(--faint);transition:background .15s}
+  .playing .wave i{background:var(--accent);animation:waveBounce .9s ease-in-out infinite}
+  .playing .wave i:nth-child(2){animation-delay:.12s}
+  .playing .wave i:nth-child(3){animation-delay:.24s}
+  .playing .wave i:nth-child(4){animation-delay:.36s}
+  .playing .wave i:nth-child(5){animation-delay:.48s}
+  @keyframes waveBounce{0%,100%{height:5px}50%{height:18px}}
+  .play-status{font-size:13px;font-weight:700;color:var(--muted);text-align:center;min-height:20px;letter-spacing:.01em;transition:color .15s}
+  .play-status[data-kind="clean"]{color:#82f0e2}
+  .play-status[data-kind="play"]{color:var(--accent-2)}
+  .listen-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+  /* ---------- choices ---------- */
+  .answer{margin-top:2px;min-width:0}
+  .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:640px;margin:0 auto;width:100%}
+  @media (min-width:760px){
+    .choices.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:860px}
+  }
+  @media (max-width:600px){
+    .choices.cols-long{grid-template-columns:1fr}
+  }
+  .choice{
+    position:relative;display:flex;align-items:center;gap:10px;text-align:left;min-width:0;
+    background:var(--surface-2);border:1px solid var(--border-strong);border-radius:14px;
+    padding:11px 13px;min-height:54px;font-weight:700;color:var(--text);
+    transition:border-color .14s,background .14s,transform .12s;
+  }
+  .choice:hover:not(:disabled){border-color:rgba(246,183,60,.6);background:#1e2940;transform:translateY(-1px)}
+  .choice:disabled{cursor:default}
+  .choice .key{
+    flex:none;width:24px;height:24px;border-radius:8px;background:rgba(255,255,255,.07);
+    display:grid;place-items:center;font-size:11.5px;font-weight:800;color:var(--muted);
+  }
+  .choice .c-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .choice .c-label{font-size:15px;line-height:1.28;font-weight:800;overflow-wrap:anywhere}
+  .choice .c-sub{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.3}
+  .choice.correct{border-color:var(--good);background:rgba(53,211,155,.12);box-shadow:0 0 0 1px rgba(53,211,155,.28) inset}
+  .choice.correct .key{background:rgba(53,211,155,.25);color:#9ff5d0}
+  .choice.wrong{border-color:var(--bad);background:rgba(255,107,107,.1)}
+  .choice.wrong .key{background:rgba(255,107,107,.25);color:#ffc0c0}
+
+  /* ---------- subjective input ---------- */
+  .input-form{display:flex;flex-direction:column;gap:9px;max-width:640px;margin:0 auto;width:100%;min-width:0}
+  .input-row{display:flex;gap:8px;min-width:0}
+  .answer-input{
+    flex:1 1 0;width:0;min-width:0;background:#0c111b;border:1.5px solid var(--border-strong);
+    border-radius:14px;padding:13px 15px;font-size:17px;font-weight:700;letter-spacing:.02em;
+    color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  .answer-input::placeholder{color:var(--faint);font-weight:500;font-size:13.5px;letter-spacing:0}
+  .answer-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(246,183,60,.16)}
+  .answer-input:disabled{opacity:.75}
+  .hint-toggle-row{display:flex;justify-content:center}
+  .hint-panel{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .degree-pad{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .degree-btn{
+    background:var(--surface-2);border:1px solid var(--border-strong);border-radius:10px;
+    padding:9px 13px;font-weight:800;font-size:14px;min-width:44px;color:var(--text);
+    transition:border-color .14s,color .14s,background .14s;
+  }
+  .degree-btn:hover{border-color:var(--accent);color:var(--accent-2);background:#1e2940}
+  .degree-btn.util{font-size:12px;color:var(--muted);font-weight:700;padding:9px 11px}
+  .input-help{font-size:12px;color:var(--faint);line-height:1.65;text-align:center}
+  .input-help b{color:#c7d3e3;font-weight:700}
+
+  /* ---------- feedback ---------- */
+  .feedback{
+    border-radius:16px;padding:15px 18px;border:1px solid var(--border);
+    background:var(--surface-2);display:flex;flex-direction:column;gap:8px;
+    max-width:760px;margin:0 auto;width:100%;animation:rise .18s ease-out;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .feedback.ok{background:linear-gradient(180deg,rgba(53,211,155,.15),rgba(53,211,155,.045));border-color:rgba(53,211,155,.36)}
+  .feedback.bad{background:linear-gradient(180deg,rgba(255,107,107,.13),rgba(255,107,107,.04));border-color:rgba(255,107,107,.34)}
+  .fb-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
+  .fb-icon{
+    flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    font-size:14px;font-weight:900;
+  }
+  .feedback.ok .fb-icon{background:rgba(53,211,155,.25);color:#8ff3c8}
+  .feedback.bad .fb-icon{background:rgba(255,107,107,.25);color:#ffb3b3}
+  .fb-title{font-size:17px;font-weight:800}
+  .fb-answer{font-size:16.5px;font-weight:800;margin-left:auto;text-align:right;overflow-wrap:anywhere}
+  .fb-answer b{color:var(--accent-2)}
+  .fb-answer .fb-sub{font-size:12.5px;color:var(--muted);font-weight:700;margin-left:4px}
+  .fb-detail{display:flex;flex-direction:column;gap:3px;font-size:13.5px;line-height:1.55;color:#cdd8e7}
+  .fb-detail b{color:#f2f6fb}
+  .fb-detail .accent{color:var(--accent-2);font-weight:700}
+  .fb-detail .muted{color:var(--muted);font-weight:600}
+  .fb-your b{color:#ffc2c2}
+  .fb-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:2px}
+
+  /* ---------- settings ---------- */
+  .settings-card{padding:4px 16px 10px}
+  .settings-card summary{
+    list-style:none;cursor:pointer;user-select:none;
+    display:flex;align-items:center;gap:8px;padding:12px 0 10px;font-weight:800;font-size:15px;
+  }
+  .settings-card summary::-webkit-details-marker{display:none}
+  .settings-card summary::after{content:"▾";color:var(--muted);transition:transform .2s;margin-left:2px;font-size:13px}
+  .settings-card details[open] summary::after{transform:rotate(180deg)}
+  .settings-card details[open] summary{border-bottom:1px solid var(--border);margin-bottom:2px}
+  .summary-hint{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);padding:3px 9px;border-radius:999px}
+  .settings-body{padding-bottom:4px}
+  .set-group{padding:12px 0;border-bottom:1px solid var(--border)}
+  .set-group:last-child{border-bottom:0;padding-bottom:4px}
+  .set-title{font-size:11px;font-weight:800;letter-spacing:.09em;color:var(--faint);text-transform:uppercase;margin-bottom:7px}
+  .set-note{font-size:11.5px;color:var(--faint);margin-top:6px;line-height:1.45}
+  .range-row{display:flex;align-items:center;gap:10px}
+  .range-row input[type=range]{flex:1;min-width:0;accent-color:var(--accent);cursor:pointer}
+  .range-val{font-size:12px;font-weight:800;color:var(--muted);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+  .checks{display:flex;flex-direction:column;gap:4px}
+  .check{
+    display:flex;align-items:flex-start;gap:9px;padding:5px 7px;border-radius:9px;
+    background:rgba(255,255,255,.025);border:1px solid transparent;cursor:pointer;transition:background .12s;
+  }
+  .check:hover{background:rgba(255,255,255,.055)}
+  .check input{accent-color:var(--accent);width:15px;height:15px;margin:2px 0 0;flex:none;cursor:pointer}
+  .check .ck-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .check .ck-main{font-size:13px;font-weight:700;line-height:1.32;overflow-wrap:anywhere}
+  .check .ck-sub{font-size:11px;color:var(--muted);font-weight:500;line-height:1.35}
+  .seg-sm{display:flex;flex-wrap:nowrap;background:var(--surface-2);width:100%;padding:3px}
+  .seg-sm button{flex:1 1 auto;padding:7px 8px;font-size:12.5px;justify-content:center}
+  .seg-sm.seg-wrap{flex-wrap:wrap}
+  .seg-sm.seg-wrap button{flex:1 1 42%}
+  .settings-body .seg{display:flex}
+  .settings-body .seg button{min-width:0}
+
+  /* ---------- wrong notes ---------- */
+  .wrong-card{padding:14px 16px 14px}
+  .card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .card-head h2{font-size:15px;font-weight:800}
+  .badge{margin-left:auto;font-size:11px;font-weight:800;color:#ffb3b3;background:rgba(255,107,107,.14);border:1px solid rgba(255,107,107,.28);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
+  .wrong-list{display:flex;flex-direction:column;gap:7px;max-height:290px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+  .wrong-list::-webkit-scrollbar{width:6px}
+  .wrong-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:6px}
+  .wrong-item{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid var(--border)}
+  .wi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .wi-mode{font-size:10.5px;font-weight:800;color:var(--teal);letter-spacing:.05em}
+  .wi-time{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .wi-line{font-size:12px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+  .wi-colloc .wi-q{color:#c9d4e4}
+  .wi-line b.right-ans{color:#7ce8bb;font-weight:800}
+  .wi-line s.wrong-ans{color:#ff9c9c;text-decoration-color:rgba(255,107,107,.55)}
+  .wi-sub{color:var(--faint);font-size:11.5px}
+  .empty{font-size:12.5px;color:var(--faint);line-height:1.6;text-align:center;padding:10px 4px 12px}
+
+  .foot{text-align:center;font-size:11.5px;color:var(--faint);margin-top:22px;line-height:1.6}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);
+    background:#243149;border:1px solid rgba(255,255,255,.16);color:var(--text);
+    padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;
+    box-shadow:0 14px 34px rgba(0,0,0,.5);opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:980px){
+    .layout{grid-template-columns:1fr}
+    .question-card{min-height:0}
+  }
+  @media (max-width:720px){
+    .app{padding:0 14px 28px}
+    .topbar{padding:14px 0 10px;gap:10px}
+    .brand-logo{width:38px;height:38px;border-radius:11px}
+    .brand h1{font-size:18px}
+    .brand p{display:none}
+    .top-controls{width:100%;gap:7px}
+    .seg button{padding:7px 10px;font-size:12.5px}
+    .vol{flex:1 1 96px;justify-content:center;min-width:0;padding:5px 10px}
+    .vol input[type=range]{width:70px}
+    .tabs{gap:4px;padding:5px;border-radius:14px}
+    .tab{padding:10px 4px;font-size:13px;gap:5px}
+    .tab .tab-ico{display:none}
+    .statbar{gap:8px}
+    .stat{flex:1 1 92px;padding:8px 10px;border-radius:12px}
+    .stat-val{font-size:16px}
+    .stat-val .stat-sub{font-size:10.5px}
+    .stat-actions{flex:1 1 100%;justify-content:flex-end;margin-left:0}
+    .question-card{padding:15px 14px 18px;gap:12px;border-radius:16px}
+    .q-prompt{font-size:18px}
+    .orb-wrap{width:88px;height:88px}
+    .play-orb svg{width:32px;height:32px}
+    .listen-row{gap:6px}
+    .listen-row .btn{padding:9px 12px;font-size:13px;border-radius:11px}
+    .btn-clean{padding:8px 10px;font-size:12px}
+    .choices{gap:8px}
+    .choice{padding:10px 10px;min-height:50px;gap:8px}
+    .choice .c-label{font-size:14px}
+    .choice .key{width:22px;height:22px}
+    .feedback{padding:13px 14px}
+    .fb-answer{font-size:15px}
+    .fb-actions .btn{flex:1 1 auto}
+    .wrong-card{padding:12px 14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 14a8 8 0 0 1 16 0"/>
+          <rect x="2.4" y="13" width="4.6" height="7.2" rx="2.1" fill="currentColor" stroke="none"/>
+          <rect x="17" y="13" width="4.6" height="7.2" rx="2.1" fill="currentColor" stroke="none"/>
+          <ellipse cx="11.4" cy="16.8" rx="2.3" ry="1.7" fill="currentColor" stroke="none" transform="rotate(-18 11.4 16.8)"/>
+          <path d="M13.2 16.6V8.6c1.8.2 3 1 3.6 2.6" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div>
+        <h1>청음연습</h1>
+        <p>Ear Training · 코드진행 · 화음 · 인터벌</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <div class="seg" id="soundSeg" role="group" aria-label="악기 소리">
+        <button type="button" data-sound="guitar">기타</button>
+        <button type="button" data-sound="piano">피아노</button>
+      </div>
+      <div class="seg seg-teal" id="answerSeg" role="group" aria-label="답 방식">
+        <button type="button" data-answer="choice">객관식</button>
+        <button type="button" data-answer="input">주관식</button>
+      </div>
+      <label class="vol" title="볼륨">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/>
+          <path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>
+        </svg>
+        <input type="range" id="volRange" min="0" max="100" step="1" value="70" aria-label="볼륨">
+        <span class="vol-val" id="volVal">70</span>
+      </label>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="연습 모드">
+    <button type="button" class="tab" role="tab" data-mode="progression" aria-selected="true">
+      <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 16V10M9.3 16V5M14.7 16v-4M20 16V7"/></svg></span>
+      코드진행
+    </button>
+    <button type="button" class="tab" role="tab" data-mode="triad" aria-selected="false">
+      <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5.6" r="2.2" fill="currentColor" stroke="none"/><circle cx="6" cy="17.2" r="2.2" fill="currentColor" stroke="none"/><circle cx="18" cy="17.2" r="2.2" fill="currentColor" stroke="none"/><path d="M10.8 7.7 7.2 15.2M13.2 7.7l3.6 7.5M8.2 17.2h7.6"/></svg></span>
+      3화음
+    </button>
+    <button type="button" class="tab" role="tab" data-mode="seventh" aria-selected="false">
+      <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="2.3" fill="currentColor" stroke="none"/><circle cx="17" cy="7" r="2.3" fill="currentColor" stroke="none"/><circle cx="7" cy="17" r="2.3" fill="currentColor" stroke="none"/><circle cx="17" cy="17" r="2.3" fill="currentColor" stroke="none"/><path d="M9.3 7h5.4M9.3 17h5.4M7 9.3v5.4M17 9.3v5.4"/></svg></span>
+      세븐스코드
+    </button>
+    <button type="button" class="tab" role="tab" data-mode="interval" aria-selected="false">
+      <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="15.5" r="2.6"/><circle cx="18" cy="8.5" r="2.6"/><path d="M8.3 14.1l7.4-3.2" stroke-dasharray="2.2 2.8"/></svg></span>
+      인터벌
+    </button>
+  </nav>
+
+  <section class="statbar" id="statbar" aria-label="학습 통계">
+    <div class="stat" id="statAccuracy">
+      <span class="stat-label">정답 / 전체</span>
+      <div class="stat-val"><b id="statCorrect">0</b><span class="slash">/</span><span id="statTotal">0</span><span class="stat-sub" id="statRate">(0%)</span></div>
+    </div>
+    <div class="stat" id="statStreakTile">
+      <span class="stat-label">연속 정답</span>
+      <div class="stat-val"><b id="statStreak">0</b><span class="stat-sub" id="statBest">최고 0</span></div>
+    </div>
+    <div class="stat" id="statWrongTile">
+      <span class="stat-label">오답 노트</span>
+      <div class="stat-val"><b id="statWrong">0</b><span class="stat-unit">개</span></div>
+    </div>
+    <div class="stat-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="btnReview">오답만 다시 풀기</button>
+      <button type="button" class="btn btn-ghost btn-sm btn-danger" id="btnReset">기록 초기화</button>
+    </div>
+  </section>
+
+  <main class="layout">
+    <section class="card question-card" id="questionCard" aria-live="polite">
+      <div class="q-head">
+        <span class="q-num" id="qNum">문제 #1</span>
+        <span class="chip chip-key" id="qKeyChip" hidden>Key of C</span>
+        <span class="chip" id="qInfoChip">코드 진행</span>
+        <span class="chip chip-review" id="qReviewChip" hidden>오답 복습</span>
+      </div>
+      <h2 class="q-prompt" id="qPrompt">들리는 코드 진행은?</h2>
+
+      <div class="stage">
+        <div class="orb-wrap">
+          <span class="orb-ring" aria-hidden="true"></span>
+          <span class="orb-ring orb-ring2" aria-hidden="true"></span>
+          <button type="button" class="play-orb" id="btnOrb" aria-label="문제 듣기">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+          </button>
+        </div>
+        <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="play-status" id="playStatus" data-kind="idle">눌러서 문제 듣기 · 스페이스로 다시 듣기</div>
+      </div>
+
+      <div class="listen-row">
+        <button type="button" class="btn btn-primary" id="btnListen">▶ 문제 듣기</button>
+        <button type="button" class="btn btn-ghost" id="btnReplay">↺ 다시 듣기</button>
+        <button type="button" class="btn btn-ghost" id="btnAlt">♪ 한 음씩 듣기</button>
+        <button type="button" class="btn btn-clean" id="btnEarClean" title="무작위 불협 화음으로 귀를 비워요">🧹 귀 청소</button>
+      </div>
+
+      <div class="answer" id="answerArea">
+        <div class="choices" id="choices"></div>
+        <form class="input-form" id="inputForm" hidden autocomplete="off" novalidate>
+          <div class="input-row">
+            <input class="answer-input" id="answerInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="주관식 답 입력">
+            <button type="submit" class="btn btn-primary" id="btnSubmit">제출</button>
+          </div>
+          <div class="hint-toggle-row"><button type="button" class="btn btn-hint" id="btnHint">💡 힌트 숨기기</button></div>
+          <div class="hint-panel" id="hintPanel">
+            <div class="degree-pad" id="degreePad" hidden>
+              <button type="button" class="degree-btn" data-deg="I">I</button>
+              <button type="button" class="degree-btn" data-deg="ii">ii</button>
+              <button type="button" class="degree-btn" data-deg="iii">iii</button>
+              <button type="button" class="degree-btn" data-deg="IV">IV</button>
+              <button type="button" class="degree-btn" data-deg="V">V</button>
+              <button type="button" class="degree-btn" data-deg="vi">vi</button>
+              <button type="button" class="degree-btn util" data-deg-back aria-label="마지막 도수 지우기">⌫</button>
+            </div>
+            <div class="input-help" id="inputHelp"></div>
+          </div>
+        </form>
+      </div>
+
+      <div class="feedback" id="feedback" hidden>
+        <div class="fb-head">
+          <span class="fb-icon" id="fbIcon">✓</span>
+          <span class="fb-title" id="fbTitle">정답!</span>
+          <span class="fb-answer" id="fbAnswer"></span>
+        </div>
+        <div class="fb-detail" id="fbDetail"></div>
+        <div class="fb-actions">
+          <button type="button" class="btn btn-ghost" id="btnReplayAnswer">▶ 정답 소리 다시 듣기</button>
+          <button type="button" class="btn btn-primary" id="btnNext">다음 문제 →</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card settings-card" id="settingsCard">
+        <details id="settingsDetails" open>
+          <summary><span>설정</span><span class="summary-hint" id="settingsHint">코드진행</span></summary>
+          <div class="settings-body" id="settingsBody"></div>
+        </details>
+      </section>
+
+      <section class="card wrong-card" id="wrongCard">
+        <div class="card-head">
+          <h2>오답 노트</h2>
+          <span class="badge" id="wrongBadge">0</span>
+        </div>
+        <div class="wrong-list" id="wrongList"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">모든 소리는 브라우저에서 직접 합성합니다(Web Audio) · 오프라인 사용 가능 · 설정과 기록은 이 기기에만 저장돼요</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     상수 · 데이터
+     ============================================================ */
+  var STORAGE_KEY = 'ear-training-v1';
+
+  var NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  var NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'Ab', 'A', 'Bb', 'B'];
+
+  var KEYS = [
+    { name: 'C',  tonic: 0,  flat: false },
+    { name: 'Db', tonic: 1,  flat: true },
+    { name: 'D',  tonic: 2,  flat: false },
+    { name: 'Eb', tonic: 3,  flat: true },
+    { name: 'E',  tonic: 4,  flat: false },
+    { name: 'F',  tonic: 5,  flat: true },
+    { name: 'F#', tonic: 6,  flat: false },
+    { name: 'G',  tonic: 7,  flat: false },
+    { name: 'Ab', tonic: 8,  flat: true },
+    { name: 'A',  tonic: 9,  flat: false },
+    { name: 'Bb', tonic: 10, flat: true },
+    { name: 'B',  tonic: 11, flat: false }
+  ];
+
+  var DEGREE_INFO = {
+    1: { roman: 'I',   semi: 0, minor: false },
+    2: { roman: 'ii',  semi: 2, minor: true  },
+    3: { roman: 'iii', semi: 4, minor: true  },
+    4: { roman: 'IV',  semi: 5, minor: false },
+    5: { roman: 'V',   semi: 7, minor: false },
+    6: { roman: 'vi',  semi: 9, minor: true  }
+  };
+
+  var MONEY_CHORDS = [
+    { id: 'pop456',       degrees: [1, 5, 6, 4],                 roman: 'I - V - vi - IV',                          name: '왕도 · 팝/가요' },
+    { id: 'canon',        degrees: [1, 5, 6, 3, 4, 1, 4, 5],     roman: 'I - V - vi - iii - IV - I - IV - V',        name: '캐논 8마디' },
+    { id: 'kballad',      degrees: [4, 5, 3, 6],                 roman: 'IV - V - iii - vi',                        name: 'K-발라드 왕도' },
+    { id: 'ballad',       degrees: [6, 4, 1, 5],                 roman: 'vi - IV - I - V',                          name: '감성 발라드·팝' },
+    { id: 'doowop',       degrees: [1, 6, 4, 5],                 roman: 'I - vi - IV - V',                          name: '두왑·올드팝' },
+    { id: 'five251',      degrees: [2, 5, 1],                    roman: 'ii - V - I',                               name: '2-5-1' },
+    { id: 'turnaround',   degrees: [2, 5, 1, 6],                 roman: 'ii - V - I - vi',                          name: '턴어라운드' },
+    { id: 'cadence451',   degrees: [4, 5, 1],                    roman: 'IV - V - I',                               name: '기본 종지' },
+    { id: 'basic1451',    degrees: [1, 4, 5, 1],                 roman: 'I - IV - V - I',                           name: '기본 3코드' },
+    { id: 'minorcircle',  degrees: [6, 2, 5, 1],                 roman: 'vi - ii - V - I',                          name: '마이너 서클' },
+    { id: 'rising',       degrees: [1, 3, 4, 5],                 roman: 'I - iii - IV - V',                         name: '상승 발라드' }
+  ];
+
+  var TRIAD_TYPES = [
+    { id: 'major', label: 'Major',      ko: '메이저',      intervals: [0, 4, 7] },
+    { id: 'minor', label: 'Minor',      ko: '마이너',      intervals: [0, 3, 7] },
+    { id: 'dim',   label: 'Diminished', ko: '감 화음',     intervals: [0, 3, 6] },
+    { id: 'aug',   label: 'Augmented',  ko: '증 화음',     intervals: [0, 4, 8] },
+    { id: 'sus2',  label: 'sus2',       ko: '서스포 2',    intervals: [0, 2, 7] },
+    { id: 'sus4',  label: 'sus4',       ko: '서스포 4',    intervals: [0, 5, 7] }
+  ];
+
+  var TRIAD_ALIASES = {
+    major: ['Major', 'M', 'maj', '메이저'],
+    minor: ['Minor', 'm', 'min', '마이너'],
+    dim:   ['dim', 'o', '감', 'Diminished'],
+    aug:   ['aug', '+', '증', 'Augmented'],
+    sus2:  ['sus2', '서스2'],
+    sus4:  ['sus4', '서스4']
+  };
+
+  var SEVENTH_TYPES = [
+    { id: 'maj7', label: 'Maj7',  ko: '메이저 세븐스',       intervals: [0, 4, 7, 11] },
+    { id: 'dom7', label: '7',     ko: '도미넌트 세븐스',     intervals: [0, 4, 7, 10] },
+    { id: 'm7',   label: 'm7',    ko: '마이너 세븐스',       intervals: [0, 3, 7, 10] },
+    { id: 'm7b5', label: 'm7♭5',  ko: '하프 디미니시',       intervals: [0, 3, 6, 10] },
+    { id: 'dim7', label: 'dim7',  ko: '디미니시 세븐스',     intervals: [0, 3, 6, 9] },
+    { id: 'mM7',  label: 'mM7',   ko: '마이너 메이저 세븐스', intervals: [0, 3, 7, 11] },
+    { id: 'aug7', label: 'aug7',  ko: '어그멘티드 세븐스',   intervals: [0, 4, 8, 10] }
+  ];
+
+  var SEVENTH_ALIASES = {
+    maj7: ['Maj7', 'M7', 'Δ7', 'maj7'],
+    dom7: ['7', 'dom7'],
+    m7:   ['m7', 'min7', '-7'],
+    m7b5: ['m7b5', 'ø', '하프디미니시'],
+    dim7: ['dim7', 'o7', '감7'],
+    mM7:  ['mM7', 'minmaj7'],
+    aug7: ['aug7', '+7', '7#5']
+  };
+
+  var INTERVALS = [
+    { st: 1,  label: '단2',       short: 'm2', song: '죠스 (Jaws)' },
+    { st: 2,  label: '장2',       short: 'M2', song: '생일 축하 노래' },
+    { st: 3,  label: '단3',       short: 'm3', song: '브람스 자장가' },
+    { st: 4,  label: '장3',       short: 'M3', song: '오 웬 더 세인츠 (When the Saints)' },
+    { st: 5,  label: '완전4',     short: 'P4', song: '결혼행진곡' },
+    { st: 6,  label: '트라이톤',  short: 'TT', song: '심슨 테마' },
+    { st: 7,  label: '완전5',     short: 'P5', song: '스타워즈' },
+    { st: 8,  label: '단6',       short: 'm6', song: '러브 스토리 (Where Do I Begin)' },
+    { st: 9,  label: '장6',       short: 'M6', song: '마이 보니 (My Bonnie)' },
+    { st: 10, label: '단7',       short: 'm7', song: '스타트렉 테마' },
+    { st: 11, label: '장7',       short: 'M7', song: '테이크 온 미' },
+    { st: 12, label: '완전8',     short: 'P8', song: '오버 더 레인보우' }
+  ];
+
+  var MODE_KO = { progression: '코드진행', triad: '3화음', seventh: '세븐스코드', interval: '인터벌' };
+  var DIR_KO = { up: '상행', down: '하행', harmonic: '동시(화성)', mix: '랜덤 혼합' };
+  var SOUND_BASE = { piano: 57, guitar: 45 };
+
+  var INPUT_PLACEHOLDER = {
+    progression: '로마숫자·숫자 입력 (예: 1-5-6-4)',
+    triad: '화음 종류 입력 (예: Major, m, dim, aug, sus4)',
+    seventh: '세븐스코드 입력 (예: Maj7, 7, m7, m7b5, dim7)',
+    interval: '음정 이름 입력 (예: 장3, m2, 완전5, 트라이톤)'
+  };
+
+  var INPUT_HELP = {
+    progression: '표기는 자유롭게 — <b>1-5-6-4</b> · <b>I-V-vi-IV</b> · <b>1564</b> · <b>I V vi IV</b>',
+    triad: '예: <b>Major</b>, <b>M</b>, <b>maj</b>, <b>메이저</b> · <b>m</b>, <b>min</b>, <b>마이너</b> · <b>dim</b>, <b>o</b>, <b>감</b> · <b>aug</b>, <b>+</b>, <b>증</b> · <b>sus2</b>, <b>sus4</b>',
+    seventh: '예: <b>Maj7</b>, <b>M7</b>, <b>Δ7</b> · <b>7</b>, <b>dom7</b> · <b>m7</b>, <b>-7</b> · <b>m7b5</b>, <b>ø</b>, <b>하프디미니시</b> · <b>dim7</b>, <b>o7</b> · <b>mM7</b> · <b>aug7</b>, <b>+7</b>',
+    interval: '예: <b>단3</b>, <b>m3</b> · <b>장6</b>, <b>M6</b> · <b>완전5</b>, <b>P5</b> · <b>트라이톤</b>, <b>증4</b>, <b>감5</b>, <b>TT</b> · <b>완전8</b>, <b>P8</b>'
+  };
+
+  var DEFAULT_STATUS = '눌러서 문제 듣기 · 스페이스로 다시 듣기';
+
+  /* ============================================================
+     유틸
+     ============================================================ */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function noteName(pc, flat) {
+    return (flat ? NOTES_FLAT : NOTES_SHARP)[((pc % 12) + 12) % 12];
+  }
+  function midiName(m) {
+    return NOTES_SHARP[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+  }
+  function enabledCount(map) {
+    return Object.keys(map).filter(function (k) { return !!map[k]; }).length;
+  }
+
+  /* ============================================================
+     주관식 파서 (유연 표기 인식)
+     ============================================================ */
+  function parseProgression(raw) {
+    var s = String(raw == null ? '' : raw).normalize('NFKC').trim();
+    if (!s) return null;
+    var t = s.replace(/[\-–—_.,·\/→>]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) return null;
+    var parts = t.split(' ');
+    var out = [];
+    var romanMap = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7 };
+    for (var p = 0; p < parts.length; p++) {
+      var part = parts[p];
+      if (/^[1-7]+$/.test(part)) {
+        for (var c = 0; c < part.length; c++) out.push(Number(part.charAt(c)));
+        continue;
+      }
+      var mm = part.match(/vii|iii|vi|iv|ii|i|v/gi);
+      if (!mm || mm.join('').toLowerCase() !== part.toLowerCase()) return null;
+      for (var k = 0; k < mm.length; k++) {
+        var n = romanMap[mm[k].toLowerCase()];
+        if (!n) return null;
+        out.push(n);
+      }
+    }
+    return out.length ? out : null;
+  }
+
+  function parseTriad(raw) {
+    var t = String(raw == null ? '' : raw).normalize('NFKC').trim().replace(/\s+/g, '').replace(/[()]/g, '');
+    if (!t) return null;
+    t = t.replace(/(화음|코드|chord|code|triad)$/i, '');
+    if (!t) return null;
+    if (t === 'M' || t === 'M3') return 'major';
+    if (t === 'm' || t === 'm3') return 'minor';
+    if (t === 'o' || t === 'O' || t === '°') return 'dim';
+    if (t === '+') return 'aug';
+    var l = t.toLowerCase();
+    if (/^(major|maj|메이저|메이져|메이저코드|메이져코드|장|장3|장화음|장3화음)$/.test(l)) return 'major';
+    if (/^(minor|min|메이너|마이너|마이너코드|단|단3|단화음|단3화음)$/.test(l)) return 'minor';
+    if (/^(dim|diminished|디미니쉬|디미니쉬드|디미니시|디미니시드|감|감3|감화음|감3화음)$/.test(l)) return 'dim';
+    if (/^(aug|augmented|어그멘티드|어그맨티드|증|증3|증화음|증3화음)$/.test(l)) return 'aug';
+    if (/^(sus2|sus-?2|서스2|서스포2|서스포-?2|sus2nd|sus2화음)$/.test(l)) return 'sus2';
+    if (/^(sus4?|sus-?4|서스|서스4|서스포|서스포4|sus4th|sus4화음)$/.test(l)) return 'sus4';
+    return null;
+  }
+
+  function parseSeventh(raw) {
+    var t = String(raw == null ? '' : raw).normalize('NFKC').trim().replace(/\s+/g, '').replace(/[()]/g, '');
+    if (!t) return null;
+    t = t.replace(/(화음|코드|chord|code)$/i, '');
+    if (!t) return null;
+
+    /* 대소문자를 구분해야 하는 짧은 표기 */
+    if (/^(mM7|mMaj7|minMaj7|mM7th)$/.test(t)) return 'mM7';
+    if (/^(M7|M7th|Δ7|△7)$/.test(t)) return 'maj7';
+    if (t === 'ø' || t === 'ø7' || t === 'Ø' || t === 'Ø7' || t === 'hø7' || t === 'hø') return 'm7b5';
+    if (t === 'o7' || t === '°7' || t === '07') return 'dim7';
+    if (t === '+7') return 'aug7';
+    if (t === '-7') return 'm7';
+
+    var l = t.toLowerCase();
+    /* mM7 — 마이너 메이저 세븐스 */
+    if (/^(min|minor|m|마이너|메이너|단)[-–\/]?(maj|major|메이저|메이져|장)(7|th|세븐)?$/.test(l) ||
+        l === 'mm7' || l === 'mmaj7' || l === '마이너메이저7' || l === '마이너메이저세븐' || l === '마이너메이저세븐스' ||
+        l === '마이너메이져7' || l === '단장7') return 'mM7';
+    /* m7b5 — 하프 디미니시 */
+    if (/^(m7b5|m7-5|m7♭5|min7b5|m7\(b5\)|halfdim(7|inished)?|half-dim(7|inished)?|hø7?|하프디미니(시|쉬|쉬드|시드)?7?|반감7?|반감화음)$/.test(l)) return 'm7b5';
+    /* dim7 */
+    if (/^(dim7|diminished7?|dim7th|감7|감칠|감칠화음|디미니(시|쉬|시드|쉬드)7?|o7|°7)$/.test(l)) return 'dim7';
+    /* aug7 (7#5) */
+    if (/^(aug7|augmented7?|aug7th|증7|어그멘티드7?|어그맨티드7?|7\+5|7#5|\+7|7aug)$/.test(l)) return 'aug7';
+    /* maj7 */
+    if (/^(maj7|maj7th|major7|major7th|majorseventh|메이저7|메이져7|메이저세븐|메이져세븐|메이저세븐스|메이져세븐스|장7|장칠|장7화음)$/.test(l)) return 'maj7';
+    /* m7 */
+    if (/^(m7|m7th|min7|min7th|minor7|minor7th|마이너7|마이너세븐|마이너세븐스|메이너7|단7|단칠)$/.test(l)) return 'm7';
+    /* 도미넌트 7 */
+    if (/^(7|7th|dom7|dom7th|dominant7|dominant7th|도미넌트7|도미넌트세븐|도미넌트세븐스|세븐|세븐스|세븐7|세븐스7|seven|seven7)$/.test(l)) return 'dom7';
+    return null;
+  }
+
+  var INTERVAL_BASE = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11, 8: 12 };
+
+  function parseInterval(raw) {
+    var t = String(raw == null ? '' : raw).normalize('NFKC').trim().replace(/\s+/g, '').replace(/[()]/g, '');
+    if (!t) return null;
+    t = t.replace(/도$/, '').replace(/(음정|interval)$/i, '');
+    if (!t) return null;
+    var l = t.toLowerCase();
+    if (/^(트라이톤|트라이튼|트리톤|tritone|tt|증4|감5)$/.test(l)) return 6;
+    if (/^(옥타브|octave|8va|완전8|완8|8|옥)$/.test(l)) return 12;
+
+    var m = t.match(/^(.+?)(\d)(?:st|nd|rd|th)?$/);
+    if (!m) return null;
+    var pre = m[1];
+    var deg = parseInt(m[2], 10);
+    if (deg < 1 || deg > 8) return null;
+
+    var q = null;
+    if (pre.length === 1) {
+      var single = { 'M': 'major', 'm': 'minor', 'P': 'perfect', 'A': 'aug', 'a': 'aug', 'd': 'dim', 'D': 'dim', 'o': 'dim', '°': 'dim', '+': 'aug' };
+      q = single[pre] || null;
+    }
+    if (!q) {
+      var pl = pre.toLowerCase();
+      if (pl === '장' || pl === 'major' || pl === 'maj' || pl === '메이저') q = 'major';
+      else if (pl === '단' || pl === 'minor' || pl === 'min' || pl === '마이너') q = 'minor';
+      else if (pl === '완전' || pl === '완' || pl === 'perfect' || pl === 'perf' || pl === 'p') q = 'perfect';
+      else if (pl === '증' || pl === 'aug' || pl === 'augmented' || pl === 'augment') q = 'aug';
+      else if (pl === '감' || pl === 'dim' || pl === 'diminished' || pl === 'dimin') q = 'dim';
+    }
+    if (!q) return null;
+
+    var isPerf = (deg === 1 || deg === 4 || deg === 5 || deg === 8);
+    var base = INTERVAL_BASE[deg];
+    var st = null;
+    if (q === 'perfect') { if (isPerf) st = base; }
+    else if (q === 'major') { if (!isPerf) st = base; }
+    else if (q === 'minor') { if (!isPerf) st = base - 1; }
+    else if (q === 'aug') { st = base + 1; }
+    else if (q === 'dim') { st = base - (isPerf ? 1 : 2); }
+    if (st == null) return null;
+    if (st < 1 || st > 12) return null;
+    return st;
+  }
+
+  /* ============================================================
+     Web Audio 합성 엔진 (외부 CDN·음원 0)
+     - 피아노: 다중 배음(2~7차, 비배음성) + 해머 어택 + 지수 감쇠 + 로우패스 + 합성 룸 리버브
+     - 기타: Karplus-Strong 발현 모델(노이즈 여기 + 플럭 위치 콤 + 현 감쇠) + 바디 공명 필터
+     ============================================================ */
+  var EarAudio = (function () {
+    var ctx = null, master = null, dryGain = null, wetGain = null, pianoBus = null, guitarBus = null;
+    var volume = 0.7;
+    var guitarCache = {};
+    var active = [];
+    var stats = { playCalls: 0, notesPlayed: 0, earResetCount: 0, errors: [], events: [], lastSequence: null };
+
+    function pushEvent(ev) {
+      ev.t = Date.now();
+      stats.events.push(ev);
+      if (stats.events.length > 100) stats.events.shift();
+      stats.lastSequence = ev;
+    }
+    function pushError(e) {
+      stats.errors.push(String((e && e.message) || e));
+      if (stats.errors.length > 30) stats.errors.shift();
+    }
+    function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function makeImpulse(seconds, decay) {
+      var sr = ctx.sampleRate;
+      var len = Math.max(1, Math.floor(sr * seconds));
+      var buf = ctx.createBuffer(2, len, sr);
+      for (var ch = 0; ch < 2; ch++) {
+        var d = buf.getChannelData(ch);
+        for (var i = 0; i < len; i++) {
+          var x = i / len;
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, decay);
+        }
+      }
+      return buf;
+    }
+
+    function ensure() {
+      try {
+        if (!ctx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) throw new Error('Web Audio API is not supported');
+          ctx = new AC();
+          master = ctx.createGain();
+          master.gain.value = volume;
+
+          var comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -16; comp.knee.value = 20; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.25;
+
+          dryGain = ctx.createGain(); dryGain.gain.value = 0.92;
+          wetGain = ctx.createGain(); wetGain.gain.value = 0.15;
+          var conv = ctx.createConvolver();
+          conv.buffer = makeImpulse(1.5, 2.6);
+
+          master.connect(comp);
+          comp.connect(dryGain); dryGain.connect(ctx.destination);
+          comp.connect(conv); conv.connect(wetGain); wetGain.connect(ctx.destination);
+
+          pianoBus = ctx.createGain(); pianoBus.gain.value = 0.82;
+          var plp = ctx.createBiquadFilter(); plp.type = 'lowpass'; plp.frequency.value = 6200; plp.Q.value = 0.4;
+          pianoBus.connect(plp); plp.connect(master);
+
+          guitarBus = ctx.createGain(); guitarBus.gain.value = 0.78;
+          var gh = ctx.createBiquadFilter(); gh.type = 'highpass'; gh.frequency.value = 65;
+          var gp1 = ctx.createBiquadFilter(); gp1.type = 'peaking'; gp1.frequency.value = 210; gp1.Q.value = 0.9; gp1.gain.value = 2.4;
+          var gp2 = ctx.createBiquadFilter(); gp2.type = 'peaking'; gp2.frequency.value = 2400; gp2.Q.value = 1.0; gp2.gain.value = 1.3;
+          guitarBus.connect(gh); gh.connect(gp1); gp1.connect(gp2); gp2.connect(master);
+        }
+        if (ctx.state === 'suspended') {
+          var p = ctx.resume();
+          if (p && p.catch) p.catch(function (e) { pushError(e); });
+        }
+        return ctx;
+      } catch (e) { pushError(e); return null; }
+    }
+
+    function track(node) {
+      active.push(node);
+      node.onended = function () {
+        var i = active.indexOf(node);
+        if (i >= 0) active.splice(i, 1);
+      };
+    }
+    function stopAll() {
+      var list = active.slice();
+      active.length = 0;
+      list.forEach(function (n) {
+        try { n.onended = null; n.stop(0); } catch (e) {}
+        try { n.disconnect(); } catch (e) {}
+      });
+    }
+    function setVolume(v) {
+      volume = Math.max(0, Math.min(1, v));
+      if (master && ctx) {
+        try { master.gain.setTargetAtTime(volume, ctx.currentTime, 0.02); } catch (e) { try { master.gain.value = volume; } catch (e2) {} }
+      }
+    }
+
+    /* ---------- 피아노 (가산 합성) ---------- */
+    function playPianoNote(midi, when, dur, vel) {
+      var c = ensure(); if (!c) return;
+      var t0 = Math.max(when, c.currentTime + 0.004);
+      var f = midiToFreq(midi);
+
+      var noteGain = c.createGain();
+      noteGain.gain.setValueAtTime(1, t0);
+      var tOff = t0 + Math.max(0.08, dur);
+      noteGain.gain.setValueAtTime(1, tOff);
+      noteGain.gain.setTargetAtTime(0.0001, tOff, 0.07);
+      noteGain.connect(pianoBus);
+
+      var partials = [
+        [1, 1.0, 1.0], [2, 0.5, 0.62], [3, 0.27, 0.42], [4, 0.15, 0.3],
+        [5, 0.09, 0.22], [6, 0.055, 0.17], [7, 0.03, 0.13]
+      ];
+      var baseDecay = Math.max(0.55, 2.5 - (midi - 45) * 0.03);
+      var inharm = 0.00022;
+      var peak = 0.15 * (vel == null ? 0.8 : vel);
+
+      for (var i = 0; i < partials.length; i++) {
+        (function (p) {
+          var n = p[0], amp0 = p[1], tm = p[2];
+          var pf = f * n * Math.sqrt(1 + inharm * n * n);
+          if (pf > c.sampleRate * 0.45) return;
+          var dets = n <= 3 ? [-3.0, 3.0] : [0];
+          for (var j = 0; j < dets.length; j++) {
+            var osc = c.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(pf, t0);
+            osc.detune.setValueAtTime(dets[j], t0);
+            var g = c.createGain();
+            var amp = amp0 * peak / dets.length;
+            g.gain.setValueAtTime(0, t0);
+            g.gain.linearRampToValueAtTime(amp, t0 + 0.006);
+            var endT = t0 + Math.min(baseDecay * tm, 3.6);
+            g.gain.exponentialRampToValueAtTime(Math.max(amp * 0.0008, 0.00001), endT);
+            osc.connect(g); g.connect(noteGain);
+            osc.start(t0); osc.stop(tOff + 0.7);
+            track(osc);
+            stats.notesPlayed++;
+          }
+        })(partials[i]);
+      }
+    }
+
+    /* ---------- 기타 (Karplus-Strong) ---------- */
+    function buildGuitarBuffer(c, midi, durSec) {
+      var sr = c.sampleRate;
+      var f = midiToFreq(midi);
+      var N = Math.max(2, Math.round(sr / f - 0.5));
+      var len = Math.max(1, Math.floor(sr * durSec));
+      var buf = c.createBuffer(1, len, sr);
+      var out = buf.getChannelData(0);
+
+      /* 여기(excitation): 부드럽게 거른 노이즈 */
+      var exc = new Float32Array(N);
+      var lp = 0;
+      var i;
+      for (i = 0; i < N; i++) {
+        var noise = Math.random() * 2 - 1;
+        lp += (noise - lp) * 0.55;
+        exc[i] = lp;
+      }
+      var mean = 0;
+      for (i = 0; i < N; i++) mean += exc[i];
+      mean /= N;
+      for (i = 0; i < N; i++) exc[i] -= mean;
+
+      /* 플럭 위치 콤 필터 */
+      var pp = Math.max(1, Math.round(N * 0.18));
+      var exc2 = new Float32Array(N);
+      for (i = 0; i < N; i++) exc2[i] = exc[i] - 0.62 * exc[(i + N - pp) % N];
+
+      /* 현 길이에 따른 감쇠(T60)와 1차 저역 감쇠 루프 */
+      var t60 = Math.min(2.4, Math.max(1.2, 2.3 - (midi - 40) * 0.022));
+      var decay = Math.pow(0.001, 1 / (f * t60));
+      var ring = new Float32Array(N);
+      ring.set(exc2);
+      var idx = 0;
+      for (i = 0; i < len; i++) {
+        var cur = ring[idx];
+        out[i] = cur;
+        var nxt = ring[(idx + 1) % N];
+        ring[idx] = decay * (0.5 * cur + 0.5 * nxt);
+        idx = (idx + 1) % N;
+      }
+
+      var peak = 0;
+      for (i = 0; i < len; i++) { var a = Math.abs(out[i]); if (a > peak) peak = a; }
+      var norm = peak > 0 ? 0.9 / peak : 1;
+      var fadeLen = Math.max(1, Math.floor(sr * 0.12));
+      for (i = 0; i < len; i++) {
+        var fade = i > len - fadeLen ? (len - i) / fadeLen : 1;
+        out[i] *= norm * fade;
+      }
+      return buf;
+    }
+
+    function playGuitarNote(midi, when, dur, vel) {
+      var c = ensure(); if (!c) return;
+      var t0 = Math.max(when, c.currentTime + 0.004);
+      var buf = guitarCache[midi];
+      if (!buf) { buf = buildGuitarBuffer(c, midi, 2.5); guitarCache[midi] = buf; }
+      var src = c.createBufferSource();
+      src.buffer = buf;
+      var g = c.createGain();
+      var v = (vel == null ? 0.8 : vel) * 0.55;
+      g.gain.setValueAtTime(v, t0);
+      var tOff = t0 + Math.max(0.08, dur);
+      g.gain.setValueAtTime(v, tOff);
+      g.gain.setTargetAtTime(0.0001, tOff, 0.09);
+      src.connect(g); g.connect(guitarBus);
+      src.start(t0); src.stop(tOff + 0.9);
+      track(src);
+      stats.notesPlayed++;
+    }
+
+    function scheduleNote(sound, midi, at, dur, vel) {
+      try {
+        if (sound === 'guitar') playGuitarNote(midi, at, dur, vel);
+        else playPianoNote(midi, at, dur, vel);
+      } catch (e) { pushError(e); }
+    }
+
+    /* 화음 재생: strum(기타 스트럼 22ms / 피아노 블록) · arp · slow(한 음씩) · block */
+    function scheduleChord(midis, opt) {
+      opt = opt || {};
+      var sound = opt.sound === 'guitar' ? 'guitar' : 'piano';
+      var style = opt.style || 'strum';
+      var at = opt.at;
+      var spacing;
+      if (style === 'strum') spacing = sound === 'guitar' ? 0.022 : 0.007;
+      else if (style === 'block') spacing = 0.006;
+      else if (style === 'arp') spacing = sound === 'guitar' ? 0.2 : 0.16;
+      else if (style === 'slow') spacing = 0.48;
+      else spacing = 0.02;
+      var defaultDur = style === 'arp' ? 1.3 : (style === 'slow' ? 0.62 : 1.7);
+      var noteDur = typeof opt.dur === 'number' ? opt.dur : defaultDur;
+      var vel = typeof opt.vel === 'number' ? opt.vel : 0.8;
+      for (var i = 0; i < midis.length; i++) {
+        scheduleNote(sound, midis[i], at + i * spacing, noteDur, vel);
+      }
+      return { dur: (midis.length - 1) * spacing + noteDur, notes: midis.length };
+    }
+
+    /* 두 음 재생: 상행/하행(멜로딕) · 동시(화성) · separate(따로) */
+    function scheduleInterval(low, high, opt) {
+      opt = opt || {};
+      var sound = opt.sound === 'guitar' ? 'guitar' : 'piano';
+      var at = opt.at;
+      var dir = opt.direction || 'up';
+      var separate = !!opt.separate;
+      var singleDur = sound === 'guitar' ? 0.95 : 0.85;
+      var gap = 0.62;
+      if (dir === 'harmonic' && !separate) {
+        scheduleNote(sound, low, at, 1.5, 0.8);
+        scheduleNote(sound, high, at, 1.5, 0.8);
+        return { dur: 1.5 };
+      }
+      var first = separate ? low : (dir === 'down' ? high : low);
+      var second = separate ? high : (dir === 'down' ? low : high);
+      scheduleNote(sound, first, at, singleDur, 0.82);
+      scheduleNote(sound, second, at + gap, singleDur, 0.82);
+      return { dur: gap + singleDur };
+    }
+
+    /* 귀 청소용 무작위 화음: 불협/무관한 2~3개 클러스터를 짧게 연속 재생 (총 0.6~0.9초) + 0.4초 여백 */
+    var RESET_SETS = [[0, 1, 6], [0, 2, 6], [0, 3, 6], [0, 1, 11], [0, 5, 6], [0, 1, 8]];
+    function scheduleEarReset(sound, at) {
+      var hits = Math.random() < 0.5 ? 2 : 3;
+      var spacing = hits === 2 ? 0.3 : 0.24;
+      var hitDur = spacing + 0.04;
+      var base = (sound === 'guitar' ? 45 : 57);
+      var used = {};
+      for (var h = 0; h < hits; h++) {
+        var root;
+        do { root = Math.floor(Math.random() * 12); } while (used[root]);
+        used[root] = true;
+        var set = RESET_SETS[Math.floor(Math.random() * RESET_SETS.length)];
+        for (var k = 0; k < set.length; k++) {
+          scheduleNote(sound, base + root + set[k], at + h * spacing, hitDur, 0.72);
+        }
+      }
+      stats.earResetCount++;
+      return { hits: hits, cleanDur: (hits - 1) * spacing + hitDur, gap: 0.4 };
+    }
+
+    function getStats() {
+      return JSON.parse(JSON.stringify({
+        playCalls: stats.playCalls,
+        notesPlayed: stats.notesPlayed,
+        earResetCount: stats.earResetCount,
+        errors: stats.errors,
+        state: ctx ? ctx.state : 'none',
+        time: ctx ? ctx.currentTime : 0,
+        events: stats.events.slice(-30),
+        lastSequence: stats.lastSequence
+      }));
+    }
+
+    return {
+      ensure: ensure,
+      stopAll: stopAll,
+      setVolume: setVolume,
+      scheduleNote: scheduleNote,
+      scheduleChord: scheduleChord,
+      scheduleInterval: scheduleInterval,
+      scheduleEarReset: scheduleEarReset,
+      pushEvent: pushEvent,
+      stats: stats,
+      getStats: getStats
+    };
+  })();
+
+  /* ============================================================
+     상태 저장 (localStorage)
+     ============================================================ */
+  function defaultState() {
+    var progEnabled = {};
+    MONEY_CHORDS.forEach(function (p) { progEnabled[p.id] = true; });
+    var byMode = {};
+    ['progression', 'triad', 'seventh', 'interval'].forEach(function (m) { byMode[m] = { total: 0, correct: 0 }; });
+    return {
+      v: 1,
+      mode: 'progression',
+      sound: 'piano',
+      answerMode: 'choice',
+      volume: 70,
+      settings: {
+        choiceCount: 4,
+        options: {
+          earReset: true,
+          tonicPreview: true,
+          altListenButton: true,
+          showSongHint: true,
+          autoReplayAnswer: true,
+          showInputHint: true,
+          showWrongNotes: true,
+          showStatsBar: true
+        },
+        progression: { enabled: progEnabled, keyMode: 'C', bpm: 80 },
+        triad: {
+          enabled: { major: true, minor: true, dim: true, aug: true, sus2: false, sus4: false },
+          includeInversions: false,
+          playback: 'strum'
+        },
+        seventh: {
+          enabled: { maj7: true, dom7: true, m7: true, m7b5: true, dim7: true, mM7: false, aug7: false },
+          playback: 'strum'
+        },
+        interval: { range: 'all', direction: 'up' }
+      },
+      stats: { total: 0, correct: 0, streak: 0, bestStreak: 0, byMode: byMode },
+      wrong: []
+    };
+  }
+
+  function mergeInto(def, saved) {
+    if (saved === null || saved === undefined) return def;
+    if (Array.isArray(def)) return Array.isArray(saved) ? saved.slice() : def;
+    if (typeof def === 'object') {
+      if (typeof saved !== 'object' || Array.isArray(saved) || saved === null) return def;
+      var out = {};
+      Object.keys(def).forEach(function (k) { out[k] = mergeInto(def[k], saved[k]); });
+      return out;
+    }
+    if (typeof def === 'boolean') return typeof saved === 'boolean' ? saved : def;
+    if (typeof def === 'number') return (typeof saved === 'number' && isFinite(saved)) ? saved : def;
+    if (typeof def === 'string') return typeof saved === 'string' ? saved : def;
+    return def;
+  }
+
+  function sanitizeState(st, def) {
+    if (!MODE_KO[st.mode]) st.mode = def.mode;
+    if (!/^(piano|guitar)$/.test(st.sound)) st.sound = def.sound;
+    if (!/^(choice|input)$/.test(st.answerMode)) st.answerMode = def.answerMode;
+    if (typeof st.volume !== 'number' || st.volume < 0 || st.volume > 100) st.volume = 70;
+    var s = st.settings;
+    if (s.choiceCount !== 4 && s.choiceCount !== 6) s.choiceCount = 4;
+    if (s.progression.keyMode !== 'C' && s.progression.keyMode !== 'random') s.progression.keyMode = 'C';
+    if (s.progression.bpm < 50 || s.progression.bpm > 140) s.progression.bpm = 80;
+    s.progression.bpm = Math.round(s.progression.bpm / 5) * 5;
+    if (!/^(strum|arp|random)$/.test(s.triad.playback)) s.triad.playback = 'strum';
+    if (!/^(strum|arp|random)$/.test(s.seventh.playback)) s.seventh.playback = 'strum';
+    if (s.interval.range !== 'diatonic' && s.interval.range !== 'all') s.interval.range = 'all';
+    if (!/^(up|down|harmonic|mix)$/.test(s.interval.direction)) s.interval.direction = 'up';
+    if (enabledCount(s.progression.enabled) < 2) s.progression.enabled = def.settings.progression.enabled;
+    if (enabledCount(s.triad.enabled) < 2) s.triad.enabled = def.settings.triad.enabled;
+    if (enabledCount(s.seventh.enabled) < 2) s.seventh.enabled = def.settings.seventh.enabled;
+    var t = st.stats;
+    ['total', 'correct', 'streak', 'bestStreak'].forEach(function (k) {
+      if (typeof t[k] !== 'number' || !isFinite(t[k]) || t[k] < 0) t[k] = 0;
+    });
+    t.total = Math.floor(t.total); t.correct = Math.floor(t.correct);
+    t.streak = Math.floor(t.streak); t.bestStreak = Math.floor(t.bestStreak);
+    if (t.correct > t.total) t.correct = t.total;
+    if (t.streak > t.bestStreak) t.bestStreak = t.streak;
+    if (!Array.isArray(st.wrong)) st.wrong = [];
+  }
+
+  function loadState() {
+    var def = defaultState();
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { saved = null; }
+    if (!saved || typeof saved !== 'object') return def;
+    var merged = mergeInto(def, saved);
+    merged.wrong = [];
+    if (Array.isArray(saved.wrong)) {
+      saved.wrong.forEach(function (w) {
+        if (!w || typeof w.id !== 'string' || !w.desc || typeof w.desc !== 'object' || !MODE_KO[w.mode]) return;
+        merged.wrong.push({
+          id: w.id,
+          ts: typeof w.ts === 'number' ? w.ts : Date.now(),
+          mode: w.mode,
+          signature: w.id,
+          your: String(w.your == null ? '?' : w.your),
+          answer: String(w.answer == null ? '' : w.answer),
+          questionText: String(w.questionText == null ? '' : w.questionText),
+          detail: String(w.detail == null ? '' : w.detail),
+          desc: w.desc
+        });
+      });
+      merged.wrong = merged.wrong.slice(0, 100);
+    }
+    sanitizeState(merged, def);
+    return merged;
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ============================================================
+     DOM 참조 · 세션
+     ============================================================ */
+  var state = loadState();
+  var session = {
+    qNumber: 0,
+    question: null,
+    choices: [],
+    answered: false,
+    result: null,
+    chosenValue: null,
+    userRaw: '',
+    played: false,
+    hintOpen: true,
+    review: null,
+    reviewEntry: null
+  };
+
+  var tabsEl = $('tabs');
+  var soundSeg = $('soundSeg');
+  var answerSeg = $('answerSeg');
+  var volRange = $('volRange'), volVal = $('volVal');
+  var statAccuracy = $('statAccuracy'), statStreakTile = $('statStreakTile'), statWrongTile = $('statWrongTile');
+  var statCorrect = $('statCorrect'), statTotal = $('statTotal'), statRate = $('statRate');
+  var statStreak = $('statStreak'), statBest = $('statBest'), statWrong = $('statWrong');
+  var btnReview = $('btnReview'), btnReset = $('btnReset');
+  var questionCard = $('questionCard');
+  var qNum = $('qNum'), qKeyChip = $('qKeyChip'), qInfoChip = $('qInfoChip'), qReviewChip = $('qReviewChip'), qPrompt = $('qPrompt');
+  var btnOrb = $('btnOrb'), btnListen = $('btnListen'), btnReplay = $('btnReplay'), btnAlt = $('btnAlt'), btnEarClean = $('btnEarClean');
+  var playStatus = $('playStatus');
+  var choicesEl = $('choices');
+  var inputForm = $('inputForm'), answerInput = $('answerInput'), btnSubmit = $('btnSubmit');
+  var btnHint = $('btnHint'), hintPanel = $('hintPanel'), degreePad = $('degreePad'), inputHelp = $('inputHelp');
+  var feedbackEl = $('feedback'), fbIcon = $('fbIcon'), fbTitle = $('fbTitle'), fbAnswer = $('fbAnswer'), fbDetail = $('fbDetail');
+  var btnReplayAnswer = $('btnReplayAnswer'), btnNext = $('btnNext');
+  var settingsDetails = $('settingsDetails'), settingsBody = $('settingsBody'), settingsHint = $('settingsHint');
+  var wrongCard = $('wrongCard'), wrongList = $('wrongList'), wrongBadge = $('wrongBadge');
+  var toastEl = $('toast');
+
+  /* ============================================================
+     재생 오케스트레이션 · 상태 표시
+     ============================================================ */
+  var playTimers = [];
+  var autoAnswerTimer = null;
+  var toastTimer = null;
+
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2000);
+  }
+
+  function clearPlayTimers() {
+    playTimers.forEach(function (id) { clearTimeout(id); });
+    playTimers = [];
+  }
+  function setPlayStatus(text, kind) {
+    playStatus.textContent = text || DEFAULT_STATUS;
+    playStatus.dataset.kind = kind || 'idle';
+  }
+  function clearPlayingUI() {
+    clearPlayTimers();
+    questionCard.classList.remove('playing');
+    setPlayStatus('', 'idle');
+  }
+  function startPlayingUI(segments, totalMs) {
+    clearPlayTimers();
+    questionCard.classList.add('playing');
+    segments.forEach(function (seg) {
+      if (seg.at <= 0) setPlayStatus(seg.text, seg.kind);
+      else playTimers.push(setTimeout(function () { setPlayStatus(seg.text, seg.kind); }, seg.at));
+    });
+    playTimers.push(setTimeout(function () {
+      questionCard.classList.remove('playing');
+      setPlayStatus('', 'idle');
+      playTimers = [];
+    }, Math.max(350, totalMs + 140)));
+  }
+  function haltAudio() {
+    if (autoAnswerTimer) { clearTimeout(autoAnswerTimer); autoAnswerTimer = null; }
+    try { EarAudio.stopAll(); } catch (e) {}
+    clearPlayingUI();
+  }
+  function beginAudio() {
+    haltAudio();
+    var ctx = EarAudio.ensure();
+    if (!ctx) return null;
+    return ctx.currentTime + 0.06;
+  }
+
+  function chordMidis(pc, intervals, baseMidi, inversion) {
+    var root = baseMidi + (((pc - (baseMidi % 12)) % 12 + 12) % 12);
+    var ints = intervals.slice();
+    if (inversion === 1) ints = ints.slice(1).concat([ints[0] + 12]);
+    else if (inversion === 2) ints = ints.slice(2).concat([ints[0] + 12, ints[1] + 12]);
+    return ints.map(function (i) { return root + i; });
+  }
+  function findTriad(id) { return TRIAD_TYPES.find(function (t) { return t.id === id; }) || TRIAD_TYPES[0]; }
+  function findSeventh(id) { return SEVENTH_TYPES.find(function (t) { return t.id === id; }) || SEVENTH_TYPES[0]; }
+
+  function questionChordMidis(q, sound) {
+    var base = SOUND_BASE[sound === 'guitar' ? 'guitar' : 'piano'];
+    if (q.mode === 'triad') return chordMidis(q.rootPc, findTriad(q.typeId).intervals, base, q.inversion);
+    if (q.mode === 'seventh') return chordMidis(q.rootPc, findSeventh(q.typeId).intervals, base, 0);
+    return [];
+  }
+
+  function scheduleQuestionAudio(q, sound, at, opts) {
+    opts = opts || {};
+    var o = state.settings.options;
+    var s = state.settings;
+    if (q.mode === 'progression') {
+      var chordDur = 2 * 60 / s.progression.bpm;
+      var t = at;
+      var useTonic = typeof opts.tonic === 'boolean' ? opts.tonic : o.tonicPreview;
+      if (useTonic) {
+        var tonicPc = KEYS[q.keyIndex].tonic;
+        var tm = chordMidis(tonicPc, [0, 4, 7], SOUND_BASE[sound], 0);
+        EarAudio.scheduleChord(tm, { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: t, dur: Math.max(0.4, chordDur * 0.85), vel: 0.78 });
+        t += chordDur;
+      }
+      q.chords.forEach(function (ch) {
+        var midis = chordMidis(ch.pc, ch.minor ? [0, 3, 7] : [0, 4, 7], SOUND_BASE[sound], 0);
+        EarAudio.scheduleChord(midis, { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: t, dur: Math.max(0.38, chordDur * 0.86), vel: 0.8 });
+        t += chordDur;
+      });
+      return { dur: t - at, tonic: useTonic };
+    }
+    if (q.mode === 'triad' || q.mode === 'seventh') {
+      var midis2 = questionChordMidis(q, sound);
+      var style = q.playStyle === 'arp' ? 'arp' : (sound === 'guitar' ? 'strum' : 'block');
+      var r = EarAudio.scheduleChord(midis2, { sound: sound, style: style, at: at, vel: 0.82 });
+      return { dur: r.dur, tonic: false };
+    }
+    var base = SOUND_BASE[sound];
+    var low = base + q.lowOffset;
+    var high = low + q.semitone;
+    var ri = EarAudio.scheduleInterval(low, high, { sound: sound, direction: q.direction, at: at });
+    return { dur: ri.dur, tonic: false };
+  }
+
+  function doPlayQuestion(opts) {
+    opts = opts || {};
+    var q = session.question;
+    if (!q) return;
+    var at = beginAudio();
+    if (at == null) return;
+    var sound = state.sound;
+    var allowReset = opts.allowEarReset !== false;
+    var useReset = allowReset && !session.played && !!state.settings.options.earReset;
+    var clean = null;
+    if (useReset) {
+      clean = EarAudio.scheduleEarReset(sound, at);
+      at += clean.cleanDur + clean.gap;
+    }
+    var res = scheduleQuestionAudio(q, sound, at);
+    session.played = true;
+    EarAudio.stats.playCalls++;
+    var offset = useReset ? Math.round((clean.cleanDur + clean.gap) * 1000) / 1000 : 0;
+    EarAudio.pushEvent({
+      type: 'question',
+      via: opts.via || 'listen',
+      earReset: useReset,
+      questionStartOffset: offset,
+      cleanDur: clean ? Math.round(clean.cleanDur * 1000) / 1000 : 0,
+      gap: clean ? clean.gap : 0,
+      tonic: !!res.tonic,
+      sound: sound,
+      duration: Math.round(res.dur * 1000) / 1000,
+      bpm: q.mode === 'progression' ? state.settings.progression.bpm : null
+    });
+    var segs = [];
+    if (useReset) segs.push({ at: 0, text: '🧹 귀 청소 중...', kind: 'clean' });
+    segs.push({ at: Math.round(offset * 1000), text: '🎵 문제 재생 중...', kind: 'play' });
+    startPlayingUI(segs, (offset + res.dur) * 1000);
+  }
+
+  function doPlayAlt() {
+    var q = session.question;
+    if (!q) return;
+    var at = beginAudio();
+    if (at == null) return;
+    var sound = state.sound;
+    var dur = 0, kind = '', text = '';
+    if (q.mode === 'progression') {
+      kind = 'tonic';
+      var tonicPc = KEYS[q.keyIndex].tonic;
+      var r1 = EarAudio.scheduleChord(chordMidis(tonicPc, [0, 4, 7], SOUND_BASE[sound], 0),
+        { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: at, vel: 0.8 });
+      dur = r1.dur;
+      text = '🎵 기준 화음 재생 중...';
+    } else if (q.mode === 'triad' || q.mode === 'seventh') {
+      kind = 'arp';
+      var r2 = EarAudio.scheduleChord(questionChordMidis(q, sound), { sound: sound, style: 'slow', at: at, vel: 0.8 });
+      dur = r2.dur;
+      text = '🎵 한 음씩 재생 중...';
+    } else {
+      kind = 'separate';
+      var base = SOUND_BASE[sound];
+      var low = base + q.lowOffset;
+      var r3 = EarAudio.scheduleInterval(low, low + q.semitone, { sound: sound, direction: q.direction, at: at, separate: true });
+      dur = r3.dur;
+      text = '🎵 따로 재생 중...';
+    }
+    EarAudio.stats.playCalls++;
+    EarAudio.pushEvent({ type: 'alt', kind: kind, sound: sound, duration: Math.round(dur * 1000) / 1000 });
+    startPlayingUI([{ at: 0, text: text, kind: 'play' }], dur * 1000);
+  }
+
+  function doPlayAnswer(auto) {
+    var q = session.question;
+    if (!q) return;
+    var at = beginAudio();
+    if (at == null) return;
+    var sound = state.sound;
+    var res = scheduleQuestionAudio(q, sound, at);
+    EarAudio.stats.playCalls++;
+    EarAudio.pushEvent({
+      type: 'answer', auto: !!auto, tonic: !!res.tonic, sound: sound,
+      duration: Math.round(res.dur * 1000) / 1000
+    });
+    startPlayingUI([{ at: 0, text: '🎵 정답 소리 재생 중...', kind: 'play' }], res.dur * 1000);
+  }
+
+  function doPlayEarClean() {
+    var at = beginAudio();
+    if (at == null) return;
+    var sound = state.sound;
+    var info = EarAudio.scheduleEarReset(sound, at);
+    EarAudio.stats.playCalls++;
+    EarAudio.pushEvent({ type: 'earReset', manual: true, sound: sound, cleanDur: Math.round(info.cleanDur * 1000) / 1000 });
+    startPlayingUI([{ at: 0, text: '🧹 귀 청소 중...', kind: 'clean' }], info.cleanDur * 1000);
+  }
+
+  /* ============================================================
+     문제 생성
+     ============================================================ */
+  function buildProgressionQuestion(patternId, fixedKeyIndex) {
+    var enabled = MONEY_CHORDS.filter(function (p) { return state.settings.progression.enabled[p.id]; });
+    var pat = null;
+    if (patternId) pat = MONEY_CHORDS.find(function (p) { return p.id === patternId; });
+    if (!pat) pat = pick(enabled.length ? enabled : MONEY_CHORDS);
+    var kIdx;
+    if (typeof fixedKeyIndex === 'number') kIdx = fixedKeyIndex;
+    else kIdx = state.settings.progression.keyMode === 'random' ? Math.floor(Math.random() * 12) : 0;
+    var key = KEYS[kIdx];
+    var chords = pat.degrees.map(function (d) {
+      var info = DEGREE_INFO[d];
+      var pc = (key.tonic + info.semi) % 12;
+      return { degree: d, roman: info.roman, pc: pc, minor: info.minor, name: noteName(pc, key.flat) + (info.minor ? 'm' : '') };
+    });
+    var names = chords.map(function (c) { return c.name; });
+    return {
+      mode: 'progression',
+      patternId: pat.id,
+      patternRoman: pat.roman,
+      patternName: pat.name,
+      degrees: pat.degrees.slice(),
+      keyIndex: kIdx,
+      keyName: key.name,
+      chords: chords,
+      prompt: '들리는 코드 진행은?',
+      answerKey: {
+        type: 'progression', canonical: pat.id, label: pat.roman, name: pat.name,
+        names: names.join(' - '),
+        aliases: [pat.roman, pat.degrees.join('-'), pat.degrees.join(' '), pat.degrees.join(''), pat.roman.toLowerCase()]
+      },
+      signature: 'prog|' + pat.id,
+      desc: { patternId: pat.id, keyIndex: kIdx }
+    };
+  }
+
+  function buildTriadQuestion(fixed) {
+    var enabled = TRIAD_TYPES.filter(function (t) { return state.settings.triad.enabled[t.id]; });
+    var type = null;
+    if (fixed && fixed.typeId) type = TRIAD_TYPES.find(function (t) { return t.id === fixed.typeId; });
+    if (!type) type = pick(enabled.length ? enabled : TRIAD_TYPES);
+    var inv = 0;
+    if (fixed && typeof fixed.inversion === 'number') inv = fixed.inversion;
+    else if (state.settings.triad.includeInversions) inv = pick([0, 1, 2]);
+    var pc = Math.floor(Math.random() * 12);
+    var pb = state.settings.triad.playback;
+    var playStyle = pb === 'random' ? pick(['strum', 'arp']) : pb;
+    return {
+      mode: 'triad',
+      typeId: type.id, typeLabel: type.label, typeKo: type.ko,
+      inversion: inv, rootPc: pc, rootName: noteName(pc, false), playStyle: playStyle,
+      prompt: '들리는 3화음의 종류는?',
+      answerKey: { type: 'triad', canonical: type.id, label: type.label, ko: type.ko, aliases: (TRIAD_ALIASES[type.id] || []).slice() },
+      signature: 'triad|' + type.id,
+      desc: { typeId: type.id, inversion: inv }
+    };
+  }
+
+  function buildSeventhQuestion(fixed) {
+    var enabled = SEVENTH_TYPES.filter(function (t) { return state.settings.seventh.enabled[t.id]; });
+    var type = null;
+    if (fixed && fixed.typeId) type = SEVENTH_TYPES.find(function (t) { return t.id === fixed.typeId; });
+    if (!type) type = pick(enabled.length ? enabled : SEVENTH_TYPES);
+    var pc = Math.floor(Math.random() * 12);
+    var pb = state.settings.seventh.playback;
+    var playStyle = pb === 'random' ? pick(['strum', 'arp']) : pb;
+    return {
+      mode: 'seventh',
+      typeId: type.id, typeLabel: type.label, typeKo: type.ko,
+      rootPc: pc, rootName: noteName(pc, false), playStyle: playStyle,
+      prompt: '들리는 세븐스코드(4화음)는?',
+      answerKey: { type: 'seventh', canonical: type.id, label: type.label, ko: type.ko, aliases: (SEVENTH_ALIASES[type.id] || []).slice() },
+      signature: 'seventh|' + type.id,
+      desc: { typeId: type.id }
+    };
+  }
+
+  function buildIntervalQuestion(fixed) {
+    var range = state.settings.interval.range;
+    var pool = INTERVALS.filter(function (x) { return range === 'all' || x.st !== 6; });
+    var info = null;
+    if (fixed && typeof fixed.semitone === 'number') info = INTERVALS.find(function (x) { return x.st === fixed.semitone; });
+    if (!info) info = pick(pool);
+    var dir = null;
+    if (fixed && fixed.direction) dir = fixed.direction;
+    else {
+      var d = state.settings.interval.direction;
+      dir = d === 'mix' ? pick(['up', 'down', 'harmonic']) : d;
+    }
+    return {
+      mode: 'interval',
+      semitone: info.st, label: info.label, short: info.short, song: info.song,
+      direction: dir, lowOffset: Math.floor(Math.random() * 12),
+      prompt: dir === 'harmonic' ? '동시에 울리는 두 음의 음정은?' : '두 음 사이의 음정은?',
+      answerKey: { type: 'interval', canonical: info.st, label: info.label, short: info.short, song: info.song, aliases: [info.label, info.short, info.label + '도'] },
+      signature: 'interval|' + info.st,
+      desc: { semitone: info.st, direction: dir }
+    };
+  }
+
+  function buildQuestionForMode(mode) {
+    if (mode === 'progression') return buildProgressionQuestion();
+    if (mode === 'triad') return buildTriadQuestion();
+    if (mode === 'seventh') return buildSeventhQuestion();
+    return buildIntervalQuestion();
+  }
+
+  function buildFromDesc(entry) {
+    var d = entry.desc || {};
+    if (entry.mode === 'progression') return buildProgressionQuestion(d.patternId, d.keyIndex);
+    if (entry.mode === 'triad') return buildTriadQuestion({ typeId: d.typeId, inversion: d.inversion });
+    if (entry.mode === 'seventh') return buildSeventhQuestion({ typeId: d.typeId });
+    return buildIntervalQuestion({ semitone: d.semitone, direction: d.direction });
+  }
+
+  function buildChoices(q) {
+    var n = state.settings.choiceCount;
+    var pool = [];
+    var correct = null;
+    if (q.mode === 'progression') {
+      correct = { value: q.patternId, label: q.patternRoman, sub: q.patternName };
+      var others = MONEY_CHORDS.filter(function (p) { return state.settings.progression.enabled[p.id] && p.id !== q.patternId; });
+      pool = shuffle(others).slice(0, Math.max(1, Math.min(n - 1, others.length)))
+        .map(function (p) { return { value: p.id, label: p.roman, sub: p.name }; });
+    } else if (q.mode === 'triad') {
+      correct = { value: q.typeId, label: q.answerKey.label, sub: q.answerKey.ko };
+      var tt = TRIAD_TYPES.filter(function (t) { return state.settings.triad.enabled[t.id] && t.id !== q.typeId; });
+      pool = shuffle(tt).slice(0, Math.max(1, Math.min(n - 1, tt.length)))
+        .map(function (t) { return { value: t.id, label: t.label, sub: t.ko }; });
+    } else if (q.mode === 'seventh') {
+      correct = { value: q.typeId, label: q.answerKey.label, sub: q.answerKey.ko };
+      var st = SEVENTH_TYPES.filter(function (t) { return state.settings.seventh.enabled[t.id] && t.id !== q.typeId; });
+      pool = shuffle(st).slice(0, Math.max(1, Math.min(n - 1, st.length)))
+        .map(function (t) { return { value: t.id, label: t.label, sub: t.ko }; });
+    } else {
+      correct = { value: q.semitone, label: q.answerKey.label, sub: q.answerKey.short };
+      var range = state.settings.interval.range;
+      var it = INTERVALS.filter(function (x) {
+        if (x.st === q.semitone) return false;
+        return range === 'all' || x.st !== 6;
+      });
+      pool = shuffle(it).slice(0, Math.max(1, Math.min(n - 1, it.length)))
+        .map(function (x) { return { value: x.st, label: x.label, sub: x.short }; });
+    }
+    return shuffle(pool.concat([correct]));
+  }
+
+  /* ============================================================
+     채점
+     ============================================================ */
+  function checkSubjective(q, raw) {
+    if (q.mode === 'progression') {
+      var degs = parseProgression(raw);
+      if (!degs) return { correct: false, parsed: null };
+      var ok = degs.length === q.degrees.length && degs.every(function (d, i) { return d === q.degrees[i]; });
+      return { correct: ok, parsed: degs.join('-') };
+    }
+    if (q.mode === 'triad') {
+      var t = parseTriad(raw);
+      return { correct: t === q.typeId, parsed: t };
+    }
+    if (q.mode === 'seventh') {
+      var s = parseSeventh(raw);
+      return { correct: s === q.typeId, parsed: s };
+    }
+    if (q.mode === 'interval') {
+      var st = parseInterval(raw);
+      return { correct: st === q.semitone, parsed: st };
+    }
+    return { correct: false, parsed: null };
+  }
+
+  /* ============================================================
+     렌더링
+     ============================================================ */
+  function renderTopControls() {
+    Array.prototype.forEach.call(soundSeg.querySelectorAll('button[data-sound]'), function (b) {
+      var on = b.dataset.sound === state.sound;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(answerSeg.querySelectorAll('button[data-answer]'), function (b) {
+      var on = b.dataset.answer === state.answerMode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    volRange.value = state.volume;
+    volVal.textContent = state.volume;
+  }
+
+  function renderTabs() {
+    Array.prototype.forEach.call(tabsEl.querySelectorAll('.tab'), function (b) {
+      var on = b.dataset.mode === state.mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function applyVisibility() {
+    var o = state.settings.options;
+    statAccuracy.hidden = !o.showStatsBar;
+    statStreakTile.hidden = !o.showStatsBar;
+    statWrongTile.hidden = !o.showWrongNotes;
+    btnReview.hidden = !o.showWrongNotes;
+    wrongCard.hidden = !o.showWrongNotes;
+    btnAlt.hidden = !o.altListenButton;
+  }
+
+  function renderStats() {
+    var s = state.stats;
+    statCorrect.textContent = s.correct;
+    statTotal.textContent = s.total;
+    statRate.textContent = '(' + (s.total ? Math.round(s.correct / s.total * 100) : 0) + '%)';
+    statStreak.textContent = s.streak;
+    statBest.textContent = '최고 ' + s.bestStreak;
+    statWrong.textContent = state.wrong.length;
+    wrongBadge.textContent = state.wrong.length;
+    var reviewing = !!session.review;
+    btnReview.textContent = reviewing ? '오답 복습 그만하기' : '오답만 다시 풀기';
+    btnReview.classList.toggle('btn-on', reviewing);
+    btnReview.disabled = !reviewing && state.wrong.length === 0;
+    qReviewChip.hidden = !reviewing;
+    applyVisibility();
+  }
+
+  function fmtWhen(ts) {
+    var diff = Date.now() - ts;
+    if (diff < 60000) return '방금 전';
+    if (diff < 3600000) return Math.floor(diff / 60000) + '분 전';
+    if (diff < 86400000) return Math.floor(diff / 3600000) + '시간 전';
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+
+  function renderWrongList() {
+    if (!state.wrong.length) {
+      wrongList.innerHTML = '<p class="empty">아직 오답이 없어요.<br>틀린 문제는 여기에 모여 다시 풀 수 있어요.</p>';
+      return;
+    }
+    wrongList.innerHTML = state.wrong.map(function (w) {
+      return '<div class="wrong-item" data-id="' + esc(w.id) + '">' +
+        '<div class="wi-top"><span class="wi-mode">' + esc(MODE_KO[w.mode] || '') + '</span><span class="wi-time">' + esc(fmtWhen(w.ts)) + '</span></div>' +
+        '<div class="wi-line"><span class="wi-q">' + esc(w.questionText) + '</span> · 정답 <b class="right-ans">' + esc(w.answer) + '</b> · 내 답 <s class="wrong-ans">' + esc(w.your) + '</s></div>' +
+        (w.detail ? '<div class="wi-line wi-sub">' + esc(w.detail) + '</div>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  function checkRow(path, checked, label, sub) {
+    return '<label class="check"><input type="checkbox" data-set="' + path + '"' + (checked ? ' checked' : '') + '>' +
+      '<span class="ck-text"><span class="ck-main">' + esc(label) + '</span>' +
+      (sub ? '<span class="ck-sub">' + esc(sub) + '</span>' : '') + '</span></label>';
+  }
+  function segRow(path, value, opts, wrap) {
+    var btns = opts.map(function (o) {
+      return '<button type="button" data-val="' + esc(String(o.val)) + '" class="' + (String(o.val) === String(value) ? 'active' : '') + '">' + esc(o.label) + '</button>';
+    }).join('');
+    return '<div class="seg seg-sm' + (wrap ? ' seg-wrap' : '') + '" data-seg="' + path + '">' + btns + '</div>';
+  }
+  function setGroup(title, inner, cls) {
+    return '<div class="set-group' + (cls ? ' ' + cls : '') + '"><div class="set-title">' + esc(title) + '</div>' + inner + '</div>';
+  }
+
+  function renderSettings() {
+    var m = state.mode;
+    var s = state.settings;
+    var o = s.options;
+    var html = '';
+    if (m === 'progression') {
+      var pc = MONEY_CHORDS.map(function (p) {
+        return checkRow('progression.enabled.' + p.id, !!s.progression.enabled[p.id], p.roman, p.name);
+      }).join('');
+      html += setGroup('출제할 머니코드', '<div class="checks">' + pc + '</div>');
+      html += setGroup('키 설정', segRow('progression.keyMode', s.progression.keyMode, [
+        { val: 'C', label: 'C 고정' }, { val: 'random', label: '랜덤 키 (12키)' }
+      ]));
+      html += setGroup('재생 속도 (BPM)',
+        '<div class="range-row"><input type="range" id="bpmRange" data-slider="progression.bpm" min="50" max="140" step="5" value="' + s.progression.bpm + '" aria-label="재생 속도 BPM"><span class="range-val" id="bpmVal">' + s.progression.bpm + ' BPM</span></div>');
+    } else if (m === 'triad') {
+      var tc = TRIAD_TYPES.map(function (t) {
+        return checkRow('triad.enabled.' + t.id, !!s.triad.enabled[t.id], t.label, t.ko);
+      }).join('');
+      html += setGroup('출제할 3화음', '<div class="checks">' + tc + '</div>');
+      html += setGroup('전위', checkRow('triad.includeInversions', !!s.triad.includeInversions, '전위 포함 (1전위·2전위)',
+        s.triad.includeInversions ? '기본위치 · 1전위 · 2전위를 모두 출제해요' : '기본위치만 출제해요 (기본값 OFF)'));
+      html += setGroup('재생 방식', segRow('triad.playback', s.triad.playback, [
+        { val: 'strum', label: '동시(스트럼)' }, { val: 'arp', label: '아르페지오' }, { val: 'random', label: '랜덤' }
+      ]));
+    } else if (m === 'seventh') {
+      var sc = SEVENTH_TYPES.map(function (t) {
+        return checkRow('seventh.enabled.' + t.id, !!s.seventh.enabled[t.id], t.label, t.ko);
+      }).join('');
+      html += setGroup('출제할 세븐스코드', '<div class="checks">' + sc + '</div>');
+      html += setGroup('재생 방식', segRow('seventh.playback', s.seventh.playback, [
+        { val: 'strum', label: '동시(스트럼)' }, { val: 'arp', label: '아르페지오' }, { val: 'random', label: '랜덤' }
+      ]));
+    } else if (m === 'interval') {
+      html += setGroup('음정 범위', segRow('interval.range', s.interval.range, [
+        { val: 'diatonic', label: '온음계만' }, { val: 'all', label: '전체 12음정' }
+      ]) + '<div class="set-note">온음계만: 트라이톤(증4/감5)을 제외한 11개 음정</div>');
+      html += setGroup('방향', segRow('interval.direction', s.interval.direction, [
+        { val: 'up', label: '상행' }, { val: 'down', label: '하행' }, { val: 'harmonic', label: '동시(화성)' }, { val: 'mix', label: '랜덤 혼합' }
+      ], true));
+    }
+
+    var optChecks =
+      checkRow('options.earReset', o.earReset, '귀 청소용 무작위 화음', '새 문제 첫 재생 전에 무작위 불협 화음으로 귀를 비워요') +
+      checkRow('options.tonicPreview', o.tonicPreview, '기준음(I 코드) 미리 듣기', '코드진행 문제 재생 전에 I 코드를 먼저 들려줘요') +
+      checkRow('options.altListenButton', o.altListenButton, '아르페지오 · 따로 듣기 버튼 표시', '화음: 한 음씩 / 인터벌: 따로 / 코드진행: 기준 화음') +
+      checkRow('options.showSongHint', o.showSongHint, '연상곡 힌트 표시', '인터벌 정답 확인 시 연상곡을 보여줘요') +
+      checkRow('options.autoReplayAnswer', o.autoReplayAnswer, '정답 소리 자동 다시 듣기', '정답 확인 직후 정답 소리를 바로 들려줘요') +
+      checkRow('options.showInputHint', o.showInputHint, '주관식 힌트 버튼 표시', '입력 예시와 도수 버튼을 보여줘요') +
+      checkRow('options.showWrongNotes', o.showWrongNotes, '오답만 다시 풀기 · 오답 노트 표시', '오답 노트와 다시 풀기 버튼을 보여줘요') +
+      checkRow('options.showStatsBar', o.showStatsBar, '정답률 · 연속 정답 바 표시', '상단 정답률·스트릭 타일을 보여줘요');
+    html += setGroup('편의 기능', '<div class="checks">' + optChecks + '</div>', 'set-group-common');
+    html += setGroup('객관식 선지 개수', segRow('choiceCount', s.choiceCount, [{ val: '4', label: '4지' }, { val: '6', label: '6지' }]));
+    settingsBody.innerHTML = html;
+    settingsHint.textContent = MODE_KO[m];
+  }
+
+  function qInfoText(q) {
+    if (q.mode === 'progression') return '코드 진행 · ' + q.degrees.length + '개 코드';
+    if (q.mode === 'triad') return '3화음' + (state.settings.triad.includeInversions ? ' · 전위 포함' : '') + ' · ' + (q.playStyle === 'arp' ? '아르페지오' : '동시');
+    if (q.mode === 'seventh') return '세븐스코드 · ' + (q.playStyle === 'arp' ? '아르페지오' : '동시');
+    var dir = q.direction === 'harmonic' ? '동시(화성)' : DIR_KO[q.direction];
+    return '인터벌 · ' + dir + (state.settings.interval.range === 'diatonic' ? ' · 온음계' : '');
+  }
+
+  function renderChoices() {
+    var q = session.question;
+    choicesEl.innerHTML = session.choices.map(function (c, i) {
+      var cls = 'choice';
+      if (session.answered && session.result) {
+        if (String(c.value) === String(q.answerKey.canonical)) cls += ' correct';
+        else if (session.chosenValue != null && String(c.value) === String(session.chosenValue)) cls += ' wrong';
+      }
+      return '<button type="button" class="' + cls + '" data-value="' + esc(String(c.value)) + '"' + (session.answered ? ' disabled' : '') + '>' +
+        '<span class="key">' + (i + 1) + '</span>' +
+        '<span class="c-main"><span class="c-label">' + esc(c.label) + '</span>' +
+        (c.sub ? '<span class="c-sub">' + esc(c.sub) + '</span>' : '') +
+        '</span></button>';
+    }).join('');
+    var long = session.choices.some(function (c) { return c.label.length > 14; });
+    choicesEl.className = 'choices' + (session.choices.length > 4 && !long ? ' cols-3' : '') + (long ? ' cols-long' : '');
+  }
+
+  function renderInputForm() {
+    var q = session.question;
+    var o = state.settings.options;
+    answerInput.value = session.userRaw || '';
+    answerInput.disabled = !!session.answered;
+    answerInput.placeholder = INPUT_PLACEHOLDER[q.mode] || '';
+    btnSubmit.disabled = !!session.answered || !answerInput.value.trim();
+    btnHint.hidden = !o.showInputHint;
+    btnHint.textContent = session.hintOpen ? '💡 힌트 숨기기' : '💡 힌트 보기';
+    hintPanel.hidden = !o.showInputHint || !session.hintOpen;
+    inputHelp.innerHTML = INPUT_HELP[q.mode] || '';
+    degreePad.hidden = q.mode !== 'progression';
+  }
+
+  function renderAnswerArea() {
+    if (!session.question) return;
+    var isChoice = state.answerMode === 'choice';
+    choicesEl.hidden = !isChoice;
+    inputForm.hidden = isChoice;
+    if (isChoice) renderChoices(); else renderInputForm();
+  }
+
+  function renderQuestion() {
+    var q = session.question;
+    if (!q) return;
+    qNum.textContent = '문제 #' + session.qNumber;
+    if (q.mode === 'progression') {
+      qKeyChip.hidden = false;
+      qKeyChip.textContent = 'Key of ' + q.keyName;
+    } else {
+      qKeyChip.hidden = true;
+    }
+    qInfoChip.textContent = qInfoText(q);
+    qReviewChip.hidden = !session.review;
+    qPrompt.textContent = q.prompt;
+    btnAlt.textContent = q.mode === 'progression' ? '♪ 기준 화음 듣기' : (q.mode === 'interval' ? '♪ 따로 듣기' : '♪ 한 음씩 듣기');
+    renderAnswerArea();
+    if (session.answered) renderFeedback();
+    else { feedbackEl.hidden = true; feedbackEl.className = 'feedback'; }
+    questionCard.classList.toggle('is-answered', !!session.answered);
+    questionCard.classList.remove('playing');
+    setPlayStatus('', 'idle');
+    applyVisibility();
+  }
+
+  function renderFeedback() {
+    var q = session.question, r = session.result;
+    if (!q || !r) { feedbackEl.hidden = true; return; }
+    feedbackEl.hidden = false;
+    feedbackEl.className = 'feedback ' + (r.correct ? 'ok' : 'bad');
+    var ak = q.answerKey;
+    fbIcon.textContent = r.correct ? '✓' : '✗';
+    fbTitle.textContent = r.correct ? '정답!' : '아쉬워요';
+    var suffix = '';
+    if (q.mode === 'triad' || q.mode === 'seventh') suffix = ' (' + ak.ko + ')';
+    else if (q.mode === 'interval') suffix = ' (' + ak.short + ')';
+    fbAnswer.innerHTML = (r.correct ? '' : '정답: ') + '<b>' + esc(ak.label) + '</b>' + (suffix ? '<span class="fb-sub">' + esc(suffix) + '</span>' : '');
+
+    var lines = [];
+    if (!r.correct) {
+      var parseNote = '';
+      if (state.answerMode === 'input' && r.parsed && r.parsed.parsed == null) parseNote = ' <span class="muted">(인식할 수 없는 표기)</span>';
+      lines.push('<div class="fb-line fb-your">내 답: <b>' + esc(r.userDisplay) + '</b>' + parseNote + '</div>');
+    }
+    if (q.mode === 'progression') {
+      lines.push('<div class="fb-line"><span class="accent">Key of ' + esc(q.keyName) + ' 실제 코드:</span> <b>' + esc(ak.names) + '</b> <span class="muted">· ' + esc(q.patternName) + '</span></div>');
+    } else if (q.mode === 'triad') {
+      var invLabel = q.inversion === 1 ? '1전위' : q.inversion === 2 ? '2전위' : '기본위치';
+      lines.push('<div class="fb-line">루트 <b>' + esc(q.rootName) + '</b> · ' + esc(q.typeKo) + ' · ' + invLabel + '</div>');
+    } else if (q.mode === 'seventh') {
+      lines.push('<div class="fb-line">루트 <b>' + esc(q.rootName) + '</b> → <b>' + esc(q.rootName + q.typeLabel) + '</b> · ' + esc(q.typeKo) + '</div>');
+    } else if (q.mode === 'interval') {
+      var dirNote = q.direction === 'harmonic' ? '동시(화성)' : DIR_KO[q.direction];
+      lines.push('<div class="fb-line">' + esc(dirNote) + ' · ' + esc(intervalNotesText(q, state.sound)) + '</div>');
+      if (state.settings.options.showSongHint) {
+        lines.push('<div class="fb-line"><span class="accent">연상곡:</span> <b>' + esc(q.song) + '</b></div>');
+      }
+    }
+    fbDetail.innerHTML = lines.join('');
+  }
+
+  function intervalNotesText(q, sound) {
+    var low = SOUND_BASE[sound === 'guitar' ? 'guitar' : 'piano'] + q.lowOffset;
+    var high = low + q.semitone;
+    return midiName(low) + ' – ' + midiName(high);
+  }
+
+  /* ============================================================
+     흐름 · 오답 노트 · 복습
+     ============================================================ */
+  function initQuestionSession() {
+    session.qNumber++;
+    session.answered = false;
+    session.result = null;
+    session.userRaw = '';
+    session.chosenValue = null;
+    session.choices = buildChoices(session.question);
+    session.played = false;
+    session.hintOpen = true;
+  }
+
+  function startNewQuestion(opts) {
+    opts = opts || {};
+    session.review = null;
+    session.reviewEntry = null;
+    haltAudio();
+    session.question = buildQuestionForMode(state.mode);
+    initQuestionSession();
+    renderQuestion();
+    renderStats();
+    if (opts.play) doPlayQuestion({ allowEarReset: true, via: 'auto' });
+  }
+
+  function describeQuestionShort(q) {
+    if (q.mode === 'progression') return '코드진행 · Key of ' + q.keyName;
+    if (q.mode === 'triad') return '3화음' + (q.inversion === 1 ? ' · 1전위' : q.inversion === 2 ? ' · 2전위' : '');
+    if (q.mode === 'seventh') return '세븐스코드';
+    return '인터벌 · ' + DIR_KO[q.direction];
+  }
+
+  function makeWrongEntry(q, userDisplay) {
+    var ak = q.answerKey;
+    var answer = ak.label;
+    if (q.mode === 'interval') answer = ak.label + ' (' + ak.short + ')';
+    var detail = '';
+    if (q.mode === 'progression') detail = '실제 코드: ' + ak.names + ' · ' + q.patternName;
+    else if (q.mode === 'triad') detail = '루트 ' + q.rootName + ' · ' + q.typeKo;
+    else if (q.mode === 'seventh') detail = q.rootName + q.typeLabel + ' (' + q.typeKo + ')';
+    else if (q.mode === 'interval') detail = state.settings.options.showSongHint ? ('연상곡: ' + q.song) : intervalNotesText(q, state.sound);
+    return {
+      id: q.signature,
+      ts: Date.now(),
+      mode: q.mode,
+      signature: q.signature,
+      your: String(userDisplay || '').slice(0, 80),
+      answer: answer,
+      questionText: describeQuestionShort(q),
+      detail: detail,
+      desc: JSON.parse(JSON.stringify(q.desc))
+    };
+  }
+
+  function submitSubjective() {
+    if (!session.question || session.answered) return;
+    var raw = answerInput.value.trim();
+    if (!raw) { toast('답을 입력해 주세요'); return; }
+    submitAnswer({ type: 'input', raw: raw });
+  }
+
+  function submitAnswer(payload) {
+    if (!session.question || session.answered) return;
+    var q = session.question;
+    var correct = false;
+    var userDisplay = '';
+    var parsed = null;
+    if (payload.type === 'choice') {
+      correct = String(payload.value) === String(q.answerKey.canonical);
+      userDisplay = payload.label || String(payload.value);
+      session.chosenValue = String(payload.value);
+    } else {
+      var raw = String(payload.raw || '').trim();
+      if (!raw) return;
+      session.userRaw = raw;
+      userDisplay = raw;
+      parsed = checkSubjective(q, raw);
+      correct = !!parsed.correct;
+    }
+    session.answered = true;
+    session.result = { correct: correct, userDisplay: userDisplay, parsed: parsed };
+
+    var st = state.stats;
+    st.total++;
+    if (correct) {
+      st.correct++;
+      st.streak++;
+      if (st.streak > st.bestStreak) st.bestStreak = st.streak;
+    } else {
+      st.streak = 0;
+    }
+    if (!st.byMode[q.mode]) st.byMode[q.mode] = { total: 0, correct: 0 };
+    st.byMode[q.mode].total++;
+    if (correct) st.byMode[q.mode].correct++;
+
+    var wasReviewEntry = !!(session.reviewEntry && session.reviewEntry.id === q.signature);
+    if (!correct) {
+      var entry = makeWrongEntry(q, userDisplay);
+      var idx = state.wrong.findIndex(function (w) { return w.id === entry.id; });
+      if (idx >= 0) state.wrong.splice(idx, 1);
+      state.wrong.unshift(entry);
+      if (state.wrong.length > 100) state.wrong.length = 100;
+    } else if (wasReviewEntry) {
+      var idx2 = state.wrong.findIndex(function (w) { return w.id === q.signature; });
+      if (idx2 >= 0) {
+        state.wrong.splice(idx2, 1);
+        toast('오답 노트에서 제거했어요 ✨');
+      }
+      session.reviewEntry = null;
+    }
+    saveState();
+    renderStats();
+    renderWrongList();
+    renderAnswerArea();
+    renderFeedback();
+    questionCard.classList.add('is-answered');
+
+    if (state.settings.options.autoReplayAnswer) {
+      if (autoAnswerTimer) clearTimeout(autoAnswerTimer);
+      autoAnswerTimer = setTimeout(function () {
+        autoAnswerTimer = null;
+        doPlayAnswer(true);
+      }, 160);
+    }
+  }
+
+  function goNext() {
+    if (session.review) {
+      loadNextReview(true);
+      return;
+    }
+    startNewQuestion({ play: true });
+  }
+
+  function startReview() {
+    if (!state.wrong.length) { toast('오답 노트가 비어 있어요'); return; }
+    session.review = { queue: state.wrong.map(function (w) { return w.id; }) };
+    loadNextReview(true);
+  }
+
+  function loadNextReview(autoPlay) {
+    if (!session.review) return;
+    var entry = null;
+    while (session.review.queue.length) {
+      var id = session.review.queue.shift();
+      var e = state.wrong.find(function (w) { return w.id === id; });
+      if (e) { entry = e; break; }
+    }
+    if (!entry) {
+      endReview('🎉 오답 복습을 모두 마쳤어요!', !!autoPlay);
+      return;
+    }
+    var modeChanged = state.mode !== entry.mode;
+    if (modeChanged) {
+      state.mode = entry.mode;
+      saveState();
+      renderTabs();
+      renderSettings();
+    }
+    session.reviewEntry = entry;
+    session.question = buildFromDesc(entry);
+    haltAudio();
+    initQuestionSession();
+    renderQuestion();
+    renderStats();
+    applyVisibility();
+    if (autoPlay) doPlayQuestion({ allowEarReset: true, via: 'auto' });
+  }
+
+  function endReview(msg, autoPlay) {
+    session.review = null;
+    session.reviewEntry = null;
+    if (msg) toast(msg);
+    startNewQuestion({ play: !!autoPlay });
+  }
+
+  function toggleReview() {
+    if (session.review) endReview(null, false);
+    else startReview();
+  }
+
+  function selectMode(mode) {
+    if (!MODE_KO[mode] || state.mode === mode) return;
+    state.mode = mode;
+    saveState();
+    renderTabs();
+    renderSettings();
+    applyVisibility();
+    startNewQuestion({ play: true });
+  }
+
+  function resetRecords() {
+    var ok = window.confirm('정답 기록과 오답 노트를 모두 지울까요?\n(설정은 그대로 유지돼요)');
+    if (!ok) return;
+    state.stats = defaultState().stats;
+    state.wrong = [];
+    session.review = null;
+    session.reviewEntry = null;
+    saveState();
+    renderStats();
+    renderWrongList();
+    renderQuestion();
+    toast('기록을 초기화했어요');
+  }
+
+  /* ============================================================
+     설정 변경
+     ============================================================ */
+  function setByPath(path, val) {
+    var ks = path.split('.');
+    var o = state.settings;
+    for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]];
+    o[ks[ks.length - 1]] = val;
+  }
+  function getByPath(path) {
+    var ks = path.split('.');
+    var o = state.settings;
+    for (var i = 0; i < ks.length; i++) o = o[ks[i]];
+    return o;
+  }
+  function needsRegenFor(path) {
+    return /^(progression\.(enabled\.|keyMode)|triad\.(enabled\.|includeInversions|playback)|seventh\.(enabled\.|playback)|interval\.(range|direction)|choiceCount)/.test(path);
+  }
+
+  function handleSettingChanged(path) {
+    var focusEl = document.activeElement;
+    var focusPath = focusEl && focusEl.dataset ? (focusEl.dataset.set || null) : null;
+    applyVisibility();
+    if (needsRegenFor(path)) {
+      startNewQuestion({ play: false });
+    } else if (path === 'options.showInputHint') {
+      renderAnswerArea();
+    }
+    if (path === 'options.showWrongNotes' && !state.settings.options.showWrongNotes && session.review) {
+      session.review = null;
+      session.reviewEntry = null;
+    }
+    renderStats();
+    renderSettings();
+    if (focusPath) {
+      var el = settingsBody.querySelector('[data-set="' + focusPath + '"]');
+      if (el) { try { el.focus(); } catch (e) {} }
+    }
+  }
+
+  function bindEvents() {
+    soundSeg.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-sound]');
+      if (!b) return;
+      if (state.sound === b.dataset.sound) return;
+      state.sound = b.dataset.sound;
+      saveState();
+      renderTopControls();
+    });
+
+    answerSeg.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-answer]');
+      if (!b) return;
+      if (state.answerMode === b.dataset.answer) return;
+      state.answerMode = b.dataset.answer;
+      saveState();
+      renderTopControls();
+      renderAnswerArea();
+    });
+
+    volRange.addEventListener('input', function () {
+      state.volume = Number(volRange.value);
+      volVal.textContent = state.volume;
+      EarAudio.setVolume(state.volume / 100);
+      saveState();
+    });
+
+    tabsEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.tab');
+      if (!b) return;
+      selectMode(b.dataset.mode);
+    });
+
+    btnOrb.addEventListener('click', function () { doPlayQuestion({ allowEarReset: true, via: 'listen' }); });
+    btnListen.addEventListener('click', function () { doPlayQuestion({ allowEarReset: true, via: 'listen' }); });
+    btnReplay.addEventListener('click', function () { doPlayQuestion({ allowEarReset: false, via: 'replay' }); });
+    btnAlt.addEventListener('click', doPlayAlt);
+    btnEarClean.addEventListener('click', doPlayEarClean);
+    btnReplayAnswer.addEventListener('click', function () { doPlayAnswer(false); });
+    btnNext.addEventListener('click', goNext);
+    btnReview.addEventListener('click', toggleReview);
+    btnReset.addEventListener('click', resetRecords);
+
+    choicesEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.choice');
+      if (!b || b.disabled || session.answered) return;
+      var val = b.dataset.value;
+      var ch = session.choices.find(function (c) { return String(c.value) === String(val); });
+      submitAnswer({ type: 'choice', value: val, label: ch ? ch.label : val });
+    });
+
+    inputForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      submitSubjective();
+    });
+    answerInput.addEventListener('input', function () {
+      session.userRaw = answerInput.value;
+      btnSubmit.disabled = !!session.answered || !answerInput.value.trim();
+    });
+    btnHint.addEventListener('click', function () {
+      session.hintOpen = !session.hintOpen;
+      renderInputForm();
+    });
+    degreePad.addEventListener('click', function (e) {
+      var b = e.target.closest('.degree-btn');
+      if (!b || session.answered) return;
+      var v = answerInput.value;
+      if (b.hasAttribute('data-deg-back')) {
+        var parts = v.split(/\s*-\s*/).filter(Boolean);
+        if (parts.length > 1) { parts.pop(); answerInput.value = parts.join(' - '); }
+        else if (v.indexOf('-') === -1) { answerInput.value = v.slice(0, -1); }
+        else { answerInput.value = ''; }
+      } else {
+        var tok = b.dataset.deg;
+        var cur = v.trim().replace(/[\s\-]+$/, '');
+        answerInput.value = cur ? cur + ' - ' + tok : tok;
+      }
+      session.userRaw = answerInput.value;
+      btnSubmit.disabled = !!session.answered || !answerInput.value.trim();
+    });
+
+    settingsBody.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-seg] button');
+      if (!b) return;
+      var path = b.closest('[data-seg]').dataset.seg;
+      var val = b.dataset.val;
+      if (path === 'choiceCount') val = Number(val);
+      setByPath(path, val);
+      saveState();
+      handleSettingChanged(path);
+    });
+
+    settingsBody.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || !t.matches) return;
+      if (t.matches('input[type="checkbox"][data-set]')) {
+        var path = t.dataset.set;
+        var val = t.checked;
+        if (/\.enabled\.[^.]+$/.test(path)) {
+          var parts = path.split('.');
+          var map = state.settings[parts[0]].enabled;
+          var id = parts[2];
+          if (!val) {
+            var othersOn = Object.keys(map).filter(function (k) { return k !== id && map[k]; }).length;
+            if (othersOn < 2) {
+              t.checked = true;
+              toast('최소 2개는 선택해야 해요');
+              return;
+            }
+          }
+          map[id] = val;
+        } else {
+          setByPath(path, val);
+        }
+        saveState();
+        handleSettingChanged(path);
+      } else if (t.matches('input[type="range"][data-slider]')) {
+        var sv = Number(t.value);
+        setByPath(t.dataset.slider, sv);
+        var lbl = $('bpmVal');
+        if (lbl) lbl.textContent = sv + ' BPM';
+        saveState();
+      }
+    });
+
+    settingsBody.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t && t.matches && t.matches('input[type="range"][data-slider]')) {
+        var sv = Number(t.value);
+        setByPath(t.dataset.slider, sv);
+        var lbl = $('bpmVal');
+        if (lbl) lbl.textContent = sv + ' BPM';
+        saveState();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      var tag = t && t.tagName ? t.tagName : '';
+      var typing = (tag === 'INPUT' && !/^(range|checkbox|radio|button|submit)$/i.test(t.type || '')) || tag === 'TEXTAREA' || (t && t.isContentEditable);
+      if (e.key === ' ' || e.code === 'Space') {
+        var soft = t && t.closest ? t.closest('input, textarea, select, summary, [contenteditable="true"]') : null;
+        if (soft) return;
+        e.preventDefault();
+        doPlayQuestion({ allowEarReset: true, via: 'shortcut' });
+        return;
+      }
+      if (e.key === 'Enter') {
+        if (typing) {
+          if (session.answered) { e.preventDefault(); goNext(); }
+          return;
+        }
+        if (tag === 'BUTTON' || tag === 'SUMMARY' || tag === 'A') return;
+        if (session.answered) { e.preventDefault(); goNext(); }
+        else if (state.answerMode === 'input') { e.preventDefault(); submitSubjective(); }
+        return;
+      }
+      if (/^[1-6]$/.test(e.key) && !typing) {
+        if (state.answerMode === 'choice' && !session.answered && session.question) {
+          var btns = choicesEl.querySelectorAll('.choice');
+          var idx = Number(e.key) - 1;
+          if (btns[idx]) { e.preventDefault(); btns[idx].click(); }
+        }
+      }
+    });
+  }
+
+  /* ============================================================
+     초기화 · 테스트/디버그 API · 서비스 워커 등록
+     ============================================================ */
+  function init() {
+    bindEvents();
+    EarAudio.setVolume(state.volume / 100);
+    renderTopControls();
+    renderTabs();
+    renderSettings();
+    applyVisibility();
+    renderStats();
+    renderWrongList();
+    settingsDetails.open = window.innerWidth >= 980;
+    startNewQuestion({ play: false });
+  }
+
+  window.EarTraining = {
+    version: '1.0.0',
+    storageKey: STORAGE_KEY,
+    parseProgression: parseProgression,
+    parseTriad: parseTriad,
+    parseSeventh: parseSeventh,
+    parseInterval: parseInterval,
+    getState: function () {
+      return JSON.parse(JSON.stringify({
+        mode: state.mode, sound: state.sound, answerMode: state.answerMode, volume: state.volume,
+        settings: state.settings, stats: state.stats, wrong: state.wrong
+      }));
+    },
+    getQuestionInfo: function () {
+      var q = session.question;
+      if (!q) return null;
+      return JSON.parse(JSON.stringify({
+        mode: q.mode, signature: q.signature, desc: q.desc, prompt: q.prompt,
+        answerKey: q.answerKey, qNumber: session.qNumber,
+        choices: session.choices, answered: !!session.answered,
+        result: session.result ? { correct: session.result.correct, userDisplay: session.result.userDisplay } : null,
+        playStyle: q.playStyle || null, played: !!session.played
+      }));
+    },
+    getAnswerKey: function () {
+      var q = session.question;
+      if (!q) return null;
+      var ak = JSON.parse(JSON.stringify(q.answerKey));
+      ak.signature = q.signature;
+      return ak;
+    },
+    getAudioStats: function () { return EarAudio.getStats(); },
+    getReviewState: function () {
+      return {
+        active: !!session.review,
+        queue: session.review ? session.review.queue.slice() : [],
+        currentId: session.reviewEntry ? session.reviewEntry.id : null
+      };
+    },
+    newQuestion: function (autoPlay) {
+      startNewQuestion({ play: !!autoPlay });
+      return window.EarTraining.getQuestionInfo();
+    },
+    resetRecords: resetRecords
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js?v=1', { updateViaCache: 'none' }).catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
