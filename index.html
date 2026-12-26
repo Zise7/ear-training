@@ -321,6 +321,96 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  /* ---------- 메인 플레이 버튼 정지 상태 ---------- */
+  .play-orb .ico-stop{display:none;width:30px;height:30px;margin-left:0}
+  .playing .play-orb .ico-play{display:none}
+  .playing .play-orb .ico-stop{display:block}
+  .playing .play-orb{background:radial-gradient(circle at 34% 28%,#ffd0b8,#ff7a5c 54%,#d24d33);box-shadow:0 18px 40px rgba(255,122,92,.3),inset 0 2px 0 rgba(255,255,255,.42)}
+  .btn-primary.btn-stop{background:linear-gradient(180deg,#ffa07f,#e9604a);box-shadow:0 10px 24px rgba(233,96,74,.25)}
+
+  /* ---------- 객관식 보기 숨기기 ---------- */
+  .choice-toolbar{display:flex;justify-content:center;margin-bottom:9px}
+  .choice-eye{padding:7px 14px;font-size:12.5px;border-radius:999px;background:rgba(246,183,60,.08);border:1px dashed rgba(246,183,60,.5);color:var(--accent-2);font-weight:800;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+  .choice-eye:hover{background:rgba(246,183,60,.16);border-color:var(--accent)}
+  .choices-hidden-note{display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;max-width:640px;margin:0 auto;padding:16px 14px;border-radius:14px;border:1px dashed var(--border-strong);background:rgba(255,255,255,.03);color:var(--muted);font-size:13px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+  .choices-hidden-note b{color:var(--accent-2)}
+  .choices-hidden-note .chn-emoji{font-size:20px;line-height:1}
+
+  /* ---------- 나만의 코드진행 추가 ---------- */
+  .custom-check{align-items:center}
+  .custom-check .custom-check-main{display:flex;align-items:flex-start;gap:9px;min-width:0;flex:1;cursor:pointer}
+  .custom-check input{accent-color:var(--accent);width:15px;height:15px;margin:2px 0 0;flex:none;cursor:pointer}
+  .custom-tag{display:inline-block;font-size:9.5px;font-weight:800;color:#8ff3c8;background:rgba(53,211,155,.13);border:1px solid rgba(53,211,155,.3);border-radius:999px;padding:1px 6px;margin-left:5px;vertical-align:1px}
+  .custom-del{border:1px solid rgba(255,107,107,.32);background:transparent;color:#ff9d9d;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800;flex:none;cursor:pointer;transition:background .12s}
+  .custom-del:hover{background:rgba(255,107,107,.12)}
+  .custom-add{margin-top:9px;border-top:1px dashed var(--border);padding-top:9px;display:flex;flex-direction:column;gap:8px}
+  .custom-add-toggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:1px dashed rgba(246,183,60,.45);background:rgba(246,183,60,.06);color:var(--accent-2);border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:800;cursor:pointer;transition:background .15s}
+  .custom-add-toggle:hover{background:rgba(246,183,60,.12)}
+  .custom-add-form{display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:10px;min-width:0}
+  .custom-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .custom-label{font-size:11px;font-weight:800;color:var(--muted)}
+  .custom-label em{font-style:normal;font-weight:600;color:var(--faint)}
+  .custom-input{width:100%;min-width:0;background:#0c111b;border:1.5px solid var(--border-strong);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--text);outline:none}
+  .custom-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(246,183,60,.16)}
+  .custom-input::placeholder{color:var(--faint);font-size:11.5px}
+  .custom-input.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.01em}
+  .custom-hint{font-size:11px;line-height:1.55;color:var(--faint);overflow-wrap:anywhere}
+  .custom-hint b{color:#c7d3e3;font-weight:700}
+  .custom-examples{display:flex;gap:5px;flex-wrap:wrap}
+  .ex-chip{border:1px solid var(--border);background:var(--surface-2);color:var(--muted);border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer}
+  .ex-chip:hover{color:var(--accent-2);border-color:rgba(246,183,60,.5)}
+  .custom-error{font-size:11.5px;font-weight:700;line-height:1.5;color:#ffb3b3;background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.35);border-radius:9px;padding:7px 9px;overflow-wrap:anywhere}
+  .custom-actions{display:flex;gap:6px;justify-content:flex-end}
+  /* 출제 목록 항목별 ▶ 예시 미리듣기 버튼 */
+  .check-play .ck-text{flex:1;min-width:0}
+  .ex-btn{flex:none;width:28px;height:28px;border-radius:9px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--accent-2);font-size:11px;font-weight:800;display:grid;place-items:center;cursor:pointer;line-height:1;padding:0;transition:border-color .12s,background .12s,color .12s}
+  .ex-btn:hover{border-color:var(--accent);background:#1e2940}
+  .ex-btn.playing{background:rgba(233,96,74,.18);border-color:rgba(255,122,92,.6);color:#ffb39c}
+  .custom-check .ex-btn{margin-left:4px}
+
+  /* ---------- ☁️ Supabase 동기화 ---------- */
+  .sync-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 10px 7px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap;cursor:pointer;transition:border-color .15s,color .15s}
+  .sync-btn:hover{border-color:var(--border-strong);color:var(--text)}
+  .sync-dot{width:8px;height:8px;border-radius:50%;background:#6c7a90;flex:none}
+  .sync-btn[data-state="ok"] .sync-dot{background:var(--good);box-shadow:0 0 8px rgba(53,211,155,.6)}
+  .sync-btn[data-state="syncing"] .sync-dot{background:#5aa9ff;animation:syncPulse 1s ease-in-out infinite}
+  .sync-btn[data-state="err"] .sync-dot{background:var(--bad)}
+  @keyframes syncPulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .sync-badge{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--muted);line-height:1.35}
+  .sync-badge[data-state="ok"]{background:rgba(53,211,155,.16);color:#8ff3c8}
+  .sync-badge[data-state="syncing"]{background:rgba(90,169,255,.16);color:#9ccbff}
+  .sync-badge[data-state="err"]{background:rgba(255,107,107,.17);color:#ffb3b3}
+
+  .modal-wrap{position:fixed;inset:0;z-index:80;display:none;align-items:flex-start;justify-content:center;padding:30px 14px;background:rgba(4,7,12,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);overflow-y:auto}
+  .modal-wrap.open{display:flex}
+  .modal{width:min(560px,100%);background:var(--surface);border:1px solid var(--border-strong);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px 16px;display:flex;flex-direction:column;gap:10px;margin:auto 0}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .modal-head b{font-size:16px;line-height:1.35}
+  .modal-head b span{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+  .icon-btn{border:0;background:rgba(255,255,255,.06);color:var(--muted);width:30px;height:30px;border-radius:9px;font-size:18px;line-height:1;display:grid;place-items:center;flex:none;cursor:pointer}
+  .icon-btn:hover{color:var(--text);background:rgba(255,255,255,.12)}
+  .sync-desc{font-size:12.5px;line-height:1.65;color:var(--muted);margin:0}
+  .sync-desc b{color:var(--text)}
+  .fld{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:700;color:var(--muted)}
+  .fld .txt{width:100%;min-width:0;background:#0c111b;border:1.5px solid var(--border-strong);border-radius:11px;padding:10px 12px;font-size:13px;color:var(--text);outline:none}
+  .fld .txt:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(246,183,60,.16)}
+  .txt.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+  .sync-sql-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+  .sync-sql-h b{font-size:11.5px;font-weight:800;color:var(--muted)}
+  .sync-sql-h button{border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer}
+  .sync-sql{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.55;background:#080b10;color:#d6e2ef;border:1px solid var(--border);border-radius:11px;padding:10px 12px;overflow:auto;white-space:pre;max-height:168px}
+  .sync-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .sync-btns button{border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:800;cursor:pointer}
+  .sync-btns .primary{background:linear-gradient(180deg,#ffc655,#f1aa2a);border:1px solid transparent;color:var(--accent-ink)}
+  .sync-btns .danger-ghost{color:#ff9d9d;background:transparent;border:1px solid rgba(255,107,107,.36)}
+  .sync-btns #btnSyncPush,.sync-btns #btnSyncPull{border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text)}
+  .status-line{font-size:12px;font-weight:700;line-height:1.55;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:11px;padding:8px 11px;overflow-wrap:anywhere}
+  .status-line[data-state="ok"]{background:rgba(53,211,155,.1);color:#8ff3c8}
+  .status-line[data-state="syncing"]{background:rgba(90,169,255,.14);color:#9ccbff}
+  .status-line[data-state="err"]{background:rgba(255,107,107,.12);color:#ffb3b3}
+  .sync-foot{font-size:11px;color:var(--faint);margin:0;font-weight:600;line-height:1.5}
+  .sync-foot code{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted)}
+
   /* ---------- responsive ---------- */
   @media (max-width:980px){
     .layout{grid-template-columns:1fr}
@@ -336,6 +426,9 @@
     .seg button{padding:7px 10px;font-size:12.5px}
     .vol{flex:1 1 96px;justify-content:center;min-width:0;padding:5px 10px}
     .vol input[type=range]{width:70px}
+    .sync-btn{padding:6px 9px;font-size:12px;gap:5px}
+    .modal{padding:14px 14px 14px}
+    .sync-btns button{flex:1 1 44%}
     .tabs{gap:4px;padding:5px;border-radius:14px}
     .tab{padding:10px 4px;font-size:13px;gap:5px}
     .tab .tab-ico{display:none}
@@ -401,6 +494,11 @@
         <input type="range" id="volRange" min="0" max="100" step="1" value="70" aria-label="볼륨">
         <span class="vol-val" id="volVal">70</span>
       </label>
+      <button type="button" id="btnSync" class="sync-btn" data-state="off" aria-haspopup="dialog" title="☁️ Supabase 클라우드 동기화 설정">
+        <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
+        <span class="sync-t">☁️ 동기화</span>
+        <span class="sync-badge" id="syncBadge" data-state="off">미연결</span>
+      </button>
     </div>
   </header>
 
@@ -456,8 +554,9 @@
         <div class="orb-wrap">
           <span class="orb-ring" aria-hidden="true"></span>
           <span class="orb-ring orb-ring2" aria-hidden="true"></span>
-          <button type="button" class="play-orb" id="btnOrb" aria-label="문제 듣기">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+          <button type="button" class="play-orb" id="btnOrb" aria-label="문제 듣기" aria-pressed="false">
+            <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>
+            <svg class="ico-stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.2" y="6.2" width="11.6" height="11.6" rx="2.4"/></svg>
           </button>
         </div>
         <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -465,13 +564,20 @@
       </div>
 
       <div class="listen-row">
-        <button type="button" class="btn btn-primary" id="btnListen">▶ 문제 듣기</button>
+        <button type="button" class="btn btn-primary" id="btnListen" aria-pressed="false">▶ 문제 듣기</button>
         <button type="button" class="btn btn-ghost" id="btnReplay">↺ 다시 듣기</button>
         <button type="button" class="btn btn-ghost" id="btnAlt">♪ 한 음씩 듣기</button>
         <button type="button" class="btn btn-clean" id="btnEarClean" title="무작위 불협 화음으로 귀를 비워요">🧹 귀 청소</button>
       </div>
 
       <div class="answer" id="answerArea">
+        <div class="choice-toolbar" id="choiceToolbar" hidden>
+          <button type="button" class="choice-eye" id="btnChoiceToggle" aria-pressed="false">🙈 보기 숨기기</button>
+        </div>
+        <div class="choices-hidden-note" id="choicesHiddenNote" hidden>
+          <span class="chn-emoji" aria-hidden="true">🙈</span>
+          <span>먼저 귀로 들어 본 뒤 <b>[보기 보기]</b>를 눌러 선택하세요</span>
+        </div>
         <div class="choices" id="choices"></div>
         <form class="input-form" id="inputForm" hidden autocomplete="off" novalidate>
           <div class="input-row">
@@ -480,15 +586,7 @@
           </div>
           <div class="hint-toggle-row"><button type="button" class="btn btn-hint" id="btnHint">💡 힌트 숨기기</button></div>
           <div class="hint-panel" id="hintPanel">
-            <div class="degree-pad" id="degreePad" hidden>
-              <button type="button" class="degree-btn" data-deg="I">I</button>
-              <button type="button" class="degree-btn" data-deg="ii">ii</button>
-              <button type="button" class="degree-btn" data-deg="iii">iii</button>
-              <button type="button" class="degree-btn" data-deg="IV">IV</button>
-              <button type="button" class="degree-btn" data-deg="V">V</button>
-              <button type="button" class="degree-btn" data-deg="vi">vi</button>
-              <button type="button" class="degree-btn util" data-deg-back aria-label="마지막 도수 지우기">⌫</button>
-            </div>
+            <div class="degree-pad" id="degreePad" hidden></div>
             <div class="input-help" id="inputHelp"></div>
           </div>
         </form>
@@ -531,6 +629,36 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div class="modal-wrap" id="syncWrap" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+    <div class="modal-head">
+      <b id="syncTitle">☁️ 클라우드 동기화 <span>Supabase 공용 app_docs · PC·폰 청음 설정 자동 맞춤</span></b>
+      <button type="button" id="syncClose" class="icon-btn" aria-label="동기화 설정 닫기" title="닫기 (Esc)">×</button>
+    </div>
+    <p class="sync-desc">지세님의 <b>Supabase 프로젝트</b>에 청음 설정(도수 표기 방식·악기·답 방식·볼륨·편의 토글·출제 목록·BPM·키·옥타브·나만의 코드진행)과 통계·오답 노트를 보관해서 PC·폰 어디서든 같은 상태로 이어서 연습하게 해요. <b>Project Settings → API</b>의 <b>Project URL</b>(…supabase.co)과 <b>anon public</b> 키를 붙여넣고 <b>저장 및 동기화</b>를 누르면 돼요. 입력값은 이 브라우저(localStorage)에만 저장되고 소스 코드에는 들어가지 않아요.</p>
+    <label class="fld"><span>Project URL</span><input type="url" id="syncUrl" class="txt mono" placeholder="예: 프로젝트ID.supabase.co" autocomplete="off" spellcheck="false"></label>
+    <label class="fld"><span>anon public 키</span><input type="text" id="syncKey" class="txt mono" placeholder="anon public 키를 붙여넣으세요" autocomplete="off" spellcheck="false"></label>
+    <div class="sync-sql-h"><b>준비 SQL — Supabase SQL Editor에서 1회 실행</b><button type="button" id="btnCopySql">📋 SQL 복사</button></div>
+    <pre class="sync-sql" id="syncSql">create table if not exists public.app_docs (
+  id text primary key,
+  data jsonb not null,
+  updated_at bigint not null default (extract(epoch from now()) * 1000)::bigint
+);
+alter table public.app_docs enable row level security;
+drop policy if exists "app_docs_anon_all" on public.app_docs;
+create policy "app_docs_anon_all" on public.app_docs for all using (true) with check (true);
+grant select, insert, update, delete on public.app_docs to anon, authenticated;</pre>
+    <div class="sync-btns">
+      <button type="button" id="btnSyncSave" class="primary">저장 및 동기화</button>
+      <button type="button" id="btnSyncPush">지금 저장(업로드)</button>
+      <button type="button" id="btnSyncPull">지금 불러오기</button>
+      <button type="button" id="btnSyncOff" class="danger-ghost">연결 해제</button>
+    </div>
+    <div class="status-line" id="syncStatus" data-state="off">아직 연결하지 않았어요 — 이 기기(localStorage)에만 저장됩니다.</div>
+    <p class="sync-foot">동기화 행 ID: <code>ear-training</code> · 연결하지 않아도 오프라인으로 100% 동작해요.</p>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -540,8 +668,19 @@
      ============================================================ */
   var STORAGE_KEY = 'ear-training-v1';
 
+  /* ☁️ Supabase 동기화 설정 (URL·anon 키는 소스에 넣지 않고 이 브라우저 localStorage에만 저장) */
+  var SYNC_CFG_KEY = 'ear-training-sync-v1';
+  var SYNC_ROW_ID = 'ear-training';
+  var SYNC_DEBOUNCE_MS = 1500;
+  var SYNC_AUTO_MIN_MS = 1500;
+  var syncCfg = { url: '', key: '' };
+  var sync = { state: 'off', lastError: '', lastSyncAt: 0, lastAttemptAt: 0, pendingAt: 0, timer: null };
+  var syncApplying = false;
+  var syncChain = Promise.resolve();
+  var SYNC_BADGE = { off: '미연결', syncing: '저장 중', ok: '동기화됨', err: '오류' };
+
   var NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  var NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'Ab', 'A', 'Bb', 'B'];
+  var NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
   var KEYS = [
     { name: 'C',  tonic: 0,  flat: false },
@@ -683,6 +822,184 @@
   }
 
   /* ============================================================
+     코드진행 도수(로마숫자) — 화음 스펙 모델 · 표기 변환 · 유연 파서
+     spec = { d: 1~7, acc: -1|0|1, q: 'maj'|'min'|'dim'|'aug'|'sus2'|'sus4', sev: ''|'dom7'|'maj7'|'m7'|'m7b5'|'dim7'|'mM7'|'aug7' }
+     ============================================================ */
+  var DEGREE_SEMI = [0, 2, 4, 5, 7, 9, 11];
+  var ROMAN_UP = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  var ROMAN_LOW = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii'];
+  var CHORD_TRIAD_Q = ['maj', 'min', 'dim', 'aug', 'sus2', 'sus4'];
+  var CHORD_SEV_Q = ['dom7', 'maj7', 'm7', 'm7b5', 'dim7', 'mM7', 'aug7'];
+  var TRIAD_INTERVALS = { maj: [0, 4, 7], min: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8], sus2: [0, 2, 7], sus4: [0, 5, 7] };
+  var SEV_INTERVALS = { dom7: [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], m7b5: [0, 3, 6, 10], dim7: [0, 3, 6, 9], mM7: [0, 3, 7, 11], aug7: [0, 4, 8, 10] };
+  var CHORD_NAME_SUFFIX = { dom7: '7', maj7: 'maj7', m7: 'm7', m7b5: 'm7b5', dim7: 'dim7', mM7: 'mM7', aug7: 'aug7' };
+  var TRIAD_NAME_SUFFIX = { maj: '', min: 'm', dim: 'dim', aug: 'aug', sus2: 'sus2', sus4: 'sus4' };
+
+  function diatonicChord(d) {
+    var q = d === 7 ? 'dim' : (d === 2 || d === 3 || d === 6) ? 'min' : 'maj';
+    return { d: d, acc: 0, q: q, sev: '' };
+  }
+  function cloneChord(c) { return { d: c.d, acc: c.acc || 0, q: c.q, sev: c.sev || '' }; }
+  function chordIntervals(c) {
+    if (c.sev && SEV_INTERVALS[c.sev]) return SEV_INTERVALS[c.sev];
+    return TRIAD_INTERVALS[c.q] || TRIAD_INTERVALS.maj;
+  }
+  function chordSemi(c) { return DEGREE_SEMI[c.d - 1] + (c.acc || 0); }
+  function chordPc(c, tonic) { return ((tonic + chordSemi(c)) % 12 + 12) % 12; }
+  function chordName(c, key) {
+    var pc = chordPc(c, key.tonic);
+    var flat = c.acc < 0 ? true : (c.acc > 0 ? false : !!key.flat);
+    var suffix = c.sev ? (CHORD_NAME_SUFFIX[c.sev] || '') : (TRIAD_NAME_SUFFIX[c.q] != null ? TRIAD_NAME_SUFFIX[c.q] : '');
+    return noteName(pc, flat) + suffix;
+  }
+  function romanOf(c, style) {
+    var st = style === 'upperM' ? 'upperM' : 'case';
+    var pre = c.acc < 0 ? 'b' : (c.acc > 0 ? '#' : '');
+    var d = c.d;
+    if (st === 'upperM') {
+      var U = ROMAN_UP[d - 1];
+      if (c.sev === 'dom7') return pre + U + '7';
+      if (c.sev === 'maj7') return pre + U + 'maj7';
+      if (c.sev === 'm7') return pre + U + 'm7';
+      if (c.sev === 'm7b5') return pre + U + 'm7b5';
+      if (c.sev === 'dim7') return pre + U + 'dim7';
+      if (c.sev === 'mM7') return pre + U + 'mM7';
+      if (c.sev === 'aug7') return pre + U + 'aug7';
+      if (c.q === 'min') return pre + U + 'm';
+      if (c.q === 'dim') return pre + U + 'dim';
+      if (c.q === 'aug') return pre + U + 'aug';
+      if (c.q === 'sus2' || c.q === 'sus4') return pre + U + c.q;
+      return pre + U;
+    }
+    /* case (기본): 대문자=메이저, 소문자=마이너 */
+    var isMinor = c.q === 'min' || c.sev === 'm7' || c.sev === 'm7b5' || c.sev === 'mM7';
+    var isDim = c.q === 'dim' || c.sev === 'dim7';
+    var base = (isMinor || isDim) ? ROMAN_LOW[d - 1] : ROMAN_UP[d - 1];
+    if (c.sev === 'dom7') return pre + base + '7';
+    if (c.sev === 'maj7') return pre + base + 'maj7';
+    if (c.sev === 'm7') return pre + base + '7';
+    if (c.sev === 'm7b5') return pre + base + 'ø7';
+    if (c.sev === 'dim7') return pre + base + '°7';
+    if (c.sev === 'mM7') return pre + base + 'mM7';
+    if (c.sev === 'aug7') return pre + base + '+7';
+    if (c.q === 'dim') return pre + base + '°';
+    if (c.q === 'aug') return pre + base + '+';
+    if (c.q === 'sus2' || c.q === 'sus4') return pre + ROMAN_UP[d - 1] + c.q;
+    return pre + base;
+  }
+  function sanitizeChordSpec(c) {
+    if (!c || typeof c !== 'object') return null;
+    var d = Number(c.d);
+    if (!(d >= 1 && d <= 7)) return null;
+    var acc = Number(c.acc);
+    if (!(acc === -1 || acc === 0 || acc === 1)) acc = 0;
+    var q = String(c.q || 'maj');
+    if (CHORD_TRIAD_Q.indexOf(q) < 0) return null;
+    var sev = c.sev ? String(c.sev) : '';
+    if (sev && CHORD_SEV_Q.indexOf(sev) < 0) return null;
+    return { d: d, acc: acc, q: q, sev: sev };
+  }
+  function parseChordToken(rawTok) {
+    var t = String(rawTok == null ? '' : rawTok).normalize('NFKC').trim();
+    if (!t) return null;
+    t = t.replace(/♭/g, 'b').replace(/♯/g, '#').replace(/[()\s]/g, '');
+    var acc = 0;
+    var am = t.match(/^([b#])/);
+    if (am) { acc = am[1] === 'b' ? -1 : 1; t = t.slice(1); }
+    if (!t) return null;
+    var cm = t.match(/^(vii|iii|vi|iv|ii|v|i|[1-7])/i);
+    if (!cm) return null;
+    var ctext = cm[1];
+    var suffix = t.slice(ctext.length);
+    var isNum = /^[1-7]$/.test(ctext);
+    var d = isNum ? Number(ctext) : ({ i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7 })[ctext.toLowerCase()];
+    if (!d) return null;
+    var caseQ = null;
+    if (!isNum) {
+      var isUp = ctext === ctext.toUpperCase();
+      var isLo = ctext === ctext.toLowerCase();
+      if (!isUp && !isLo) return null;
+      if (isUp) caseQ = 'maj';
+      else caseQ = (d === 7) ? 'dim' : 'min';
+    }
+    var sfx = suffix.replace(/[Δ△]/g, 'M').replace(/°/g, 'o');
+    var low = sfx.toLowerCase();
+    var q = null, sev = '';
+    if (sfx === '') { /* 접미사 없음 */ }
+    else if (sfx === 'M') q = 'maj';
+    else if (sfx === 'M7') { q = 'maj'; sev = 'maj7'; }
+    else if (low === 'maj') q = 'maj';
+    else if (low === 'maj7') { q = 'maj'; sev = 'maj7'; }
+    else if (low === 'm') q = 'min';
+    else if (low === 'min') q = 'min';
+    else if (low === 'm7') { q = 'min'; sev = 'm7'; }
+    else if (low === 'mm7' || low === 'mmaj7') { q = 'min'; sev = 'mM7'; }
+    else if (low === 'm7b5' || low === 'min7b5' || low === 'mb5' || low === 'm7-5' || low === 'hø' || low === 'hø7' || low === 'ø' || low === 'ø7') { q = 'min'; sev = 'm7b5'; }
+    else if (low === 'dim') q = 'dim';
+    else if (low === 'dim7') { q = 'dim'; sev = 'dim7'; }
+    else if (low === 'o') q = 'dim';
+    else if (low === 'o7') { q = 'dim'; sev = 'dim7'; }
+    else if (low === 'aug' || sfx === '+') q = 'aug';
+    else if (low === 'aug7' || sfx === '+7' || low === '7#5') { q = 'aug'; sev = 'aug7'; }
+    else if (sfx === '7') sev = 'dom7';
+    else if (low === 'sus4' || low === 'sus') q = 'sus4';
+    else if (low === 'sus2') q = 'sus2';
+    else return null;
+    if (q == null) {
+      if (caseQ) q = caseQ;
+      else if (isNum) q = (acc !== 0) ? 'maj' : diatonicChord(d).q;
+      else q = 'maj';
+      if (sev === 'dom7') {
+        if (q === 'min') sev = 'm7';
+        else if (q === 'dim') sev = 'dim7';
+        else if (q === 'aug') sev = 'aug7';
+      }
+    }
+    return { d: d, acc: acc, q: q, sev: sev };
+  }
+  /* 도수 문자열 전체 파싱 — 실패 시 어떤 부분(토큰)이 인식되지 않았는지 친절히 반환 */
+  function parseProgressionChords(raw) {
+    var src = String(raw == null ? '' : raw).normalize('NFKC').trim();
+    if (!src) return { ok: false, empty: true, token: '', index: 0, message: '도수를 입력해 주세요 (예: I - IIm - V - I)' };
+    var t = src.replace(/♭/g, 'b').replace(/♯/g, '#')
+      .replace(/m7-5/gi, 'm7b5')
+      .replace(/[-–—_.,·\/→>|]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    if (!t) return { ok: false, empty: true, token: '', index: 0, message: '도수를 입력해 주세요 (예: I - IIm - V - I)' };
+    var parts = t.split(' ');
+    var chords = [], idx = 0;
+    for (var p = 0; p < parts.length; p++) {
+      var part = parts[p];
+      if (!part) continue;
+      if (/^[1-7]+$/.test(part)) {
+        for (var c = 0; c < part.length; c++) {
+          idx++;
+          chords.push(diatonicChord(Number(part.charAt(c))));
+        }
+        continue;
+      }
+      idx++;
+      var spec = parseChordToken(part);
+      if (!spec) {
+        return {
+          ok: false, token: part, index: idx,
+          message: '"' + part + '" 부분을 인식하지 못했어요 (' + idx + '번째 도수) — 쓸 수 있는 표기: I·ii·V·iii·IV·vi·vii° · 7·m7·maj7·dim·aug·sus4 · bVII·bVI·bIII·IVm·IIm · 숫자 1~7'
+        };
+      }
+      chords.push(spec);
+    }
+    if (!chords.length) return { ok: false, empty: true, token: '', index: 0, message: '도수를 입력해 주세요 (예: I - IIm - V - I)' };
+    if (chords.length > 16) return { ok: false, token: '', index: chords.length, message: '한 진행에는 최대 16개 코드까지 넣을 수 있어요' };
+    return { ok: true, chords: chords };
+  }
+  function chordMatches(a, u) {
+    if (!a || !u) return false;
+    if (a.d !== u.d || (a.acc || 0) !== (u.acc || 0)) return false;
+    if ((a.sev || '') !== (u.sev || '')) return false;
+    return a.q === u.q;
+  }
+
+  /* ============================================================
      주관식 파서 (유연 표기 인식)
      ============================================================ */
   function parseProgression(raw) {
@@ -818,7 +1135,7 @@
     var volume = 0.7;
     var guitarCache = {};
     var active = [];
-    var stats = { playCalls: 0, notesPlayed: 0, earResetCount: 0, errors: [], events: [], lastSequence: null };
+    var stats = { playCalls: 0, notesPlayed: 0, earResetCount: 0, stopCalls: 0, stoppedNodes: 0, errors: [], events: [], lastSequence: null };
 
     function pushEvent(ev) {
       ev.t = Date.now();
@@ -885,20 +1202,46 @@
       } catch (e) { pushError(e); return null; }
     }
 
-    function track(node) {
-      active.push(node);
+    function track(node, gainNode) {
+      var entry = { node: node, gain: gainNode || null };
+      active.push(entry);
       node.onended = function () {
-        var i = active.indexOf(node);
+        var i = active.indexOf(entry);
         if (i >= 0) active.splice(i, 1);
       };
     }
-    function stopAll() {
+    /* 모든 소스 정지 — 게인을 35ms 정도 빠르게 페이드아웃한 뒤 stop 해 팝 노이즈를 막는다 */
+    function stopAll(fadeSec) {
       var list = active.slice();
       active.length = 0;
-      list.forEach(function (n) {
-        try { n.onended = null; n.stop(0); } catch (e) {}
-        try { n.disconnect(); } catch (e) {}
+      var fade = typeof fadeSec === 'number' ? Math.max(0.01, fadeSec) : 0.035;
+      var now = ctx ? ctx.currentTime : 0;
+      list.forEach(function (item) {
+        var n = item.node, g = item.gain;
+        try { n.onended = null; } catch (e) {}
+        if (g) {
+          try { g.gain.cancelScheduledValues(now); } catch (e) {}
+          try { g.gain.setTargetAtTime(0.0001, now, fade / 3); } catch (e) {
+            try { g.gain.setValueAtTime(0.0001, now + fade); } catch (e2) {}
+          }
+        }
+        try { n.stop(now + fade + 0.008); } catch (e) {
+          try { n.stop(0); } catch (e2) {}
+        }
       });
+      stats.stopCalls++;
+      stats.stoppedNodes += list.length;
+      if (list.length) {
+        try {
+          setTimeout(function () {
+            list.forEach(function (item) {
+              try { item.node.disconnect(); } catch (e) {}
+              try { if (item.gain) item.gain.disconnect(); } catch (e) {}
+            });
+          }, Math.round((fade + 0.12) * 1000));
+        } catch (e) {}
+      }
+      return list.length;
     }
     function setVolume(v) {
       volume = Math.max(0, Math.min(1, v));
@@ -947,7 +1290,7 @@
             g.gain.exponentialRampToValueAtTime(Math.max(amp * 0.0008, 0.00001), endT);
             osc.connect(g); g.connect(noteGain);
             osc.start(t0); osc.stop(tOff + 0.7);
-            track(osc);
+            track(osc, g);
             stats.notesPlayed++;
           }
         })(partials[i]);
@@ -1022,7 +1365,7 @@
       g.gain.setTargetAtTime(0.0001, tOff, 0.09);
       src.connect(g); g.connect(guitarBus);
       src.start(t0); src.stop(tOff + 0.9);
-      track(src);
+      track(src, g);
       stats.notesPlayed++;
     }
 
@@ -1101,6 +1444,9 @@
         playCalls: stats.playCalls,
         notesPlayed: stats.notesPlayed,
         earResetCount: stats.earResetCount,
+        stopCalls: stats.stopCalls,
+        stoppedNodes: stats.stoppedNodes,
+        activeCount: active.length,
         errors: stats.errors,
         state: ctx ? ctx.state : 'none',
         time: ctx ? ctx.currentTime : 0,
@@ -1133,6 +1479,7 @@
     ['progression', 'triad', 'seventh', 'interval'].forEach(function (m) { byMode[m] = { total: 0, correct: 0 }; });
     return {
       v: 1,
+      updatedAt: 0,
       mode: 'progression',
       sound: 'piano',
       answerMode: 'choice',
@@ -1147,9 +1494,10 @@
           autoReplayAnswer: true,
           showInputHint: true,
           showWrongNotes: true,
-          showStatsBar: true
+          showStatsBar: true,
+          choiceHideDefault: false
         },
-        progression: { enabled: progEnabled, keyMode: 'C', bpm: 80 },
+        progression: { enabled: progEnabled, keyMode: 'C', bpm: 80, notation: 'case', custom: [], octaveMode: 'random' },
         triad: {
           enabled: { major: true, minor: true, dim: true, aug: true, sus2: false, sus4: false },
           includeInversions: false,
@@ -1159,7 +1507,7 @@
           enabled: { maj7: true, dom7: true, m7: true, m7b5: true, dim7: true, mM7: false, aug7: false },
           playback: 'strum'
         },
-        interval: { range: 'all', direction: 'up' }
+        interval: { range: 'all', direction: 'up', enabled: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true, 10: true, 11: true, 12: true } }
       },
       stats: { total: 0, correct: 0, streak: 0, bestStreak: 0, byMode: byMode },
       wrong: []
@@ -1181,20 +1529,51 @@
     return def;
   }
 
+  function normalizeCustoms(arr) {
+    var out = [], seen = {};
+    if (!Array.isArray(arr)) return out;
+    arr.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var id = (typeof item.id === 'string' && /^c[a-z0-9]{4,24}$/.test(item.id)) ? item.id : null;
+      if (!id || seen[id]) return;
+      if (MONEY_CHORDS.some(function (m) { return m.id === id; })) return;
+      if (!Array.isArray(item.chords) || !item.chords.length || item.chords.length > 16) return;
+      var chords = [];
+      for (var i = 0; i < item.chords.length; i++) {
+        var c = sanitizeChordSpec(item.chords[i]);
+        if (!c) return;
+        chords.push(c);
+      }
+      out.push({
+        id: id,
+        name: String(item.name == null ? '' : item.name).slice(0, 30),
+        chords: chords,
+        raw: String(item.raw == null ? '' : item.raw).slice(0, 80)
+      });
+      seen[id] = true;
+    });
+    return out;
+  }
+
   function sanitizeState(st, def) {
     if (!MODE_KO[st.mode]) st.mode = def.mode;
     if (!/^(piano|guitar)$/.test(st.sound)) st.sound = def.sound;
     if (!/^(choice|input)$/.test(st.answerMode)) st.answerMode = def.answerMode;
     if (typeof st.volume !== 'number' || st.volume < 0 || st.volume > 100) st.volume = 70;
+    if (typeof st.updatedAt !== 'number' || !isFinite(st.updatedAt) || st.updatedAt < 0) st.updatedAt = 0;
     var s = st.settings;
     if (s.choiceCount !== 4 && s.choiceCount !== 6) s.choiceCount = 4;
     if (s.progression.keyMode !== 'C' && s.progression.keyMode !== 'random') s.progression.keyMode = 'C';
     if (s.progression.bpm < 50 || s.progression.bpm > 140) s.progression.bpm = 80;
     s.progression.bpm = Math.round(s.progression.bpm / 5) * 5;
-    if (!/^(strum|arp|random)$/.test(s.triad.playback)) s.triad.playback = 'strum';
-    if (!/^(strum|arp|random)$/.test(s.seventh.playback)) s.seventh.playback = 'strum';
+    if (s.progression.notation !== 'case' && s.progression.notation !== 'upperM') s.progression.notation = 'case';
+    if (s.progression.octaveMode !== 'random' && s.progression.octaveMode !== 'fixed') s.progression.octaveMode = 'random';
+    if (!Array.isArray(s.progression.custom)) s.progression.custom = [];
+    if (!/^(strum|arp|both|random)$/.test(s.triad.playback)) s.triad.playback = 'strum';
+    if (!/^(strum|arp|both|random)$/.test(s.seventh.playback)) s.seventh.playback = 'strum';
     if (s.interval.range !== 'diatonic' && s.interval.range !== 'all') s.interval.range = 'all';
     if (!/^(up|down|harmonic|mix)$/.test(s.interval.direction)) s.interval.direction = 'up';
+    if (enabledCount(s.interval.enabled) < 2) s.interval.enabled = def.settings.interval.enabled;
     if (enabledCount(s.progression.enabled) < 2) s.progression.enabled = def.settings.progression.enabled;
     if (enabledCount(s.triad.enabled) < 2) s.triad.enabled = def.settings.triad.enabled;
     if (enabledCount(s.seventh.enabled) < 2) s.seventh.enabled = def.settings.seventh.enabled;
@@ -1209,10 +1588,9 @@
     if (!Array.isArray(st.wrong)) st.wrong = [];
   }
 
-  function loadState() {
+  /* 저장된 모양(localStorage 또는 동기화 문서)에서 상태를 복원·정규화한다 */
+  function buildStateFromSaved(saved) {
     var def = defaultState();
-    var saved = null;
-    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { saved = null; }
     if (!saved || typeof saved !== 'object') return def;
     var merged = mergeInto(def, saved);
     merged.wrong = [];
@@ -1233,12 +1611,39 @@
       });
       merged.wrong = merged.wrong.slice(0, 100);
     }
+    var sp = (saved.settings && typeof saved.settings === 'object' && !Array.isArray(saved.settings)) ? saved.settings.progression : null;
+    if (sp && typeof sp === 'object') {
+      merged.settings.progression.custom = normalizeCustoms(sp.custom);
+      var en = {};
+      var ids = MONEY_CHORDS.map(function (m) { return m.id; }).concat(merged.settings.progression.custom.map(function (c) { return c.id; }));
+      var savedEn = (sp.enabled && typeof sp.enabled === 'object' && !Array.isArray(sp.enabled)) ? sp.enabled : {};
+      ids.forEach(function (id) {
+        en[id] = (typeof savedEn[id] === 'boolean') ? savedEn[id] : true;
+      });
+      merged.settings.progression.enabled = en;
+    }
     sanitizeState(merged, def);
     return merged;
   }
 
-  function saveState() {
+  function loadState() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { saved = null; }
+    var st = buildStateFromSaved(saved);
+    if (saved && typeof saved === 'object' && typeof saved.updatedAt === 'number' && isFinite(saved.updatedAt) && saved.updatedAt >= 0) {
+      st.updatedAt = saved.updatedAt;
+    } else {
+      st.updatedAt = 0;
+    }
+    return st;
+  }
+
+  /* opts.keepTimestamp: updatedAt 유지(동기화 반영 직후 등) · opts.noSync: 동기화 푸시 예약 안 함 */
+  function saveState(opts) {
+    opts = opts || {};
+    if (!opts.keepTimestamp) state.updatedAt = Date.now();
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    if (!opts.noSync) scheduleSyncPush();
   }
 
   /* ============================================================
@@ -1255,9 +1660,11 @@
     userRaw: '',
     played: false,
     hintOpen: true,
+    choicesHidden: false,
     review: null,
     reviewEntry: null
   };
+  var settingsUi = { customOpen: false, customError: '', draftName: '', draftDegrees: '' };
 
   var tabsEl = $('tabs');
   var soundSeg = $('soundSeg');
@@ -1279,6 +1686,8 @@
   var settingsDetails = $('settingsDetails'), settingsBody = $('settingsBody'), settingsHint = $('settingsHint');
   var wrongCard = $('wrongCard'), wrongList = $('wrongList'), wrongBadge = $('wrongBadge');
   var toastEl = $('toast');
+  var choiceToolbar = $('choiceToolbar'), btnChoiceToggle = $('btnChoiceToggle'), choicesHiddenNote = $('choicesHiddenNote');
+  var btnSync = $('btnSync'), syncBadge = $('syncBadge'), syncWrap = $('syncWrap'), syncUrl = $('syncUrl'), syncKey = $('syncKey'), syncStatusEl = $('syncStatus');
 
   /* ============================================================
      재생 오케스트레이션 · 상태 표시
@@ -1286,6 +1695,7 @@
   var playTimers = [];
   var autoAnswerTimer = null;
   var toastTimer = null;
+  var previewState = { key: null };
 
   function toast(msg) {
     if (!toastEl) return;
@@ -1303,14 +1713,45 @@
     playStatus.textContent = text || DEFAULT_STATUS;
     playStatus.dataset.kind = kind || 'idle';
   }
+  function isPlayingNow() { return questionCard.classList.contains('playing'); }
+  function updatePlayButtons() {
+    var playing = isPlayingNow();
+    if (btnOrb) {
+      btnOrb.setAttribute('aria-label', playing ? '재생 정지' : '문제 듣기');
+      btnOrb.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      btnOrb.title = playing ? '재생 정지' : '문제 듣기';
+    }
+    if (btnListen) {
+      btnListen.textContent = playing ? '■ 정지' : '▶ 문제 듣기';
+      btnListen.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      btnListen.classList.toggle('btn-stop', playing);
+    }
+    updatePreviewButtons();
+  }
+  function updatePreviewButtons() {
+    var activeKey = isPlayingNow() ? previewState.key : null;
+    if (!settingsBody) return;
+    Array.prototype.forEach.call(settingsBody.querySelectorAll('.ex-btn[data-preview-key]'), function (b) {
+      var on = !!activeKey && b.dataset.previewKey === activeKey;
+      b.textContent = on ? '■' : '▶';
+      b.classList.toggle('playing', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var base = b.dataset.previewLabel || '예시';
+      b.setAttribute('aria-label', on ? (base + ' 예시 정지') : (base + ' 예시 듣기'));
+      b.title = on ? '예시 정지' : '예시 듣기';
+    });
+  }
   function clearPlayingUI() {
     clearPlayTimers();
     questionCard.classList.remove('playing');
     setPlayStatus('', 'idle');
+    previewState.key = null;
+    updatePlayButtons();
   }
   function startPlayingUI(segments, totalMs) {
     clearPlayTimers();
     questionCard.classList.add('playing');
+    updatePlayButtons();
     segments.forEach(function (seg) {
       if (seg.at <= 0) setPlayStatus(seg.text, seg.kind);
       else playTimers.push(setTimeout(function () { setPlayStatus(seg.text, seg.kind); }, seg.at));
@@ -1319,12 +1760,21 @@
       questionCard.classList.remove('playing');
       setPlayStatus('', 'idle');
       playTimers = [];
+      previewState.key = null;
+      updatePlayButtons();
     }, Math.max(350, totalMs + 140)));
   }
   function haltAudio() {
     if (autoAnswerTimer) { clearTimeout(autoAnswerTimer); autoAnswerTimer = null; }
     try { EarAudio.stopAll(); } catch (e) {}
     clearPlayingUI();
+  }
+  /* 재생 중 플레이 버튼/Space 재입력 → 즉시 정지: 소스 페어드아웃 stop + 타이머·상태·버튼 초기화 */
+  function stopPlayback(via) {
+    if (!isPlayingNow()) return false;
+    haltAudio();
+    try { EarAudio.pushEvent({ type: 'stop', via: via || 'button' }); } catch (e) {}
+    return true;
   }
   function beginAudio() {
     haltAudio();
@@ -1350,6 +1800,39 @@
     return [];
   }
 
+  /* 코드진행 기준 옥타브: 피아노는 {같은(0), 아래(-12)}, 기타는 {같은(0), 위(+12)} 중 문제마다 선택.
+     한 문제 안의 기준 화음(I)과 진행 코드는 항상 같은 오프셋을 공유한다. */
+  function progressionOctaveChoices(sound) {
+    return sound === 'guitar' ? [0, 12] : [0, -12];
+  }
+  function octaveForSound(off, sound) {
+    var n = Number(off) || 0;
+    if (sound === 'guitar') return n > 0 ? 12 : 0;
+    return n < 0 ? -12 : 0;
+  }
+  function progressionBaseMidi(q, sound) {
+    return SOUND_BASE[sound === 'guitar' ? 'guitar' : 'piano'] + octaveForSound(q.octaveOffset, sound);
+  }
+
+  /* 3화음·세븐스코드 재생 방식: strum(동시) / arp(아르페지오) / both(아르페지오 → 0.28초 여백 → 동시) */
+  function resolveChordPlayStyle(pb) {
+    if (pb === 'arp' || pb === 'both') return pb;
+    return 'strum';
+  }
+  function scheduleChordByStyle(midis, sound, playStyle, at, vel) {
+    var v = typeof vel === 'number' ? vel : 0.82;
+    if (playStyle === 'both') {
+      var rArp = EarAudio.scheduleChord(midis, { sound: sound, style: 'arp', at: at, vel: v });
+      var gap = 0.28;
+      var at2 = at + rArp.dur + gap;
+      var rStr = EarAudio.scheduleChord(midis, { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: at2, vel: v });
+      return { dur: (at2 - at) + rStr.dur, stages: ['arp', 'strum'], gap: gap };
+    }
+    var style = playStyle === 'arp' ? 'arp' : (sound === 'guitar' ? 'strum' : 'block');
+    var r = EarAudio.scheduleChord(midis, { sound: sound, style: style, at: at, vel: v });
+    return { dur: r.dur, stages: [style === 'arp' ? 'arp' : 'strum'], gap: 0 };
+  }
+
   function scheduleQuestionAudio(q, sound, at, opts) {
     opts = opts || {};
     var o = state.settings.options;
@@ -1358,30 +1841,100 @@
       var chordDur = 2 * 60 / s.progression.bpm;
       var t = at;
       var useTonic = typeof opts.tonic === 'boolean' ? opts.tonic : o.tonicPreview;
+      var baseMidi = progressionBaseMidi(q, sound);
+      var usedOff = baseMidi - SOUND_BASE[sound === 'guitar' ? 'guitar' : 'piano'];
+      var midiLog = [];
       if (useTonic) {
         var tonicPc = KEYS[q.keyIndex].tonic;
-        var tm = chordMidis(tonicPc, [0, 4, 7], SOUND_BASE[sound], 0);
+        var tm = chordMidis(tonicPc, [0, 4, 7], baseMidi, 0);
         EarAudio.scheduleChord(tm, { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: t, dur: Math.max(0.4, chordDur * 0.85), vel: 0.78 });
+        midiLog = midiLog.concat(tm);
         t += chordDur;
       }
       q.chords.forEach(function (ch) {
-        var midis = chordMidis(ch.pc, ch.minor ? [0, 3, 7] : [0, 4, 7], SOUND_BASE[sound], 0);
+        var ints = ch.intervals && ch.intervals.length ? ch.intervals : (ch.minor ? [0, 3, 7] : [0, 4, 7]);
+        var midis = chordMidis(ch.pc, ints, baseMidi, 0);
         EarAudio.scheduleChord(midis, { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: t, dur: Math.max(0.38, chordDur * 0.86), vel: 0.8 });
+        midiLog = midiLog.concat(midis);
         t += chordDur;
       });
-      return { dur: t - at, tonic: useTonic };
+      return { dur: t - at, tonic: useTonic, octaveOffset: usedOff, midis: midiLog };
     }
     if (q.mode === 'triad' || q.mode === 'seventh') {
       var midis2 = questionChordMidis(q, sound);
-      var style = q.playStyle === 'arp' ? 'arp' : (sound === 'guitar' ? 'strum' : 'block');
-      var r = EarAudio.scheduleChord(midis2, { sound: sound, style: style, at: at, vel: 0.82 });
-      return { dur: r.dur, tonic: false };
+      var r = scheduleChordByStyle(midis2, sound, q.playStyle, at, 0.82);
+      return { dur: r.dur, tonic: false, midis: midis2, stages: r.stages, playStyle: q.playStyle };
     }
     var base = SOUND_BASE[sound];
     var low = base + q.lowOffset;
     var high = low + q.semitone;
     var ri = EarAudio.scheduleInterval(low, high, { sound: sound, direction: q.direction, at: at });
-    return { dur: ri.dur, tonic: false };
+    return { dur: ri.dur, tonic: false, midis: [low, high] };
+  }
+
+  /* 출제 목록의 ▶ 예시 미리듣기 — 현재 악기·설정 그대로, 코드진행은 C키로 바로 진행만(기준음 없이) 재생 */
+  function playPreview(key) {
+    var parts = String(key || '').split(':');
+    var kind = parts[0], id = parts[1];
+    var sound = state.sound;
+    var at = beginAudio();
+    if (at == null) return;
+    var dur = 0, text = '🎵 예시 듣기...';
+    var prevStages = null, prevPlayStyle = null, prevGap = 0, prevMidis = [];
+    if (kind === 'prog') {
+      var pat = patternById(id);
+      if (!pat) return;
+      var chordDur = 2 * 60 / state.settings.progression.bpm;
+      var base = SOUND_BASE[sound === 'guitar' ? 'guitar' : 'piano'];
+      var off = state.settings.progression.octaveMode === 'fixed' ? 0 : pick(progressionOctaveChoices(sound));
+      var bm = base + off;
+      var t = at;
+      pat.chords.forEach(function (c) {
+        var pc = chordPc(c, 0);
+        var midis = chordMidis(pc, chordIntervals(c), bm, 0);
+        EarAudio.scheduleChord(midis, { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: t, dur: Math.max(0.38, chordDur * 0.86), vel: 0.8 });
+        prevMidis = prevMidis.concat(midis);
+        t += chordDur;
+      });
+      dur = t - at;
+      prevPlayStyle = 'prog';
+      text = '🎵 ' + patternRoman(pat) + ' 예시 재생 중...';
+    } else if (kind === 'triad') {
+      var tt = findTriad(id);
+      if (!tt) return;
+      var pb = state.settings.triad.playback;
+      var ps = pb === 'random' ? pick(['strum', 'arp']) : resolveChordPlayStyle(pb);
+      var tm = chordMidis(0, tt.intervals, SOUND_BASE[sound], 0);
+      var r = scheduleChordByStyle(tm, sound, ps, at, 0.82);
+      dur = r.dur;
+      prevStages = r.stages; prevPlayStyle = ps; prevGap = r.gap; prevMidis = tm;
+      text = '🎵 ' + tt.label + ' 예시 재생 중...';
+    } else if (kind === 'seventh') {
+      var s7 = findSeventh(id);
+      if (!s7) return;
+      var pb7 = state.settings.seventh.playback;
+      var ps7 = pb7 === 'random' ? pick(['strum', 'arp']) : resolveChordPlayStyle(pb7);
+      var sm = chordMidis(0, s7.intervals, SOUND_BASE[sound], 0);
+      var r7 = scheduleChordByStyle(sm, sound, ps7, at, 0.82);
+      dur = r7.dur;
+      prevStages = r7.stages; prevPlayStyle = ps7; prevGap = r7.gap; prevMidis = sm;
+      text = '🎵 ' + s7.label + ' 예시 재생 중...';
+    } else if (kind === 'interval') {
+      var stn = Number(id);
+      var info = INTERVALS.find(function (x) { return x.st === stn; });
+      if (!info) return;
+      var dir = state.settings.interval.direction;
+      if (dir === 'mix') dir = pick(['up', 'down', 'harmonic']);
+      var low = SOUND_BASE[sound];
+      var rInt = EarAudio.scheduleInterval(low, low + stn, { sound: sound, direction: dir, at: at });
+      dur = rInt.dur;
+      prevMidis = [low, low + stn];
+      text = '🎵 ' + info.label + ' 예시 재생 중...';
+    } else return;
+    previewState.key = key;
+    EarAudio.stats.playCalls++;
+    EarAudio.pushEvent({ type: 'preview', previewKind: kind, item: id, sound: sound, duration: Math.round(dur * 1000) / 1000, stages: prevStages, playStyle: prevPlayStyle, gap: prevGap, midis: prevMidis });
+    startPlayingUI([{ at: 0, text: text, kind: 'play' }], dur * 1000);
   }
 
   function doPlayQuestion(opts) {
@@ -1412,6 +1965,10 @@
       tonic: !!res.tonic,
       sound: sound,
       duration: Math.round(res.dur * 1000) / 1000,
+      octaveOffset: q.mode === 'progression' ? res.octaveOffset : null,
+      midis: res.midis || [],
+      stages: res.stages || null,
+      playStyle: q.mode === 'triad' || q.mode === 'seventh' ? q.playStyle : null,
       bpm: q.mode === 'progression' ? state.settings.progression.bpm : null
     });
     var segs = [];
@@ -1430,7 +1987,7 @@
     if (q.mode === 'progression') {
       kind = 'tonic';
       var tonicPc = KEYS[q.keyIndex].tonic;
-      var r1 = EarAudio.scheduleChord(chordMidis(tonicPc, [0, 4, 7], SOUND_BASE[sound], 0),
+      var r1 = EarAudio.scheduleChord(chordMidis(tonicPc, [0, 4, 7], progressionBaseMidi(q, sound), 0),
         { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: at, vel: 0.8 });
       dur = r1.dur;
       text = '🎵 기준 화음 재생 중...';
@@ -1462,7 +2019,11 @@
     EarAudio.stats.playCalls++;
     EarAudio.pushEvent({
       type: 'answer', auto: !!auto, tonic: !!res.tonic, sound: sound,
-      duration: Math.round(res.dur * 1000) / 1000
+      duration: Math.round(res.dur * 1000) / 1000,
+      octaveOffset: q.mode === 'progression' ? res.octaveOffset : null,
+      midis: res.midis || [],
+      stages: res.stages || null,
+      playStyle: q.mode === 'triad' || q.mode === 'seventh' ? q.playStyle : null
     });
     startPlayingUI([{ at: 0, text: '🎵 정답 소리 재생 중...', kind: 'play' }], res.dur * 1000);
   }
@@ -1480,38 +2041,107 @@
   /* ============================================================
      문제 생성
      ============================================================ */
-  function buildProgressionQuestion(patternId, fixedKeyIndex) {
-    var enabled = MONEY_CHORDS.filter(function (p) { return state.settings.progression.enabled[p.id]; });
+  function builtInPattern(p) {
+    return { id: p.id, name: p.name, builtin: true, chords: p.degrees.map(diatonicChord) };
+  }
+  function customPattern(c) {
+    return { id: c.id, name: c.name || '', builtin: false, chords: c.chords.map(cloneChord) };
+  }
+  function allPatterns() {
+    var list = MONEY_CHORDS.map(builtInPattern);
+    (state.settings.progression.custom || []).forEach(function (c) { list.push(customPattern(c)); });
+    return list;
+  }
+  function patternById(id) {
+    var bp = MONEY_CHORDS.find(function (p) { return p.id === id; });
+    if (bp) return builtInPattern(bp);
+    var cp = (state.settings.progression.custom || []).find(function (c) { return c.id === id; });
+    if (cp) return customPattern(cp);
+    return null;
+  }
+  function notationStyle() { return state.settings.progression.notation === 'upperM' ? 'upperM' : 'case'; }
+  function patternRoman(pat, style) {
+    var st = style || notationStyle();
+    return pat.chords.map(function (c) { return romanOf(c, st); }).join(' - ');
+  }
+  function patternName(pat) {
+    if (pat.name) return pat.name;
+    return pat.builtin ? '' : '커스텀';
+  }
+  function patternIsPlainDiatonic(pat) {
+    return pat.chords.every(function (c) {
+      if (c.acc !== 0 || c.sev) return false;
+      return c.q === diatonicChord(c.d).q;
+    });
+  }
+  function patternAliases(pat) {
+    var st = notationStyle();
+    var cur = patternRoman(pat, st);
+    var other = patternRoman(pat, st === 'case' ? 'upperM' : 'case');
+    var list = [cur];
+    if (patternIsPlainDiatonic(pat)) {
+      var nums = pat.chords.map(function (c) { return c.d; });
+      list.push(nums.join('-'));
+      list.push(nums.join(' '));
+      list.push(nums.join(''));
+      list.push(other);
+    } else {
+      list.push(other);
+      list.push(cur.replace(/\s+/g, ' '));
+    }
+    return list;
+  }
+  function patternChordNames(pat, keyIndex) {
+    var key = KEYS[keyIndex] || KEYS[0];
+    return pat.chords.map(function (c) { return chordName(c, key); }).join(' - ');
+  }
+
+  function buildProgressionQuestion(patternId, fixedKeyIndex, fixedOctave) {
+    var pats = allPatterns();
+    var enabled = pats.filter(function (p) { return state.settings.progression.enabled[p.id]; });
     var pat = null;
-    if (patternId) pat = MONEY_CHORDS.find(function (p) { return p.id === patternId; });
-    if (!pat) pat = pick(enabled.length ? enabled : MONEY_CHORDS);
+    if (patternId) pat = patternById(patternId);
+    if (!pat) pat = pick(enabled.length ? enabled : pats);
     var kIdx;
     if (typeof fixedKeyIndex === 'number') kIdx = fixedKeyIndex;
     else kIdx = state.settings.progression.keyMode === 'random' ? Math.floor(Math.random() * 12) : 0;
     var key = KEYS[kIdx];
-    var chords = pat.degrees.map(function (d) {
-      var info = DEGREE_INFO[d];
-      var pc = (key.tonic + info.semi) % 12;
-      return { degree: d, roman: info.roman, pc: pc, minor: info.minor, name: noteName(pc, key.flat) + (info.minor ? 'm' : '') };
+    var st = notationStyle();
+    var soundNow = state.sound;
+    var oct = 0;
+    if (typeof fixedOctave === 'number') oct = octaveForSound(fixedOctave, soundNow);
+    else if (state.settings.progression.octaveMode !== 'fixed') oct = pick(progressionOctaveChoices(soundNow));
+    var chords = pat.chords.map(function (c) {
+      var pc = chordPc(c, key.tonic);
+      return {
+        degree: c.d, acc: c.acc, q: c.q, sev: c.sev,
+        roman: romanOf(c, st), pc: pc, intervals: chordIntervals(c),
+        minor: c.q === 'min' || c.sev === 'm7' || c.sev === 'm7b5' || c.sev === 'mM7',
+        name: chordName(c, key)
+      };
     });
     var names = chords.map(function (c) { return c.name; });
+    var roman = patternRoman(pat, st);
+    var name = patternName(pat);
     return {
       mode: 'progression',
       patternId: pat.id,
-      patternRoman: pat.roman,
-      patternName: pat.name,
-      degrees: pat.degrees.slice(),
+      patternRoman: roman,
+      patternName: name,
+      degrees: pat.chords.map(function (c) { return c.d; }),
+      chordSpecs: pat.chords.map(cloneChord),
       keyIndex: kIdx,
       keyName: key.name,
+      octaveOffset: oct,
       chords: chords,
       prompt: '들리는 코드 진행은?',
       answerKey: {
-        type: 'progression', canonical: pat.id, label: pat.roman, name: pat.name,
+        type: 'progression', canonical: pat.id, label: roman, name: name,
         names: names.join(' - '),
-        aliases: [pat.roman, pat.degrees.join('-'), pat.degrees.join(' '), pat.degrees.join(''), pat.roman.toLowerCase()]
+        aliases: patternAliases(pat)
       },
       signature: 'prog|' + pat.id,
-      desc: { patternId: pat.id, keyIndex: kIdx }
+      desc: { patternId: pat.id, keyIndex: kIdx, octaveOffset: oct }
     };
   }
 
@@ -1558,7 +2188,9 @@
 
   function buildIntervalQuestion(fixed) {
     var range = state.settings.interval.range;
-    var pool = INTERVALS.filter(function (x) { return range === 'all' || x.st !== 6; });
+    var inRange = function (x) { return range === 'all' || x.st !== 6; };
+    var pool = INTERVALS.filter(function (x) { return inRange(x) && state.settings.interval.enabled[x.st]; });
+    if (pool.length < 1) pool = INTERVALS.filter(inRange);
     var info = null;
     if (fixed && typeof fixed.semitone === 'number') info = INTERVALS.find(function (x) { return x.st === fixed.semitone; });
     if (!info) info = pick(pool);
@@ -1588,7 +2220,7 @@
 
   function buildFromDesc(entry) {
     var d = entry.desc || {};
-    if (entry.mode === 'progression') return buildProgressionQuestion(d.patternId, d.keyIndex);
+    if (entry.mode === 'progression') return buildProgressionQuestion(d.patternId, d.keyIndex, d.octaveOffset);
     if (entry.mode === 'triad') return buildTriadQuestion({ typeId: d.typeId, inversion: d.inversion });
     if (entry.mode === 'seventh') return buildSeventhQuestion({ typeId: d.typeId });
     return buildIntervalQuestion({ semitone: d.semitone, direction: d.direction });
@@ -1599,10 +2231,11 @@
     var pool = [];
     var correct = null;
     if (q.mode === 'progression') {
+      var st = notationStyle();
       correct = { value: q.patternId, label: q.patternRoman, sub: q.patternName };
-      var others = MONEY_CHORDS.filter(function (p) { return state.settings.progression.enabled[p.id] && p.id !== q.patternId; });
+      var others = allPatterns().filter(function (p) { return state.settings.progression.enabled[p.id] && p.id !== q.patternId; });
       pool = shuffle(others).slice(0, Math.max(1, Math.min(n - 1, others.length)))
-        .map(function (p) { return { value: p.id, label: p.roman, sub: p.name }; });
+        .map(function (p) { return { value: p.id, label: patternRoman(p, st), sub: patternName(p) }; });
     } else if (q.mode === 'triad') {
       correct = { value: q.typeId, label: q.answerKey.label, sub: q.answerKey.ko };
       var tt = TRIAD_TYPES.filter(function (t) { return state.settings.triad.enabled[t.id] && t.id !== q.typeId; });
@@ -1610,16 +2243,15 @@
         .map(function (t) { return { value: t.id, label: t.label, sub: t.ko }; });
     } else if (q.mode === 'seventh') {
       correct = { value: q.typeId, label: q.answerKey.label, sub: q.answerKey.ko };
-      var st = SEVENTH_TYPES.filter(function (t) { return state.settings.seventh.enabled[t.id] && t.id !== q.typeId; });
-      pool = shuffle(st).slice(0, Math.max(1, Math.min(n - 1, st.length)))
+      var st7 = SEVENTH_TYPES.filter(function (t) { return state.settings.seventh.enabled[t.id] && t.id !== q.typeId; });
+      pool = shuffle(st7).slice(0, Math.max(1, Math.min(n - 1, st7.length)))
         .map(function (t) { return { value: t.id, label: t.label, sub: t.ko }; });
     } else {
       correct = { value: q.semitone, label: q.answerKey.label, sub: q.answerKey.short };
       var range = state.settings.interval.range;
-      var it = INTERVALS.filter(function (x) {
-        if (x.st === q.semitone) return false;
-        return range === 'all' || x.st !== 6;
-      });
+      var inRange = function (x) { return range === 'all' || x.st !== 6; };
+      var it = INTERVALS.filter(function (x) { return x.st !== q.semitone && inRange(x) && state.settings.interval.enabled[x.st]; });
+      if (it.length < n - 1) it = INTERVALS.filter(function (x) { return x.st !== q.semitone && inRange(x); });
       pool = shuffle(it).slice(0, Math.max(1, Math.min(n - 1, it.length)))
         .map(function (x) { return { value: x.st, label: x.label, sub: x.short }; });
     }
@@ -1631,10 +2263,11 @@
      ============================================================ */
   function checkSubjective(q, raw) {
     if (q.mode === 'progression') {
-      var degs = parseProgression(raw);
-      if (!degs) return { correct: false, parsed: null };
-      var ok = degs.length === q.degrees.length && degs.every(function (d, i) { return d === q.degrees[i]; });
-      return { correct: ok, parsed: degs.join('-') };
+      var pc = parseProgressionChords(raw);
+      if (!pc.ok) return { correct: false, parsed: null };
+      var ans = q.chordSpecs && q.chordSpecs.length ? q.chordSpecs : q.degrees.map(diatonicChord);
+      var ok = pc.chords.length === ans.length && pc.chords.every(function (c, i) { return chordMatches(ans[i], c); });
+      return { correct: ok, parsed: pc.chords.map(function (c) { return romanOf(c, 'case'); }).join('-') };
     }
     if (q.mode === 'triad') {
       var t = parseTriad(raw);
@@ -1713,24 +2346,39 @@
     return (d.getMonth() + 1) + '/' + d.getDate();
   }
 
+  function wrongEntryView(w) {
+    if (w.mode === 'progression' && w.desc && w.desc.patternId) {
+      var pat = patternById(w.desc.patternId);
+      if (pat) {
+        return {
+          answer: patternRoman(pat, notationStyle()),
+          detail: '실제 코드: ' + patternChordNames(pat, w.desc.keyIndex) + ' · ' + patternName(pat)
+        };
+      }
+    }
+    return { answer: w.answer, detail: w.detail };
+  }
+
   function renderWrongList() {
     if (!state.wrong.length) {
       wrongList.innerHTML = '<p class="empty">아직 오답이 없어요.<br>틀린 문제는 여기에 모여 다시 풀 수 있어요.</p>';
       return;
     }
     wrongList.innerHTML = state.wrong.map(function (w) {
+      var v = wrongEntryView(w);
       return '<div class="wrong-item" data-id="' + esc(w.id) + '">' +
         '<div class="wi-top"><span class="wi-mode">' + esc(MODE_KO[w.mode] || '') + '</span><span class="wi-time">' + esc(fmtWhen(w.ts)) + '</span></div>' +
-        '<div class="wi-line"><span class="wi-q">' + esc(w.questionText) + '</span> · 정답 <b class="right-ans">' + esc(w.answer) + '</b> · 내 답 <s class="wrong-ans">' + esc(w.your) + '</s></div>' +
-        (w.detail ? '<div class="wi-line wi-sub">' + esc(w.detail) + '</div>' : '') +
+        '<div class="wi-line"><span class="wi-q">' + esc(w.questionText) + '</span> · 정답 <b class="right-ans">' + esc(v.answer) + '</b> · 내 답 <s class="wrong-ans">' + esc(w.your) + '</s></div>' +
+        (v.detail ? '<div class="wi-line wi-sub">' + esc(v.detail) + '</div>' : '') +
         '</div>';
     }).join('');
   }
 
-  function checkRow(path, checked, label, sub) {
-    return '<label class="check"><input type="checkbox" data-set="' + path + '"' + (checked ? ' checked' : '') + '>' +
+  function checkRow(path, checked, label, sub, preview) {
+    var btn = preview ? '<button type="button" class="ex-btn" data-preview-key="' + esc(preview.key) + '" data-preview-label="' + esc(preview.label || '') + '" aria-pressed="false" aria-label="' + esc((preview.label || '') + ' 예시 듣기') + '" title="예시 듣기">▶</button>' : '';
+    return '<label class="check' + (preview ? ' check-play' : '') + '"><input type="checkbox" data-set="' + path + '"' + (checked ? ' checked' : '') + '>' +
       '<span class="ck-text"><span class="ck-main">' + esc(label) + '</span>' +
-      (sub ? '<span class="ck-sub">' + esc(sub) + '</span>' : '') + '</span></label>';
+      (sub ? '<span class="ck-sub">' + esc(sub) + '</span>' : '') + '</span>' + btn + '</label>';
   }
   function segRow(path, value, opts, wrap) {
     var btns = opts.map(function (o) {
@@ -1742,40 +2390,98 @@
     return '<div class="set-group' + (cls ? ' ' + cls : '') + '"><div class="set-title">' + esc(title) + '</div>' + inner + '</div>';
   }
 
+  function customCheckRow(p, st) {
+    var roman = patternRoman(p, st);
+    var named = !!p.name;
+    return '<div class="check custom-check" data-custom-row="' + esc(p.id) + '">' +
+      '<label class="custom-check-main">' +
+        '<input type="checkbox" data-set="progression.enabled.' + esc(p.id) + '"' + (state.settings.progression.enabled[p.id] ? ' checked' : '') + '>' +
+        '<span class="ck-text"><span class="ck-main">' + esc(roman) + (named ? '<span class="custom-tag">커스텀</span>' : '') + '</span>' +
+        '<span class="ck-sub">' + esc(named ? p.name : '커스텀') + '</span></span>' +
+      '</label>' +
+      '<button type="button" class="ex-btn" data-preview-key="prog:' + esc(p.id) + '" data-preview-label="' + esc(roman) + '" aria-pressed="false" aria-label="' + esc(roman + ' 예시 듣기') + '" title="예시 듣기">▶</button>' +
+      '<button type="button" class="custom-del" data-del-custom="' + esc(p.id) + '" aria-label="' + esc(roman + ' 삭제') + '">삭제</button>' +
+      '</div>';
+  }
+
+  function customAddHtml() {
+    var ui = settingsUi;
+    var exs = ['I - IIm - V - I', '1-4-5-1', 'I - IVm - I', 'I - III7 - vi - IV', 'bVII - IV - I - V'];
+    return '<div class="custom-add" id="customAdd">' +
+      '<button type="button" class="custom-add-toggle" id="btnCustomAddToggle" aria-expanded="' + (ui.customOpen ? 'true' : 'false') + '" aria-controls="customAddForm">+ 나만의 코드진행 추가</button>' +
+      '<div class="custom-add-form" id="customAddForm"' + (ui.customOpen ? '' : ' hidden') + '>' +
+        '<label class="custom-field"><span class="custom-label">진행 이름 <em>(선택 — 비우면 자동 「커스텀」)</em></span>' +
+          '<input type="text" id="customNameInput" class="custom-input" maxlength="30" placeholder="예: 나의 가요 진행" autocomplete="off" spellcheck="false" value="' + esc(ui.draftName) + '"></label>' +
+        '<label class="custom-field"><span class="custom-label">도수 입력</span>' +
+          '<input type="text" id="customDegreesInput" class="custom-input mono" placeholder="예: I - IIm - V - I · 1-4-5-1 · I - IVm - I · bVII - IV - I - V" autocomplete="off" spellcheck="false" value="' + esc(ui.draftDegrees) + '"></label>' +
+        '<div class="custom-hint">쓸 수 있는 표기: <b>I~VII</b> · <b>i~vii</b> · <b>7</b> · <b>m7</b> · <b>maj7</b> · <b>dim</b> · <b>aug</b> · <b>sus4</b> · <b>bVII</b> · <b>bVI</b> · <b>bIII</b> · <b>IVm</b> · <b>IIm</b> · 숫자 <b>1~7</b></div>' +
+        '<div class="custom-examples">' + exs.map(function (e) { return '<button type="button" class="ex-chip" data-ex="' + esc(e) + '">' + esc(e) + '</button>'; }).join('') + '</div>' +
+        '<div class="custom-error" id="customError" role="alert"' + (ui.customError ? '' : ' hidden') + '>' + esc(ui.customError) + '</div>' +
+        '<div class="custom-actions"><button type="button" class="btn btn-primary btn-sm" id="btnCustomAdd">+ 추가</button><button type="button" class="btn btn-ghost btn-sm" id="btnCustomCancel">취소</button></div>' +
+      '</div></div>';
+  }
+
+  var DEGREE_PAD = {
+    case: ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'],
+    upperM: ['I', 'IIm', 'IIIm', 'IV', 'V', 'VIm', 'VIIdim']
+  };
+  function renderDegreePad() {
+    if (!degreePad) return;
+    var toks = DEGREE_PAD[notationStyle()] || DEGREE_PAD.case;
+    degreePad.innerHTML = toks.map(function (t) {
+      return '<button type="button" class="degree-btn" data-deg="' + esc(t) + '">' + esc(t) + '</button>';
+    }).join('') + '<button type="button" class="degree-btn util" data-deg-back aria-label="마지막 도수 지우기">⌫</button>';
+  }
+
   function renderSettings() {
     var m = state.mode;
     var s = state.settings;
     var o = s.options;
     var html = '';
     if (m === 'progression') {
-      var pc = MONEY_CHORDS.map(function (p) {
-        return checkRow('progression.enabled.' + p.id, !!s.progression.enabled[p.id], p.roman, p.name);
+      var st = notationStyle();
+      var pc = allPatterns().map(function (p) {
+        var roman = patternRoman(p, st);
+        if (p.builtin) {
+          return checkRow('progression.enabled.' + p.id, !!s.progression.enabled[p.id], roman, p.name, { key: 'prog:' + p.id, label: roman });
+        }
+        return customCheckRow(p, st);
       }).join('');
-      html += setGroup('출제할 머니코드', '<div class="checks">' + pc + '</div>');
+      html += setGroup('출제할 머니코드', '<div class="checks">' + pc + '</div>' + customAddHtml());
+      html += setGroup('도수 표기 방식', segRow('progression.notation', s.progression.notation, [
+        { val: 'case', label: '대소문자' }, { val: 'upperM', label: '대문자 + m' }
+      ]) + '<div class="set-note">대소문자: I · ii · iii · IV · V · vi · vii° / 대문자 + m: I · IIm · IIIm · IV · V · VIm · VIIdim</div>');
       html += setGroup('키 설정', segRow('progression.keyMode', s.progression.keyMode, [
         { val: 'C', label: 'C 고정' }, { val: 'random', label: '랜덤 키 (12키)' }
       ]));
+      html += setGroup('코드진행 옥타브', segRow('progression.octaveMode', s.progression.octaveMode, [
+        { val: 'random', label: '랜덤 2옥타브' }, { val: 'fixed', label: '고정' }
+      ]) + '<div class="set-note">랜덤: 피아노는 같은 옥타브·아래 옥타브, 기타는 같은 옥타브·위 옥타브 중 문제마다 랜덤 · 고정: 기본 옥타브 하나로만 재생</div>');
       html += setGroup('재생 속도 (BPM)',
         '<div class="range-row"><input type="range" id="bpmRange" data-slider="progression.bpm" min="50" max="140" step="5" value="' + s.progression.bpm + '" aria-label="재생 속도 BPM"><span class="range-val" id="bpmVal">' + s.progression.bpm + ' BPM</span></div>');
     } else if (m === 'triad') {
       var tc = TRIAD_TYPES.map(function (t) {
-        return checkRow('triad.enabled.' + t.id, !!s.triad.enabled[t.id], t.label, t.ko);
+        return checkRow('triad.enabled.' + t.id, !!s.triad.enabled[t.id], t.label, t.ko, { key: 'triad:' + t.id, label: t.label });
       }).join('');
       html += setGroup('출제할 3화음', '<div class="checks">' + tc + '</div>');
       html += setGroup('전위', checkRow('triad.includeInversions', !!s.triad.includeInversions, '전위 포함 (1전위·2전위)',
         s.triad.includeInversions ? '기본위치 · 1전위 · 2전위를 모두 출제해요' : '기본위치만 출제해요 (기본값 OFF)'));
       html += setGroup('재생 방식', segRow('triad.playback', s.triad.playback, [
-        { val: 'strum', label: '동시(스트럼)' }, { val: 'arp', label: '아르페지오' }, { val: 'random', label: '랜덤' }
-      ]));
+        { val: 'strum', label: '동시(스트럼)' }, { val: 'arp', label: '아르페지오' }, { val: 'both', label: '동시+아르페지오' }, { val: 'random', label: '랜덤' }
+      ], true));
     } else if (m === 'seventh') {
       var sc = SEVENTH_TYPES.map(function (t) {
-        return checkRow('seventh.enabled.' + t.id, !!s.seventh.enabled[t.id], t.label, t.ko);
+        return checkRow('seventh.enabled.' + t.id, !!s.seventh.enabled[t.id], t.label, t.ko, { key: 'seventh:' + t.id, label: t.label });
       }).join('');
       html += setGroup('출제할 세븐스코드', '<div class="checks">' + sc + '</div>');
       html += setGroup('재생 방식', segRow('seventh.playback', s.seventh.playback, [
-        { val: 'strum', label: '동시(스트럼)' }, { val: 'arp', label: '아르페지오' }, { val: 'random', label: '랜덤' }
-      ]));
+        { val: 'strum', label: '동시(스트럼)' }, { val: 'arp', label: '아르페지오' }, { val: 'both', label: '동시+아르페지오' }, { val: 'random', label: '랜덤' }
+      ], true));
     } else if (m === 'interval') {
+      var ic = INTERVALS.map(function (x) {
+        return checkRow('interval.enabled.' + x.st, !!s.interval.enabled[x.st], x.label, x.short + ' · ' + x.song, { key: 'interval:' + x.st, label: x.label });
+      }).join('');
+      html += setGroup('출제할 음정', '<div class="checks">' + ic + '</div>');
       html += setGroup('음정 범위', segRow('interval.range', s.interval.range, [
         { val: 'diatonic', label: '온음계만' }, { val: 'all', label: '전체 12음정' }
       ]) + '<div class="set-note">온음계만: 트라이톤(증4/감5)을 제외한 11개 음정</div>');
@@ -1792,17 +2498,19 @@
       checkRow('options.autoReplayAnswer', o.autoReplayAnswer, '정답 소리 자동 다시 듣기', '정답 확인 직후 정답 소리를 바로 들려줘요') +
       checkRow('options.showInputHint', o.showInputHint, '주관식 힌트 버튼 표시', '입력 예시와 도수 버튼을 보여줘요') +
       checkRow('options.showWrongNotes', o.showWrongNotes, '오답만 다시 풀기 · 오답 노트 표시', '오답 노트와 다시 풀기 버튼을 보여줘요') +
-      checkRow('options.showStatsBar', o.showStatsBar, '정답률 · 연속 정답 바 표시', '상단 정답률·스트릭 타일을 보여줘요');
+      checkRow('options.showStatsBar', o.showStatsBar, '정답률 · 연속 정답 바 표시', '상단 정답률·스트릭 타일을 보여줘요') +
+      checkRow('options.choiceHideDefault', o.choiceHideDefault, '객관식 보기 기본 숨김', '새 문제가 나올 때마다 선지를 숨겨 둬요 — 👀 보기 보기로 필요할 때만 펼쳐요');
     html += setGroup('편의 기능', '<div class="checks">' + optChecks + '</div>', 'set-group-common');
     html += setGroup('객관식 선지 개수', segRow('choiceCount', s.choiceCount, [{ val: '4', label: '4지' }, { val: '6', label: '6지' }]));
     settingsBody.innerHTML = html;
     settingsHint.textContent = MODE_KO[m];
+    updatePreviewButtons();
   }
 
   function qInfoText(q) {
     if (q.mode === 'progression') return '코드 진행 · ' + q.degrees.length + '개 코드';
-    if (q.mode === 'triad') return '3화음' + (state.settings.triad.includeInversions ? ' · 전위 포함' : '') + ' · ' + (q.playStyle === 'arp' ? '아르페지오' : '동시');
-    if (q.mode === 'seventh') return '세븐스코드 · ' + (q.playStyle === 'arp' ? '아르페지오' : '동시');
+    if (q.mode === 'triad') return '3화음' + (state.settings.triad.includeInversions ? ' · 전위 포함' : '') + ' · ' + (q.playStyle === 'both' ? '아르페지오+동시' : (q.playStyle === 'arp' ? '아르페지오' : '동시'));
+    if (q.mode === 'seventh') return '세븐스코드 · ' + (q.playStyle === 'both' ? '아르페지오+동시' : (q.playStyle === 'arp' ? '아르페지오' : '동시'));
     var dir = q.direction === 'harmonic' ? '동시(화성)' : DIR_KO[q.direction];
     return '인터벌 · ' + dir + (state.settings.interval.range === 'diatonic' ? ' · 온음계' : '');
   }
@@ -1842,9 +2550,24 @@
   function renderAnswerArea() {
     if (!session.question) return;
     var isChoice = state.answerMode === 'choice';
-    choicesEl.hidden = !isChoice;
     inputForm.hidden = isChoice;
     if (isChoice) renderChoices(); else renderInputForm();
+    renderChoiceVisibility(isChoice);
+  }
+
+  /* 객관식 보기 표시/숨김 + 👀 보기 보기 / 🙈 보기 숨기기 도구줄 */
+  function renderChoiceVisibility(isChoice) {
+    var showToggle = isChoice && !!session.question && !session.answered;
+    choiceToolbar.hidden = !showToggle;
+    if (!showToggle) session.choicesHidden = false;
+    var hidden = showToggle && !!session.choicesHidden;
+    choicesHiddenNote.hidden = !hidden;
+    choicesEl.hidden = !isChoice || hidden;
+    if (showToggle) {
+      btnChoiceToggle.textContent = hidden ? '👀 보기 보기' : '🙈 보기 숨기기';
+      btnChoiceToggle.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+      btnChoiceToggle.setAttribute('aria-label', hidden ? '객관식 보기 보기' : '객관식 보기 숨기기');
+    }
   }
 
   function renderQuestion() {
@@ -1867,6 +2590,8 @@
     questionCard.classList.toggle('is-answered', !!session.answered);
     questionCard.classList.remove('playing');
     setPlayStatus('', 'idle');
+    previewState.key = null;
+    updatePlayButtons();
     applyVisibility();
   }
 
@@ -1924,6 +2649,7 @@
     session.choices = buildChoices(session.question);
     session.played = false;
     session.hintOpen = true;
+    session.choicesHidden = state.answerMode === 'choice' && !!state.settings.options.choiceHideDefault;
   }
 
   function startNewQuestion(opts) {
@@ -2023,6 +2749,7 @@
       }
       session.reviewEntry = null;
     }
+    session.choicesHidden = false;
     saveState();
     renderStats();
     renderWrongList();
@@ -2134,14 +2861,37 @@
     return o;
   }
   function needsRegenFor(path) {
-    return /^(progression\.(enabled\.|keyMode)|triad\.(enabled\.|includeInversions|playback)|seventh\.(enabled\.|playback)|interval\.(range|direction)|choiceCount)/.test(path);
+    return /^(progression\.(enabled\.|keyMode|octaveMode)|triad\.(enabled\.|includeInversions|playback)|seventh\.(enabled\.|playback)|interval\.(range|direction|enabled\.)|choiceCount)/.test(path);
+  }
+
+  /* 도수 표기 방식 전환 → 화면 전체(목록·선지·도수 버튼·피드백·오답 노트)를 제자리에서 새 표기로 바꾼다 */
+  function refreshNotationViews() {
+    renderDegreePad();
+    renderWrongList();
+    var q = session.question;
+    if (q && q.mode === 'progression') {
+      var pat = patternById(q.patternId);
+      if (pat) {
+        var st = notationStyle();
+        q.patternRoman = patternRoman(pat, st);
+        q.patternName = patternName(pat);
+        q.answerKey.label = q.patternRoman;
+        q.answerKey.aliases = patternAliases(pat);
+        q.chords.forEach(function (ch, i) { if (pat.chords[i]) ch.roman = romanOf(pat.chords[i], st); });
+      }
+      session.choices = buildChoices(q);
+      renderAnswerArea();
+      if (session.answered) renderFeedback();
+    }
   }
 
   function handleSettingChanged(path) {
     var focusEl = document.activeElement;
     var focusPath = focusEl && focusEl.dataset ? (focusEl.dataset.set || null) : null;
     applyVisibility();
-    if (needsRegenFor(path)) {
+    if (path === 'progression.notation') {
+      refreshNotationViews();
+    } else if (needsRegenFor(path)) {
       startNewQuestion({ play: false });
     } else if (path === 'options.showInputHint') {
       renderAnswerArea();
@@ -2158,6 +2908,75 @@
     }
   }
 
+  /* 설정의 출제 목록 항목 옆 ▶ 예시 미리듣기 */
+  function onPreviewButton(key) {
+    if (isPlayingNow() && previewState.key === key) {
+      stopPlayback('preview');
+      return;
+    }
+    playPreview(key);
+  }
+
+  function addCustomProgression() {
+    var nameEl = $('customNameInput'), degEl = $('customDegreesInput');
+    var name = nameEl ? nameEl.value.trim() : settingsUi.draftName.trim();
+    var degRaw = degEl ? degEl.value.trim() : settingsUi.draftDegrees.trim();
+    settingsUi.draftName = name;
+    settingsUi.draftDegrees = degRaw;
+    if (!degRaw) {
+      settingsUi.customError = '도수를 입력해 주세요 (예: I - IIm - V - I)';
+      renderSettings();
+      return;
+    }
+    var parsed = parseProgressionChords(degRaw);
+    if (!parsed.ok) {
+      settingsUi.customError = parsed.message;
+      renderSettings();
+      try { var de = $('customDegreesInput'); if (de) { de.focus(); if (de.select) de.select(); } } catch (e) {}
+      return;
+    }
+    var id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var item = { id: id, name: name.slice(0, 30), chords: parsed.chords.map(cloneChord), raw: degRaw.slice(0, 80) };
+    state.settings.progression.custom.push(item);
+    state.settings.progression.enabled[id] = true;
+    settingsUi.customError = '';
+    settingsUi.draftName = '';
+    settingsUi.draftDegrees = '';
+    settingsUi.customOpen = false;
+    saveState();
+    renderSettings();
+    renderStats();
+    toast('나만의 코드진행을 추가했어요 ✨');
+  }
+
+  function deleteCustomProgression(id) {
+    var idx = state.settings.progression.custom.findIndex(function (c) { return c.id === id; });
+    if (idx < 0) return;
+    state.settings.progression.custom.splice(idx, 1);
+    delete state.settings.progression.enabled[id];
+    if (enabledCount(state.settings.progression.enabled) < 2) {
+      builtInPatternsIds().forEach(function (pid) {
+        if (!state.settings.progression.enabled[pid]) state.settings.progression.enabled[pid] = true;
+      });
+    }
+    saveState();
+    if (session.question && session.question.mode === 'progression') {
+      if (session.question.patternId === id) {
+        startNewQuestion({ play: false });
+      } else if (!session.answered && session.choices.some(function (c) { return String(c.value) === String(id); })) {
+        session.choices = buildChoices(session.question);
+        renderAnswerArea();
+      }
+    }
+    renderSettings();
+    renderStats();
+    renderWrongList();
+    toast('커스텀 진행을 삭제했어요');
+  }
+  function builtInPatternsIds() {
+    return MONEY_CHORDS.map(function (m) { return m.id; });
+  }
+
   function bindEvents() {
     soundSeg.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-sound]');
@@ -2166,6 +2985,12 @@
       state.sound = b.dataset.sound;
       saveState();
       renderTopControls();
+      /* 악기가 바뀌면 코드진행 문제의 기준 옥타브도 그 악기에 맞는 2옥타브 중으로 다시 고른다 */
+      if (session.question && session.question.mode === 'progression') {
+        var off = state.settings.progression.octaveMode === 'fixed' ? 0 : pick(progressionOctaveChoices(state.sound));
+        session.question.octaveOffset = off;
+        if (session.question.desc) session.question.desc.octaveOffset = off;
+      }
     });
 
     answerSeg.addEventListener('click', function (e) {
@@ -2173,6 +2998,9 @@
       if (!b) return;
       if (state.answerMode === b.dataset.answer) return;
       state.answerMode = b.dataset.answer;
+      if (state.answerMode === 'choice' && !session.answered) {
+        session.choicesHidden = !!state.settings.options.choiceHideDefault;
+      }
       saveState();
       renderTopControls();
       renderAnswerArea();
@@ -2191,8 +3019,20 @@
       selectMode(b.dataset.mode);
     });
 
-    btnOrb.addEventListener('click', function () { doPlayQuestion({ allowEarReset: true, via: 'listen' }); });
-    btnListen.addEventListener('click', function () { doPlayQuestion({ allowEarReset: true, via: 'listen' }); });
+    /* 메인 플레이 버튼: 재생 중에는 ■ 정지, 대기 중에는 듣기 */
+    btnOrb.addEventListener('click', function () {
+      if (isPlayingNow()) stopPlayback('orb');
+      else doPlayQuestion({ allowEarReset: true, via: 'listen' });
+    });
+    btnListen.addEventListener('click', function () {
+      if (isPlayingNow()) stopPlayback('listen');
+      else doPlayQuestion({ allowEarReset: true, via: 'listen' });
+    });
+    btnChoiceToggle.addEventListener('click', function () {
+      if (!session.question || session.answered || state.answerMode !== 'choice') return;
+      session.choicesHidden = !session.choicesHidden;
+      renderChoiceVisibility(true);
+    });
     btnReplay.addEventListener('click', function () { doPlayQuestion({ allowEarReset: false, via: 'replay' }); });
     btnAlt.addEventListener('click', doPlayAlt);
     btnEarClean.addEventListener('click', doPlayEarClean);
@@ -2240,6 +3080,57 @@
     });
 
     settingsBody.addEventListener('click', function (e) {
+      var exBtn = e.target.closest('.ex-btn[data-preview-key]');
+      if (exBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        onPreviewButton(exBtn.dataset.previewKey);
+        return;
+      }
+      var delBtn = e.target.closest('[data-del-custom]');
+      if (delBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        deleteCustomProgression(delBtn.dataset.delCustom);
+        return;
+      }
+      var togBtn = e.target.closest('#btnCustomAddToggle');
+      if (togBtn) {
+        settingsUi.customOpen = !settingsUi.customOpen;
+        settingsUi.customError = '';
+        renderSettings();
+        if (settingsUi.customOpen) {
+          try { var ni = $('customNameInput'); if (ni) ni.focus(); } catch (err) {}
+        }
+        return;
+      }
+      var canBtn = e.target.closest('#btnCustomCancel');
+      if (canBtn) {
+        settingsUi.customOpen = false;
+        settingsUi.customError = '';
+        settingsUi.draftName = '';
+        settingsUi.draftDegrees = '';
+        renderSettings();
+        return;
+      }
+      var addBtn = e.target.closest('#btnCustomAdd');
+      if (addBtn) {
+        addCustomProgression();
+        return;
+      }
+      var exChip = e.target.closest('.ex-chip[data-ex]');
+      if (exChip) {
+        var di = $('customDegreesInput');
+        if (di) {
+          di.value = exChip.dataset.ex;
+          settingsUi.draftDegrees = di.value;
+          settingsUi.customError = '';
+          var errEl = $('customError');
+          if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+          try { di.focus(); } catch (err2) {}
+        }
+        return;
+      }
       var b = e.target.closest('[data-seg] button');
       if (!b) return;
       var path = b.closest('[data-seg]').dataset.seg;
@@ -2248,6 +3139,18 @@
       setByPath(path, val);
       saveState();
       handleSettingChanged(path);
+    });
+
+    settingsBody.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (!t || !t.id) return;
+      if (t.id === 'customNameInput' || t.id === 'customDegreesInput') {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          addCustomProgression();
+        }
+      }
     });
 
     settingsBody.addEventListener('change', function (e) {
@@ -2274,6 +3177,7 @@
         }
         saveState();
         handleSettingChanged(path);
+        updatePreviewButtons();
       } else if (t.matches('input[type="range"][data-slider]')) {
         var sv = Number(t.value);
         setByPath(t.dataset.slider, sv);
@@ -2285,7 +3189,18 @@
 
     settingsBody.addEventListener('input', function (e) {
       var t = e.target;
-      if (t && t.matches && t.matches('input[type="range"][data-slider]')) {
+      if (!t) return;
+      if (t.id === 'customNameInput') { settingsUi.draftName = t.value; return; }
+      if (t.id === 'customDegreesInput') {
+        settingsUi.draftDegrees = t.value;
+        if (settingsUi.customError) {
+          settingsUi.customError = '';
+          var errEl = $('customError');
+          if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+        }
+        return;
+      }
+      if (t.matches && t.matches('input[type="range"][data-slider]')) {
         var sv = Number(t.value);
         setByPath(t.dataset.slider, sv);
         var lbl = $('bpmVal');
@@ -2298,11 +3213,17 @@
       var t = e.target;
       var tag = t && t.tagName ? t.tagName : '';
       var typing = (tag === 'INPUT' && !/^(range|checkbox|radio|button|submit)$/i.test(t.type || '')) || tag === 'TEXTAREA' || (t && t.isContentEditable);
+      if (t && t.closest && t.closest('#syncWrap')) {
+        if (e.key === 'Escape') closeSyncModal();
+        return;
+      }
+      if (e.key === 'Escape' && syncWrap.classList.contains('open')) { closeSyncModal(); return; }
       if (e.key === ' ' || e.code === 'Space') {
         var soft = t && t.closest ? t.closest('input, textarea, select, summary, [contenteditable="true"]') : null;
         if (soft) return;
         e.preventDefault();
-        doPlayQuestion({ allowEarReset: true, via: 'shortcut' });
+        if (isPlayingNow()) stopPlayback('shortcut');
+        else doPlayQuestion({ allowEarReset: true, via: 'shortcut' });
         return;
       }
       if (e.key === 'Enter') {
@@ -2316,41 +3237,391 @@
         return;
       }
       if (/^[1-6]$/.test(e.key) && !typing) {
-        if (state.answerMode === 'choice' && !session.answered && session.question) {
+        if (state.answerMode === 'choice' && !session.answered && session.question && !session.choicesHidden) {
           var btns = choicesEl.querySelectorAll('.choice');
           var idx = Number(e.key) - 1;
           if (btns[idx]) { e.preventDefault(); btns[idx].click(); }
         }
       }
     });
+
+    /* ☁️ 동기화 모달 버튼·닫기 */
+    btnSync.addEventListener('click', openSyncModal);
+    $('syncClose').addEventListener('click', closeSyncModal);
+    syncWrap.addEventListener('click', function (e) { if (e.target === syncWrap) closeSyncModal(); });
+    $('btnSyncSave').addEventListener('click', onSyncSaveClick);
+    $('btnSyncPush').addEventListener('click', onSyncPushClick);
+    $('btnSyncPull').addEventListener('click', onSyncPullClick);
+    $('btnSyncOff').addEventListener('click', onSyncOffClick);
+    $('btnCopySql').addEventListener('click', copySyncSql);
+    $('syncKey').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); onSyncSaveClick(); } });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') autoSync(); });
+    window.addEventListener('focus', autoSync);
+    window.addEventListener('online', autoSync);
+  }
+
+  /* ============================================================
+     ☁️ Supabase 자동 동기화 (공용 app_docs 테이블 · id = ear-training)
+     - URL·anon 키는 소스에 넣지 않고 이 브라우저 localStorage에만 저장한다.
+     - 설정·커스텀 코드진행·통계·오답 노트를 updatedAt(ms) 기준 최신 우선으로 맞춘다.
+     ============================================================ */
+  function loadSyncConfig() {
+    syncCfg.url = ''; syncCfg.key = '';
+    try {
+      var raw = localStorage.getItem(SYNC_CFG_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o.url === 'string' && typeof o.key === 'string') {
+          syncCfg.url = o.url.trim(); syncCfg.key = o.key.trim();
+        }
+      }
+    } catch (e) {}
+  }
+  function saveSyncConfig() {
+    try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ url: syncCfg.url, key: syncCfg.key })); } catch (e) {}
+  }
+  function syncConfigured() { return !!(syncCfg.url && syncCfg.key); }
+  function normalizeSyncUrl(u) {
+    var s = String(u == null ? '' : u).trim().replace(/\/+$/, '');
+    if (!s) return '';
+    if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+    s = s.replace(/\/rest\/v1$/i, '').replace(/\/+$/, '');
+    return s;
+  }
+  function syncRestBase() { return normalizeSyncUrl(syncCfg.url) + '/rest/v1'; }
+  function syncHeaders(extra) {
+    var h = { 'apikey': syncCfg.key, 'Authorization': 'Bearer ' + syncCfg.key };
+    if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) h[k] = extra[k];
+    return h;
+  }
+  function syncStatusText() {
+    if (!syncConfigured()) return '아직 연결하지 않았어요 — 이 기기(localStorage)에만 저장됩니다.';
+    if (sync.state === 'syncing') return '동기화 중…';
+    if (sync.state === 'err') return '동기화 실패: ' + (sync.lastError || '알 수 없는 오류') + ' — 로컬에는 저장됨';
+    var when = sync.lastSyncAt ? ('마지막 동기화 ' + new Date(sync.lastSyncAt).toLocaleString('ko-KR')) : '연결됨 — 곧 동기화합니다';
+    return '동기화됨 · ' + when + ' · 모드 ' + (MODE_KO[state.mode] || '') + ' · 커스텀 진행 ' + state.settings.progression.custom.length + '개 · 오답 ' + state.wrong.length + '개';
+  }
+  function setSyncState(st, err) {
+    sync.state = st;
+    sync.lastError = err ? String(err) : '';
+    var b = $('btnSync');
+    if (b) {
+      b.setAttribute('data-state', st);
+      b.title = (st === 'off' && !syncConfigured()) ? '☁️ Supabase 클라우드 동기화 설정' : ('☁️ 동기화 — ' + syncStatusText());
+    }
+    var badge = $('syncBadge');
+    if (badge) { badge.textContent = SYNC_BADGE[st] || '미연결'; badge.setAttribute('data-state', st); }
+    var s = $('syncStatus');
+    if (s) { s.textContent = syncStatusText(); s.setAttribute('data-state', st); }
+  }
+  function buildSyncDoc() {
+    return {
+      app: 'ear-training', v: 1,
+      updatedAt: Number(state.updatedAt) || 0, syncedAt: Date.now(),
+      mode: state.mode, sound: state.sound, answerMode: state.answerMode, volume: state.volume,
+      settings: JSON.parse(JSON.stringify(state.settings)),
+      stats: JSON.parse(JSON.stringify(state.stats)),
+      wrong: JSON.parse(JSON.stringify(state.wrong))
+    };
+  }
+  function normalizeRemoteDoc(d) {
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+    if (d.app && d.app !== 'ear-training') return null;
+    if (!d.settings || typeof d.settings !== 'object' || Array.isArray(d.settings)) return null;
+    return { updatedAt: Number(d.updatedAt) || 0, settings: d.settings };
+  }
+  function applySyncDoc(d) {
+    syncApplying = true;
+    try {
+      var candidate = {
+        v: 1, mode: d.mode, sound: d.sound, answerMode: d.answerMode, volume: d.volume,
+        settings: d.settings, stats: d.stats, wrong: d.wrong
+      };
+      var next = buildStateFromSaved(candidate);
+      next.updatedAt = Number(d.updatedAt) || 0;
+      state = next;
+      session.review = null;
+      session.reviewEntry = null;
+      settingsUi.customOpen = false;
+      settingsUi.customError = '';
+      settingsUi.draftName = '';
+      settingsUi.draftDegrees = '';
+      renderTopControls();
+      renderTabs();
+      renderDegreePad();
+      renderSettings();
+      applyVisibility();
+      renderStats();
+      renderWrongList();
+      startNewQuestion({ play: false });
+      saveState({ noSync: true, keepTimestamp: true });
+    } finally {
+      syncApplying = false;
+    }
+  }
+  function syncPullRow() {
+    var url = syncRestBase() + '/app_docs?id=eq.' + encodeURIComponent(SYNC_ROW_ID) + '&select=id,data,updated_at';
+    return fetch(url, { method: 'GET', headers: syncHeaders({ 'Accept': 'application/json' }), cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }, function () { throw new Error('네트워크 오류'); })
+      .then(function (arr) {
+        if (!Array.isArray(arr) || !arr.length) return null;
+        return arr[0] || null;
+      });
+  }
+  function syncPushDoc(doc) {
+    var url = syncRestBase() + '/app_docs?on_conflict=id';
+    var payload = JSON.stringify({ id: SYNC_ROW_ID, data: doc, updated_at: Date.now() });
+    return fetch(url, { method: 'POST', headers: syncHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' }), body: payload })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+      }, function () { throw new Error('네트워크 오류'); });
+  }
+  function runSyncJob(fn) {
+    var next = syncChain.then(fn, fn);
+    syncChain = next.then(function () {}, function () {});
+    return next;
+  }
+  function scheduleSyncPush() {
+    if (!syncConfigured() || syncApplying) return;
+    if (sync.timer) clearTimeout(sync.timer);
+    sync.pendingAt = Date.now();
+    sync.timer = setTimeout(function () {
+      sync.timer = null;
+      if (!syncConfigured()) return;
+      runSyncJob(function () {
+        setSyncState('syncing');
+        var ts = Date.now();
+        var doc = buildSyncDoc();
+        sync.pendingAt = 0;
+        doc.updatedAt = ts; doc.syncedAt = ts;
+        state.updatedAt = ts;
+        saveState({ noSync: true, keepTimestamp: true });
+        return syncPushDoc(doc).then(function () {
+          sync.lastSyncAt = Date.now(); sync.lastAttemptAt = Date.now();
+          setSyncState('ok');
+        }, function (err) {
+          setSyncState('err', (err && err.message) || 'error');
+        });
+      });
+    }, SYNC_DEBOUNCE_MS);
+  }
+  /* 양방향 동기화: GET 후 최신 쪽으로 맞추고, 필요하면 Push */
+  function syncNow(opts) {
+    opts = opts || {};
+    if (!syncConfigured()) {
+      if (!opts.silent) openSyncModal();
+      return Promise.resolve({ ok: false, reason: 'unconfigured' });
+    }
+    if (opts.silent && Date.now() - sync.lastAttemptAt < SYNC_AUTO_MIN_MS) return Promise.resolve({ ok: true, skipped: true });
+    sync.lastAttemptAt = Date.now();
+    return runSyncJob(function () {
+      setSyncState('syncing');
+      return syncPullRow().then(function (row) {
+        var remote = row ? normalizeRemoteDoc(row.data) : null;
+        var pushed = false, pulled = false, pushedAt = 0;
+        var finish = function () {
+          sync.lastSyncAt = Date.now();
+          if (sync.timer && sync.pendingAt && pushedAt && sync.pendingAt <= pushedAt) { clearTimeout(sync.timer); sync.timer = null; sync.pendingAt = 0; }
+          setSyncState('ok');
+          if (!opts.silent) toast(pushed ? '서버에 올렸어요' : pulled ? '서버에서 최신 설정을 받았어요' : '이미 서버와 같은 상태예요');
+          return { ok: true, pushed: pushed, pulled: pulled };
+        };
+        if (remote) {
+          var rts = remote.updatedAt || Number(row.updated_at) || 0;
+          var lts = Number(state.updatedAt) || 0;
+          if (rts > lts) {
+            var dIn = JSON.parse(JSON.stringify(row.data)); dIn.updatedAt = rts;
+            applySyncDoc(dIn); pulled = true;
+            return finish();
+          }
+          if (lts > rts) {
+            var doc = buildSyncDoc(); var ts = Date.now();
+            doc.updatedAt = lts; doc.syncedAt = ts;
+            pushedAt = ts;
+            return syncPushDoc(doc).then(function () { pushed = true; return finish(); });
+          }
+          return finish();
+        }
+        var d0 = buildSyncDoc(); var ts0 = Date.now();
+        d0.updatedAt = ts0; d0.syncedAt = ts0;
+        state.updatedAt = ts0; saveState({ noSync: true, keepTimestamp: true });
+        pushedAt = ts0;
+        return syncPushDoc(d0).then(function () { pushed = true; return finish(); });
+      }).catch(function (err) {
+        setSyncState('err', (err && err.message) || 'error');
+        if (!opts.silent) toast('동기화하지 못했어요 — 로컬에는 저장됨');
+        return { ok: false, error: String((err && err.message) || err) };
+      });
+    });
+  }
+  function pushNow(opts) {
+    opts = opts || {};
+    if (!syncConfigured()) {
+      if (!opts.silent) toast('먼저 Project URL과 anon public 키를 입력하고 「저장 및 동기화」를 눌러 주세요');
+      return Promise.resolve({ ok: false, reason: 'unconfigured' });
+    }
+    return runSyncJob(function () {
+      setSyncState('syncing');
+      if (sync.timer) { clearTimeout(sync.timer); sync.timer = null; }
+      sync.pendingAt = 0;
+      var ts = Date.now();
+      var doc = buildSyncDoc();
+      doc.updatedAt = ts; doc.syncedAt = ts;
+      state.updatedAt = ts; saveState({ noSync: true, keepTimestamp: true });
+      return syncPushDoc(doc).then(function () {
+        sync.lastSyncAt = Date.now(); sync.lastAttemptAt = Date.now();
+        setSyncState('ok');
+        if (!opts.silent) toast('서버에 올렸어요 — 지금 설정을 저장했어요');
+        return { ok: true, pushed: true };
+      }, function (err) {
+        setSyncState('err', (err && err.message) || 'error');
+        if (!opts.silent) toast('올리지 못했어요 — 로컬에는 저장되어 있어요');
+        return { ok: false, error: String((err && err.message) || err) };
+      });
+    });
+  }
+  function pullNow(opts) {
+    opts = opts || {};
+    if (!syncConfigured()) {
+      if (!opts.silent) toast('먼저 Project URL과 anon public 키를 입력하고 「저장 및 동기화」를 눌러 주세요');
+      return Promise.resolve({ ok: false, reason: 'unconfigured' });
+    }
+    return runSyncJob(function () {
+      setSyncState('syncing');
+      return syncPullRow().then(function (row) {
+        var remote = row ? normalizeRemoteDoc(row.data) : null;
+        sync.lastAttemptAt = Date.now();
+        if (!remote) {
+          sync.lastSyncAt = Date.now();
+          setSyncState('ok');
+          if (!opts.silent) toast('서버에 저장된 데이터가 없어요 — 먼저 「지금 저장(업로드)」로 올려 주세요');
+          return { ok: true, pulled: false, empty: true };
+        }
+        var dIn = JSON.parse(JSON.stringify(row.data));
+        dIn.updatedAt = Number(remote.updatedAt) || Number(row.updated_at) || Date.now();
+        applySyncDoc(dIn);
+        if (sync.timer) { clearTimeout(sync.timer); sync.timer = null; sync.pendingAt = 0; }
+        sync.lastSyncAt = Date.now();
+        setSyncState('ok');
+        if (!opts.silent) toast('서버에서 내려받았어요 — 설정을 맞췄어요');
+        return { ok: true, pulled: true };
+      }).catch(function (err) {
+        setSyncState('err', (err && err.message) || 'error');
+        if (!opts.silent) toast('내려받지 못했어요 — 로컬 설정은 그대로예요');
+        return { ok: false, error: String((err && err.message) || err) };
+      });
+    });
+  }
+  function autoSync() {
+    if (!syncConfigured()) return;
+    if (Date.now() - sync.lastAttemptAt < SYNC_AUTO_MIN_MS) return;
+    syncNow({ silent: true });
+  }
+  function openSyncModal() {
+    var w = $('syncWrap'); if (!w) return;
+    $('syncUrl').value = syncCfg.url || '';
+    $('syncKey').value = syncCfg.key || '';
+    var s = $('syncStatus'); if (s) { s.textContent = syncStatusText(); s.setAttribute('data-state', sync.state); }
+    w.classList.add('open'); w.setAttribute('aria-hidden', 'false');
+    setTimeout(function () { try { (syncCfg.url ? $('syncKey') : $('syncUrl')).focus(); } catch (e) {} }, 30);
+  }
+  function closeSyncModal() {
+    var w = $('syncWrap'); if (!w) return;
+    w.classList.remove('open'); w.setAttribute('aria-hidden', 'true');
+  }
+  function onSyncSaveClick() {
+    var url = normalizeSyncUrl($('syncUrl').value);
+    var key = $('syncKey').value.trim();
+    if (!url || !/^https?:\/\/[^\s\/]+/i.test(url)) { toast('Project URL을 확인해 주세요 (예: 프로젝트ID.supabase.co)'); return; }
+    if (!key) { toast('anon public 키를 입력해 주세요'); return; }
+    syncCfg.url = url; syncCfg.key = key; saveSyncConfig();
+    $('syncUrl').value = url;
+    return syncNow({ silent: false }).then(function (r) { if (r && r.ok) closeSyncModal(); return r; });
+  }
+  function onSyncPushClick() { pushNow({ silent: false }); }
+  function onSyncPullClick() { pullNow({ silent: false }); }
+  function onSyncOffClick() {
+    if (!syncConfigured()) { toast('연결된 동기화가 없어요'); return; }
+    syncCfg.url = ''; syncCfg.key = '';
+    saveSyncConfig();
+    $('syncUrl').value = ''; $('syncKey').value = '';
+    if (sync.timer) { clearTimeout(sync.timer); sync.timer = null; sync.pendingAt = 0; }
+    sync.lastSyncAt = 0; sync.lastAttemptAt = 0;
+    setSyncState('off');
+    closeSyncModal();
+    toast('동기화 연결을 해제했어요 — 설정은 로컬에 그대로 있어요');
+  }
+  function copySyncSql() {
+    var sql = $('syncSql') ? $('syncSql').textContent : '';
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = sql; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        var okc = document.execCommand('copy');
+        ta.remove();
+        if (okc) { toast('SQL을 복사했어요 — Supabase SQL Editor에 붙여넣으세요'); return; }
+      } catch (e2) {}
+      toast('복사가 막혀 있어요 — SQL을 직접 선택해 복사해 주세요');
+    };
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(sql).then(function () { toast('SQL을 복사했어요 — Supabase SQL Editor에 붙여넣으세요'); }, fallback);
+        return;
+      }
+    } catch (e) {}
+    fallback();
   }
 
   /* ============================================================
      초기화 · 테스트/디버그 API · 서비스 워커 등록
      ============================================================ */
   function init() {
+    loadSyncConfig();
     bindEvents();
     EarAudio.setVolume(state.volume / 100);
     renderTopControls();
     renderTabs();
+    renderDegreePad();
     renderSettings();
     applyVisibility();
     renderStats();
     renderWrongList();
     settingsDetails.open = window.innerWidth >= 980;
     startNewQuestion({ play: false });
+    setSyncState('off');
+    if (syncConfigured()) setTimeout(function () { syncNow({ silent: true }); }, 0);
   }
 
   window.EarTraining = {
-    version: '1.0.0',
+    version: '1.1.0',
     storageKey: STORAGE_KEY,
     parseProgression: parseProgression,
+    parseProgressionChords: parseProgressionChords,
+    parseChordToken: parseChordToken,
+    chordRoman: function (chord, style) { return romanOf(sanitizeChordSpec(chord) || diatonicChord(1), style); },
+    diatonicChord: diatonicChord,
+    getPatterns: function () {
+      return allPatterns().map(function (p) {
+        return {
+          id: p.id, builtin: !!p.builtin, name: patternName(p),
+          chords: p.chords.map(cloneChord),
+          roman: patternRoman(p),
+          romanUpperM: patternRoman(p, 'upperM'),
+          romanCase: patternRoman(p, 'case')
+        };
+      });
+    },
     parseTriad: parseTriad,
     parseSeventh: parseSeventh,
     parseInterval: parseInterval,
     getState: function () {
       return JSON.parse(JSON.stringify({
         mode: state.mode, sound: state.sound, answerMode: state.answerMode, volume: state.volume,
+        updatedAt: state.updatedAt,
         settings: state.settings, stats: state.stats, wrong: state.wrong
       }));
     },
@@ -2362,7 +3633,12 @@
         answerKey: q.answerKey, qNumber: session.qNumber,
         choices: session.choices, answered: !!session.answered,
         result: session.result ? { correct: session.result.correct, userDisplay: session.result.userDisplay } : null,
-        playStyle: q.playStyle || null, played: !!session.played
+        playStyle: q.playStyle || null, played: !!session.played,
+        keyName: q.mode === 'progression' ? q.keyName : null,
+        octaveOffset: q.mode === 'progression' ? q.octaveOffset : null,
+        choicesHidden: !!session.choicesHidden,
+        playing: isPlayingNow(),
+        previewKey: previewState.key
       }));
     },
     getAnswerKey: function () {
@@ -2384,7 +3660,19 @@
       startNewQuestion({ play: !!autoPlay });
       return window.EarTraining.getQuestionInfo();
     },
-    resetRecords: resetRecords
+    stopPlayback: function (via) { return stopPlayback(via || 'api'); },
+    playPreview: function (key) { playPreview(key); },
+    resetRecords: resetRecords,
+    buildSyncDoc: buildSyncDoc,
+    applySyncDoc: applySyncDoc,
+    syncNow: syncNow,
+    pushNow: pushNow,
+    pullNow: pullNow,
+    getSyncState: function () {
+      return { configured: syncConfigured(), url: syncCfg.url, state: sync.state, lastError: sync.lastError, lastSyncAt: sync.lastSyncAt };
+    },
+    SYNC_ROW_ID: SYNC_ROW_ID,
+    SYNC_CFG_KEY: SYNC_CFG_KEY
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -2392,10 +3680,11 @@
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=1', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=2', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 })();
 </script>
 </body>
 </html>
+
