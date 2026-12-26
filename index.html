@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a0d13">
 <meta name="description" content="기타·피아노 소리로 코드진행(가요 머니코드), 트라이어드, 세븐스코드, 인터벌을 연습하는 오프라인 청음 훈련 앱.">
 <title>청음연습 — Ear Training</title>
-<link rel="manifest" href="./manifest-v1.webmanifest?v=1">
+<link rel="manifest" href="./manifest-v2.webmanifest?v=2">
 <link rel="icon" type="image/svg+xml" href="./et-icon.svg?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="./et-icon-192.png?v=1">
 <link rel="apple-touch-icon" href="./et-apple-touch-icon.png?v=1">
@@ -4344,7 +4344,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=3', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=4', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 })();

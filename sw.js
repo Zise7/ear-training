@@ -1,11 +1,11 @@
-/* 청음연습 PWA — 오프라인 서비스 워커 (v3)
+/* 청음연습 PWA — 오프라인 서비스 워커 (v4)
    HTML(문서 이동)·매니페스트(*.webmanifest)는 network-first + 캐시 fallback,
    아이콘 등 정적 자산은 cache-first. 요청 URL(쿼리 포함)을 정확히 매칭한다. */
-var CACHE_NAME = 'ear-training-v3';
+var CACHE_NAME = 'ear-training-v4';
 var ASSETS = [
   './',
   './index.html',
-  './manifest-v1.webmanifest?v=1',
+  './manifest-v2.webmanifest?v=2',
   './et-icon.svg?v=1',
   './et-icon-192.png?v=1',
   './et-icon-512.png?v=1',
@@ -73,7 +73,7 @@ self.addEventListener('fetch', function (event) {
         return res;
       }).catch(function () {
         return caches.match(req).then(function (hit) {
-          return hit || caches.match('./manifest-v1.webmanifest?v=1');
+          return hit || caches.match('./manifest-v2.webmanifest?v=2');
         });
       })
     );

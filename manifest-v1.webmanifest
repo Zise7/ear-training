@@ -8,7 +8,7 @@
   "start_url": "/ear-training/",
   "scope": "/ear-training/",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#0a0d13",
   "theme_color": "#0a0d13",
   "icons": [
