@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0d13">
-<meta name="description" content="기타·피아노 소리로 코드진행(가요 머니코드), 3화음, 세븐스코드, 인터벌을 연습하는 오프라인 청음 훈련 앱.">
+<meta name="description" content="기타·피아노 소리로 코드진행(가요 머니코드), 트라이어드, 세븐스코드, 인터벌을 연습하는 오프라인 청음 훈련 앱.">
 <title>청음연습 — Ear Training</title>
 <link rel="manifest" href="./manifest-v1.webmanifest?v=1">
 <link rel="icon" type="image/svg+xml" href="./et-icon.svg?v=1">
@@ -76,6 +76,25 @@
   .seg button:hover{color:var(--text)}
   .seg button.active{background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 10px rgba(246,183,60,.25)}
   .seg.seg-teal button.active{background:var(--teal);color:#03211d;box-shadow:0 3px 10px rgba(57,213,192,.25)}
+  .hard-badge{font-size:10px;font-weight:900;line-height:1.2;margin-left:1px}
+  .answer-wrap{position:relative;display:inline-flex}
+  .choice-pop{
+    position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);
+    min-width:148px;background:var(--surface);border:1px solid var(--border-strong);
+    border-radius:12px;box-shadow:var(--shadow);padding:5px;display:flex;flex-direction:column;gap:3px;
+    z-index:80;
+  }
+  .choice-pop[hidden]{display:none}
+  .choice-pop button{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+    border:0;background:transparent;color:var(--text);padding:9px 11px;border-radius:9px;
+    font-size:13px;font-weight:800;cursor:pointer;text-align:left;white-space:nowrap;
+  }
+  .choice-pop button:hover{background:rgba(255,255,255,.06)}
+  .choice-pop button.active{background:rgba(57,213,192,.16);color:#8ef2e6}
+  .choice-pop button .pop-check{font-size:11px;color:var(--teal);opacity:0}
+  .choice-pop button.active .pop-check{opacity:1}
+  .chip-hard{background:rgba(255,107,107,.16);color:#ffb3a6;border-color:rgba(255,107,107,.35)}
   .vol{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 12px;color:var(--muted)}
   .vol input[type=range]{width:96px;accent-color:var(--accent);cursor:pointer}
   .vol .vol-val{font-size:11.5px;font-weight:700;min-width:18px;text-align:right;font-variant-numeric:tabular-nums}
@@ -482,9 +501,15 @@
         <button type="button" data-sound="guitar">기타</button>
         <button type="button" data-sound="piano">피아노</button>
       </div>
-      <div class="seg seg-teal" id="answerSeg" role="group" aria-label="답 방식">
-        <button type="button" data-answer="choice">객관식</button>
-        <button type="button" data-answer="input">주관식</button>
+      <div class="answer-wrap">
+        <div class="seg seg-teal" id="answerSeg" role="group" aria-label="답 방식">
+          <button type="button" data-answer="choice" aria-haspopup="menu" aria-expanded="false" aria-controls="choicePop">객관식<span class="hard-badge" id="choiceHardBadge" hidden>🔥</span></button>
+          <button type="button" data-answer="input">주관식</button>
+        </div>
+        <div class="choice-pop" id="choicePop" role="menu" aria-label="객관식 난이도" hidden>
+          <button type="button" role="menuitemradio" data-choice-pop="normal" aria-checked="false"><span>노멀</span><span class="pop-check" aria-hidden="true">✓</span></button>
+          <button type="button" role="menuitemradio" data-choice-pop="hard" aria-checked="false"><span>🔥 하드</span><span class="pop-check" aria-hidden="true">✓</span></button>
+        </div>
       </div>
       <label class="vol" title="볼륨">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -509,7 +534,7 @@
     </button>
     <button type="button" class="tab" role="tab" data-mode="triad" aria-selected="false">
       <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5.6" r="2.2" fill="currentColor" stroke="none"/><circle cx="6" cy="17.2" r="2.2" fill="currentColor" stroke="none"/><circle cx="18" cy="17.2" r="2.2" fill="currentColor" stroke="none"/><path d="M10.8 7.7 7.2 15.2M13.2 7.7l3.6 7.5M8.2 17.2h7.6"/></svg></span>
-      3화음
+      트라이어드
     </button>
     <button type="button" class="tab" role="tab" data-mode="seventh" aria-selected="false">
       <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="2.3" fill="currentColor" stroke="none"/><circle cx="17" cy="7" r="2.3" fill="currentColor" stroke="none"/><circle cx="7" cy="17" r="2.3" fill="currentColor" stroke="none"/><circle cx="17" cy="17" r="2.3" fill="currentColor" stroke="none"/><path d="M9.3 7h5.4M9.3 17h5.4M7 9.3v5.4M17 9.3v5.4"/></svg></span>
@@ -546,6 +571,7 @@
         <span class="q-num" id="qNum">문제 #1</span>
         <span class="chip chip-key" id="qKeyChip" hidden>Key of C</span>
         <span class="chip" id="qInfoChip">코드 진행</span>
+        <span class="chip chip-hard" id="qHardChip" hidden>🔥 하드</span>
         <span class="chip chip-review" id="qReviewChip" hidden>오답 복습</span>
       </div>
       <h2 class="q-prompt" id="qPrompt">들리는 코드 진행은?</h2>
@@ -773,13 +799,14 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     { st: 12, label: '완전8',     short: 'P8', song: '오버 더 레인보우' }
   ];
 
-  var MODE_KO = { progression: '코드진행', triad: '3화음', seventh: '세븐스코드', interval: '인터벌' };
-  var DIR_KO = { up: '상행', down: '하행', harmonic: '동시(화성)', mix: '랜덤 혼합' };
+  var MODE_KO = { progression: '코드진행', triad: '트라이어드', seventh: '세븐스코드', interval: '인터벌' };
+  var DIR_KO = { up: '상행', down: '하행', mix: '랜덤' };
+  var PLAYBACK_KO = { melodic: '따로(선율)', harmonic: '동시(화성)', both: '따로 + 동시', random: '랜덤' };
   var SOUND_BASE = { piano: 57, guitar: 45 };
 
   var INPUT_PLACEHOLDER = {
     progression: '로마숫자·숫자 입력 (예: 1-5-6-4)',
-    triad: '화음 종류 입력 (예: Major, m, dim, aug, sus4)',
+    triad: '트라이어드 종류 입력 (예: Major, m, dim, aug, sus4)',
     seventh: '세븐스코드 입력 (예: Maj7, 7, m7, m7b5, dim7)',
     interval: '음정 이름 입력 (예: 장3, m2, 완전5, 트라이톤)'
   };
@@ -1077,6 +1104,112 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     if (/^(m7|m7th|min7|min7th|minor7|minor7th|마이너7|마이너세븐|마이너세븐스|메이너7|단7|단칠)$/.test(l)) return 'm7';
     /* 도미넌트 7 */
     if (/^(7|7th|dom7|dom7th|dominant7|dominant7th|도미넌트7|도미넌트세븐|도미넌트세븐스|세븐|세븐스|세븐7|세븐스7|seven|seven7)$/.test(l)) return 'dom7';
+    return null;
+  }
+
+  /* 나만의 코드(트라이어드·세븐스) — 기본 코드 + 사용자가 추가한 코드 */
+  function allTriadTypes() { return TRIAD_TYPES.concat(state.settings.triad.custom || []); }
+  function allSeventhTypes() { return SEVENTH_TYPES.concat(state.settings.seventh.custom || []); }
+
+  /* 코드 도수(1, 3, 5, 9 · 1, b3, 5, 6 · 1, 4, 5, b7 · 1, 3, 5, b7, b9) ↔ 반음 간격(0, 4, 7, 14) 파서 */
+  var CHORD_DEGREE_SEMI = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 };
+  function parseChordIntervals(raw) {
+    var src = String(raw == null ? '' : raw).normalize('NFKC').trim();
+    if (!src) return { ok: false, token: '', message: '구성음을 입력해 주세요 (반음 간격: 0, 4, 7, 14 · 도수: 1, 3, 5, 9)' };
+    var t = src.replace(/♭/g, 'b').replace(/♯/g, '#')
+      .replace(/[\s,;/|·→>]+/g, ' ').trim();
+    if (!t) return { ok: false, token: '', message: '구성음을 입력해 주세요 (반음 간격: 0, 4, 7, 14 · 도수: 1, 3, 5, 9)' };
+    var parts = t.split(' ');
+    var first = parts[0];
+    /* 첫 토큰으로 입력 방식을 정한다: 0으로 시작 → 반음 간격 / 1로 시작 → 코드 도수 */
+    var mode;
+    if (first === '0') mode = 'semitone';
+    else if (first === '1') mode = 'degree';
+    else return { ok: false, token: first, message: '"' + first + '" 부분을 인식하지 못했어요 — 반음 간격은 0부터(예: 0, 4, 7, 14), 코드 도수는 1부터(예: 1, 3, 5, 9) 시작해요' };
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var tok = parts[i];
+      if (!tok) continue;
+      var val = null;
+      if (mode === 'semitone') {
+        if (!/^[0-9]{1,2}$/.test(tok)) return { ok: false, token: tok, message: '"' + tok + '" 부분을 인식하지 못했어요 — 반음 간격은 0·4·7·14 같은 숫자(0~36)로 입력해 주세요' };
+        val = parseInt(tok, 10);
+        if (val > 36) return { ok: false, token: tok, message: '"' + tok + '" 간격이 너무 커요 — 0~36 반음 안에서 입력해 주세요' };
+      } else {
+        var m = tok.match(/^([b#]?)([0-9]{1,2})$/);
+        if (!m) return { ok: false, token: tok, message: '"' + tok + '" 부분을 인식하지 못했어요 — 코드 도수는 1·3·5·9 · b3·b7·b9·#5 · 11·13 처럼 입력해 주세요' };
+        var deg = parseInt(m[2], 10);
+        if (deg < 1 || deg > 21) return { ok: false, token: tok, message: '"' + tok + '" 도수는 1~21 안에서 입력해 주세요' };
+        var oct = Math.floor((deg - 1) / 7);
+        var simple = ((deg - 1) % 7) + 1;
+        val = oct * 12 + CHORD_DEGREE_SEMI[simple] + (m[1] === 'b' ? -1 : (m[1] === '#' ? 1 : 0));
+        if (val < 0) return { ok: false, token: tok, message: '"' + tok + '" 부분을 인식하지 못했어요 — 도수가 1보다 낮아질 수 없어요' };
+      }
+      out.push(val);
+    }
+    if (out.length < 2) return { ok: false, token: '', message: '코드는 구성음이 2개 이상이어야 해요 (예: 0, 4, 7)' };
+    if (out.length > 8) return { ok: false, token: '', message: '한 코드에는 최대 8개 구성음까지 넣을 수 있어요' };
+    if (out[0] !== 0) return { ok: false, token: parts[0], message: '구성음은 루트(반음 0 또는 도수 1)부터 시작해 주세요' };
+    for (var k = 1; k < out.length; k++) {
+      if (out[k] <= out[k - 1]) return { ok: false, token: parts[k], message: '"' + parts[k] + '" 부분이 앞 음보다 높지 않아요 — 구성음은 낮은 음부터 오름차순으로 입력해 주세요' };
+    }
+    return { ok: true, intervals: out, mode: mode };
+  }
+
+  function normalizeChordCustoms(arr, kind) {
+    var out = [], seen = {};
+    var builtins = kind === 'triad' ? TRIAD_TYPES : SEVENTH_TYPES;
+    if (!Array.isArray(arr)) return out;
+    arr.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var id = (typeof item.id === 'string' && /^c[a-z0-9]{4,24}$/.test(item.id)) ? item.id : null;
+      if (!id || seen[id] || builtins.some(function (t) { return t.id === id; })) return;
+      var label = String(item.label == null ? '' : item.label).normalize('NFKC').trim().slice(0, 20);
+      if (!label) return;
+      var ko = String(item.ko == null ? '' : item.ko).normalize('NFKC').trim().slice(0, 40);
+      var iv = item.intervals;
+      if (!Array.isArray(iv) || iv.length < 2 || iv.length > 8) return;
+      var ints = [];
+      for (var i = 0; i < iv.length; i++) {
+        var n = Number(iv[i]);
+        if (!isFinite(n) || n !== Math.floor(n) || n < 0 || n > 36) return;
+        ints.push(n);
+      }
+      if (ints[0] !== 0) return;
+      for (var k = 1; k < ints.length; k++) if (ints[k] <= ints[k - 1]) return;
+      out.push({ id: id, label: label, ko: ko, intervals: ints, custom: true });
+      seen[id] = true;
+    });
+    return out;
+  }
+
+  function chordAliasesFor(type, kind) {
+    if (!type.custom) return ((kind === 'triad' ? TRIAD_ALIASES : SEVENTH_ALIASES)[type.id] || []).slice();
+    var out = [type.label];
+    var alt = type.label.replace(/♭/g, 'b').replace(/♯/g, '#');
+    if (out.indexOf(alt) < 0) out.push(alt);
+    var alt2 = type.label.replace(/b(?=[0-9])/g, '♭').replace(/#(?=[0-9])/g, '♯');
+    if (out.indexOf(alt2) < 0) out.push(alt2);
+    return out;
+  }
+
+  function normChordAnswer(s) {
+    return String(s == null ? '' : s).normalize('NFKC').trim()
+      .replace(/♭/g, 'b').replace(/♯/g, '#')
+      .replace(/\s+/g, '').replace(/[()]/g, '')
+      .replace(/(화음|코드|chord|code)$/i, '')
+      .toLowerCase();
+  }
+  function matchCustomChordType(raw, kind) {
+    var key = normChordAnswer(raw);
+    if (!key) return null;
+    var list = (kind === 'triad' ? allTriadTypes() : allSeventhTypes()).filter(function (t) { return t.custom; });
+    for (var i = 0; i < list.length; i++) {
+      var aliases = chordAliasesFor(list[i], kind);
+      for (var j = 0; j < aliases.length; j++) {
+        if (normChordAnswer(aliases[j]) === key) return list[i].id;
+      }
+    }
     return null;
   }
 
@@ -1385,10 +1518,10 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       var spacing;
       if (style === 'strum') spacing = sound === 'guitar' ? 0.022 : 0.007;
       else if (style === 'block') spacing = 0.006;
-      else if (style === 'arp') spacing = sound === 'guitar' ? 0.2 : 0.16;
+      else if (style === 'arp') spacing = sound === 'guitar' ? 0.34 : 0.30;
       else if (style === 'slow') spacing = 0.48;
       else spacing = 0.02;
-      var defaultDur = style === 'arp' ? 1.3 : (style === 'slow' ? 0.62 : 1.7);
+      var defaultDur = style === 'arp' ? 1.5 : (style === 'slow' ? 0.62 : 1.7);
       var noteDur = typeof opt.dur === 'number' ? opt.dur : defaultDur;
       var vel = typeof opt.vel === 'number' ? opt.vel : 0.8;
       for (var i = 0; i < midis.length; i++) {
@@ -1397,25 +1530,73 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       return { dur: (midis.length - 1) * spacing + noteDur, notes: midis.length };
     }
 
-    /* 두 음 재생: 상행/하행(멜로딕) · 동시(화성) · separate(따로) */
+    /* 두 음 재생 — 방향(direction: up/down)과 재생 방식(playback: melodic/harmonic/both)은 별개 옵션
+       melodic: 방향 순서로 두 음 따로 · harmonic: 두 음 동시(화성) · both: 방향 순서 따로 → 0.28s 여백 → 동시
+       separate: 보조 버튼 — 방향 순서로 두 음 따로 */
     function scheduleInterval(low, high, opt) {
       opt = opt || {};
       var sound = opt.sound === 'guitar' ? 'guitar' : 'piano';
       var at = opt.at;
-      var dir = opt.direction || 'up';
+      var dir = opt.direction === 'down' ? 'down' : 'up';
+      var playback = opt.playback === 'harmonic' || opt.playback === 'both' ? opt.playback : 'melodic';
       var separate = !!opt.separate;
       var singleDur = sound === 'guitar' ? 0.95 : 0.85;
       var gap = 0.62;
-      if (dir === 'harmonic' && !separate) {
-        scheduleNote(sound, low, at, 1.5, 0.8);
-        scheduleNote(sound, high, at, 1.5, 0.8);
-        return { dur: 1.5 };
+      var stageGap = 0.28;
+      var harmonicDur = 1.5;
+      var first = dir === 'down' ? high : low;
+      var second = dir === 'down' ? low : high;
+
+      if (separate) {
+        scheduleNote(sound, first, at, singleDur, 0.82);
+        scheduleNote(sound, second, at + gap, singleDur, 0.82);
+        return {
+          dur: gap + singleDur, stages: ['separate'], direction: dir, playback: 'melodic', gap: 0,
+          timeline: [
+            { stage: 'separate', midi: first, t: 0, dur: singleDur },
+            { stage: 'separate', midi: second, t: gap, dur: singleDur }
+          ]
+        };
       }
-      var first = separate ? low : (dir === 'down' ? high : low);
-      var second = separate ? high : (dir === 'down' ? low : high);
+      if (playback === 'harmonic') {
+        scheduleNote(sound, low, at, harmonicDur, 0.8);
+        scheduleNote(sound, high, at, harmonicDur, 0.8);
+        return {
+          dur: harmonicDur, stages: ['harmonic'], direction: dir, playback: 'harmonic', gap: 0,
+          timeline: [
+            { stage: 'harmonic', midi: low, t: 0, dur: harmonicDur },
+            { stage: 'harmonic', midi: high, t: 0, dur: harmonicDur }
+          ]
+        };
+      }
+      if (playback === 'both') {
+        var stage1Dur = gap + singleDur;
+        var at2 = at + stage1Dur + stageGap;
+        scheduleNote(sound, first, at, singleDur, 0.82);
+        scheduleNote(sound, second, at + gap, singleDur, 0.82);
+        scheduleNote(sound, low, at2, harmonicDur, 0.8);
+        scheduleNote(sound, high, at2, harmonicDur, 0.8);
+        return {
+          dur: stage1Dur + stageGap + harmonicDur,
+          stages: ['melodic', 'harmonic'], direction: dir, playback: 'both', gap: stageGap,
+          stage1Dur: stage1Dur, stage2Dur: harmonicDur, stage2At: stage1Dur + stageGap,
+          timeline: [
+            { stage: 'melodic', midi: first, t: 0, dur: singleDur },
+            { stage: 'melodic', midi: second, t: gap, dur: singleDur },
+            { stage: 'harmonic', midi: low, t: stage1Dur + stageGap, dur: harmonicDur },
+            { stage: 'harmonic', midi: high, t: stage1Dur + stageGap, dur: harmonicDur }
+          ]
+        };
+      }
       scheduleNote(sound, first, at, singleDur, 0.82);
       scheduleNote(sound, second, at + gap, singleDur, 0.82);
-      return { dur: gap + singleDur };
+      return {
+        dur: gap + singleDur, stages: ['melodic'], direction: dir, playback: 'melodic', gap: 0,
+        timeline: [
+          { stage: 'melodic', midi: first, t: 0, dur: singleDur },
+          { stage: 'melodic', midi: second, t: gap, dur: singleDur }
+        ]
+      };
     }
 
     /* 귀 청소용 무작위 화음: 불협/무관한 2~3개 클러스터를 짧게 연속 재생 (총 0.6~0.9초) + 0.4초 여백 */
@@ -1486,6 +1667,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       volume: 70,
       settings: {
         choiceCount: 4,
+        choiceDifficulty: 'normal',
         options: {
           earReset: true,
           tonicPreview: true,
@@ -1501,13 +1683,15 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         triad: {
           enabled: { major: true, minor: true, dim: true, aug: true, sus2: false, sus4: false },
           includeInversions: false,
-          playback: 'strum'
+          playback: 'strum',
+          custom: []
         },
         seventh: {
           enabled: { maj7: true, dom7: true, m7: true, m7b5: true, dim7: true, mM7: false, aug7: false },
-          playback: 'strum'
+          playback: 'strum',
+          custom: []
         },
-        interval: { range: 'all', direction: 'up', enabled: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true, 10: true, 11: true, 12: true } }
+        interval: { range: 'all', direction: 'up', playback: 'melodic', enabled: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true, 10: true, 11: true, 12: true } }
       },
       stats: { total: 0, correct: 0, streak: 0, bestStreak: 0, byMode: byMode },
       wrong: []
@@ -1563,6 +1747,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     if (typeof st.updatedAt !== 'number' || !isFinite(st.updatedAt) || st.updatedAt < 0) st.updatedAt = 0;
     var s = st.settings;
     if (s.choiceCount !== 4 && s.choiceCount !== 6) s.choiceCount = 4;
+    if (s.choiceDifficulty !== 'hard') s.choiceDifficulty = 'normal';
     if (s.progression.keyMode !== 'C' && s.progression.keyMode !== 'random') s.progression.keyMode = 'C';
     if (s.progression.bpm < 50 || s.progression.bpm > 140) s.progression.bpm = 80;
     s.progression.bpm = Math.round(s.progression.bpm / 5) * 5;
@@ -1571,8 +1756,26 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     if (!Array.isArray(s.progression.custom)) s.progression.custom = [];
     if (!/^(strum|arp|both|random)$/.test(s.triad.playback)) s.triad.playback = 'strum';
     if (!/^(strum|arp|both|random)$/.test(s.seventh.playback)) s.seventh.playback = 'strum';
+    /* 나만의 트라이어드·세븐스 코드 정규화 + 출제 체크 맵 재구성(기본 코드 + 커스텀 코드) */
+    s.triad.custom = normalizeChordCustoms(s.triad.custom, 'triad');
+    s.seventh.custom = normalizeChordCustoms(s.seventh.custom, 'seventh');
+    ['triad', 'seventh'].forEach(function (kind) {
+      var built = (kind === 'triad' ? TRIAD_TYPES : SEVENTH_TYPES).map(function (t) { return t.id; });
+      var customIds = s[kind].custom.map(function (c) { return c.id; });
+      var savedEn = (s[kind].enabled && typeof s[kind].enabled === 'object' && !Array.isArray(s[kind].enabled)) ? s[kind].enabled : {};
+      var en = {};
+      built.forEach(function (id) { en[id] = typeof savedEn[id] === 'boolean' ? savedEn[id] : !!def.settings[kind].enabled[id]; });
+      customIds.forEach(function (id) { en[id] = typeof savedEn[id] === 'boolean' ? savedEn[id] : true; });
+      s[kind].enabled = en;
+    });
     if (s.interval.range !== 'diatonic' && s.interval.range !== 'all') s.interval.range = 'all';
-    if (!/^(up|down|harmonic|mix)$/.test(s.interval.direction)) s.interval.direction = 'up';
+    /* 방향·재생 방식 분리 이전 데이터 마이그레이션: direction 에 있던 harmonic / both 를 playback 으로 옮긴다 */
+    if (s.interval.direction === 'harmonic' || s.interval.direction === 'both') {
+      s.interval.playback = s.interval.direction;
+      s.interval.direction = 'up';
+    }
+    if (!/^(up|down|mix)$/.test(s.interval.direction)) s.interval.direction = 'up';
+    if (!/^(melodic|harmonic|both|random)$/.test(s.interval.playback)) s.interval.playback = 'melodic';
     if (enabledCount(s.interval.enabled) < 2) s.interval.enabled = def.settings.interval.enabled;
     if (enabledCount(s.progression.enabled) < 2) s.progression.enabled = def.settings.progression.enabled;
     if (enabledCount(s.triad.enabled) < 2) s.triad.enabled = def.settings.triad.enabled;
@@ -1664,7 +1867,12 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     review: null,
     reviewEntry: null
   };
-  var settingsUi = { customOpen: false, customError: '', draftName: '', draftDegrees: '' };
+  var settingsUi = {
+    customOpen: false, customError: '', draftName: '', draftDegrees: '',
+    chordOpen: { triad: false, seventh: false },
+    chordError: { triad: '', seventh: '' },
+    chordDraft: { triad: { name: '', desc: '', intervals: '' }, seventh: { name: '', desc: '', intervals: '' } }
+  };
 
   var tabsEl = $('tabs');
   var soundSeg = $('soundSeg');
@@ -1675,7 +1883,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
   var statStreak = $('statStreak'), statBest = $('statBest'), statWrong = $('statWrong');
   var btnReview = $('btnReview'), btnReset = $('btnReset');
   var questionCard = $('questionCard');
-  var qNum = $('qNum'), qKeyChip = $('qKeyChip'), qInfoChip = $('qInfoChip'), qReviewChip = $('qReviewChip'), qPrompt = $('qPrompt');
+  var qNum = $('qNum'), qKeyChip = $('qKeyChip'), qInfoChip = $('qInfoChip'), qHardChip = $('qHardChip'), qReviewChip = $('qReviewChip'), qPrompt = $('qPrompt');
   var btnOrb = $('btnOrb'), btnListen = $('btnListen'), btnReplay = $('btnReplay'), btnAlt = $('btnAlt'), btnEarClean = $('btnEarClean');
   var playStatus = $('playStatus');
   var choicesEl = $('choices');
@@ -1688,6 +1896,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
   var toastEl = $('toast');
   var choiceToolbar = $('choiceToolbar'), btnChoiceToggle = $('btnChoiceToggle'), choicesHiddenNote = $('choicesHiddenNote');
   var btnSync = $('btnSync'), syncBadge = $('syncBadge'), syncWrap = $('syncWrap'), syncUrl = $('syncUrl'), syncKey = $('syncKey'), syncStatusEl = $('syncStatus');
+  var choicePopEl = $('choicePop');
 
   /* ============================================================
      재생 오케스트레이션 · 상태 표시
@@ -1790,13 +1999,13 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     else if (inversion === 2) ints = ints.slice(2).concat([ints[0] + 12, ints[1] + 12]);
     return ints.map(function (i) { return root + i; });
   }
-  function findTriad(id) { return TRIAD_TYPES.find(function (t) { return t.id === id; }) || TRIAD_TYPES[0]; }
-  function findSeventh(id) { return SEVENTH_TYPES.find(function (t) { return t.id === id; }) || SEVENTH_TYPES[0]; }
+  function findTriad(id) { var list = allTriadTypes(); return list.find(function (t) { return t.id === id; }) || list[0]; }
+  function findSeventh(id) { var list = allSeventhTypes(); return list.find(function (t) { return t.id === id; }) || list[0]; }
 
   function questionChordMidis(q, sound) {
     var base = SOUND_BASE[sound === 'guitar' ? 'guitar' : 'piano'];
-    if (q.mode === 'triad') return chordMidis(q.rootPc, findTriad(q.typeId).intervals, base, q.inversion);
-    if (q.mode === 'seventh') return chordMidis(q.rootPc, findSeventh(q.typeId).intervals, base, 0);
+    if (q.mode === 'triad') return chordMidis(q.rootPc, (q.intervals && q.intervals.length) ? q.intervals : findTriad(q.typeId).intervals, base, q.inversion);
+    if (q.mode === 'seventh') return chordMidis(q.rootPc, (q.intervals && q.intervals.length) ? q.intervals : findSeventh(q.typeId).intervals, base, 0);
     return [];
   }
 
@@ -1868,8 +2077,14 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     var base = SOUND_BASE[sound];
     var low = base + q.lowOffset;
     var high = low + q.semitone;
-    var ri = EarAudio.scheduleInterval(low, high, { sound: sound, direction: q.direction, at: at });
-    return { dur: ri.dur, tonic: false, midis: [low, high] };
+    var ri = EarAudio.scheduleInterval(low, high, { sound: sound, direction: q.direction, playback: q.playback, at: at });
+    return {
+      dur: ri.dur, tonic: false, midis: [low, high],
+      stages: ri.stages, direction: ri.direction, playback: ri.playback,
+      stageGap: ri.gap || 0,
+      stageInfo: ri.stage1Dur != null ? { stage1Dur: ri.stage1Dur, stage2Dur: ri.stage2Dur, stage2At: ri.stage2At } : null,
+      timeline: ri.timeline || null
+    };
   }
 
   /* 출제 목록의 ▶ 예시 미리듣기 — 현재 악기·설정 그대로, 코드진행은 C키로 바로 진행만(기준음 없이) 재생 */
@@ -1880,7 +2095,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     var at = beginAudio();
     if (at == null) return;
     var dur = 0, text = '🎵 예시 듣기...';
-    var prevStages = null, prevPlayStyle = null, prevGap = 0, prevMidis = [];
+    var prevStages = null, prevPlayStyle = null, prevGap = 0, prevMidis = [], prevDirection = null, prevPlayback = null, prevTimeline = null, prevStageInfo = null;
     if (kind === 'prog') {
       var pat = patternById(id);
       if (!pat) return;
@@ -1923,17 +2138,28 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       var stn = Number(id);
       var info = INTERVALS.find(function (x) { return x.st === stn; });
       if (!info) return;
-      var dir = state.settings.interval.direction;
-      if (dir === 'mix') dir = pick(['up', 'down', 'harmonic']);
+      var dirSet = state.settings.interval.direction;
+      var dir = dirSet === 'mix' ? pick(['up', 'down']) : (dirSet === 'down' ? 'down' : 'up');
+      var pbSet = state.settings.interval.playback;
+      var pbInt = pbSet === 'random' ? pick(['melodic', 'harmonic', 'both']) : (pbSet === 'harmonic' || pbSet === 'both' ? pbSet : 'melodic');
       var low = SOUND_BASE[sound];
-      var rInt = EarAudio.scheduleInterval(low, low + stn, { sound: sound, direction: dir, at: at });
+      var rInt = EarAudio.scheduleInterval(low, low + stn, { sound: sound, direction: dir, playback: pbInt, at: at });
       dur = rInt.dur;
       prevMidis = [low, low + stn];
+      prevStages = rInt.stages; prevGap = rInt.gap || 0;
+      prevDirection = rInt.direction; prevPlayback = rInt.playback;
+      prevTimeline = rInt.timeline || null;
+      prevStageInfo = rInt.stage1Dur != null ? { stage1Dur: rInt.stage1Dur, stage2Dur: rInt.stage2Dur, stage2At: rInt.stage2At } : null;
       text = '🎵 ' + info.label + ' 예시 재생 중...';
     } else return;
     previewState.key = key;
     EarAudio.stats.playCalls++;
-    EarAudio.pushEvent({ type: 'preview', previewKind: kind, item: id, sound: sound, duration: Math.round(dur * 1000) / 1000, stages: prevStages, playStyle: prevPlayStyle, gap: prevGap, midis: prevMidis });
+    EarAudio.pushEvent({
+      type: 'preview', previewKind: kind, item: id, sound: sound,
+      duration: Math.round(dur * 1000) / 1000, stages: prevStages, playStyle: prevPlayStyle,
+      gap: prevGap, midis: prevMidis,
+      direction: prevDirection, playback: prevPlayback, stageInfo: prevStageInfo, timeline: prevTimeline
+    });
     startPlayingUI([{ at: 0, text: text, kind: 'play' }], dur * 1000);
   }
 
@@ -1969,7 +2195,12 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       midis: res.midis || [],
       stages: res.stages || null,
       playStyle: q.mode === 'triad' || q.mode === 'seventh' ? q.playStyle : null,
-      bpm: q.mode === 'progression' ? state.settings.progression.bpm : null
+      bpm: q.mode === 'progression' ? state.settings.progression.bpm : null,
+      direction: q.mode === 'interval' ? res.direction : null,
+      playback: q.mode === 'interval' ? res.playback : null,
+      stageGap: res.stageGap || 0,
+      stageInfo: res.stageInfo || null,
+      timeline: res.timeline || null
     });
     var segs = [];
     if (useReset) segs.push({ at: 0, text: '🧹 귀 청소 중...', kind: 'clean' });
@@ -1984,6 +2215,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     if (at == null) return;
     var sound = state.sound;
     var dur = 0, kind = '', text = '';
+    var altDirection = null, altPlayback = null, altTimeline = null;
     if (q.mode === 'progression') {
       kind = 'tonic';
       var tonicPc = KEYS[q.keyIndex].tonic;
@@ -1996,16 +2228,30 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       var r2 = EarAudio.scheduleChord(questionChordMidis(q, sound), { sound: sound, style: 'slow', at: at, vel: 0.8 });
       dur = r2.dur;
       text = '🎵 한 음씩 재생 중...';
+    } else if (q.playback === 'melodic') {
+      /* 보조 버튼 ♪ 동시에 듣기 — 두 음 동시(화성) */
+      kind = 'harmonic';
+      var baseH = SOUND_BASE[sound];
+      var lowH = baseH + q.lowOffset;
+      var r3h = EarAudio.scheduleInterval(lowH, lowH + q.semitone, { sound: sound, direction: q.direction, playback: 'harmonic', at: at });
+      dur = r3h.dur;
+      altDirection = r3h.direction; altPlayback = r3h.playback; altTimeline = r3h.timeline || null;
+      text = '🎵 동시에 재생 중...';
     } else {
+      /* 보조 버튼 ♪ 따로 듣기 — 현재 direction 순서로 두 음 따로 */
       kind = 'separate';
       var base = SOUND_BASE[sound];
       var low = base + q.lowOffset;
-      var r3 = EarAudio.scheduleInterval(low, low + q.semitone, { sound: sound, direction: q.direction, at: at, separate: true });
+      var r3 = EarAudio.scheduleInterval(low, low + q.semitone, { sound: sound, direction: q.direction, playback: q.playback, at: at, separate: true });
       dur = r3.dur;
+      altDirection = r3.direction; altPlayback = q.playback; altTimeline = r3.timeline || null;
       text = '🎵 따로 재생 중...';
     }
     EarAudio.stats.playCalls++;
-    EarAudio.pushEvent({ type: 'alt', kind: kind, sound: sound, duration: Math.round(dur * 1000) / 1000 });
+    EarAudio.pushEvent({
+      type: 'alt', kind: kind, sound: sound, duration: Math.round(dur * 1000) / 1000,
+      direction: altDirection, playback: altPlayback, timeline: altTimeline
+    });
     startPlayingUI([{ at: 0, text: text, kind: 'play' }], dur * 1000);
   }
 
@@ -2023,7 +2269,12 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       octaveOffset: q.mode === 'progression' ? res.octaveOffset : null,
       midis: res.midis || [],
       stages: res.stages || null,
-      playStyle: q.mode === 'triad' || q.mode === 'seventh' ? q.playStyle : null
+      playStyle: q.mode === 'triad' || q.mode === 'seventh' ? q.playStyle : null,
+      direction: q.mode === 'interval' ? res.direction : null,
+      playback: q.mode === 'interval' ? res.playback : null,
+      stageGap: res.stageGap || 0,
+      stageInfo: res.stageInfo || null,
+      timeline: res.timeline || null
     });
     startPlayingUI([{ at: 0, text: '🎵 정답 소리 재생 중...', kind: 'play' }], res.dur * 1000);
   }
@@ -2145,44 +2396,61 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     };
   }
 
-  function buildTriadQuestion(fixed) {
-    var enabled = TRIAD_TYPES.filter(function (t) { return state.settings.triad.enabled[t.id]; });
+  function intervalPromptFor(playback) {
+    if (playback === 'harmonic') return '동시에 울리는 두 음의 음정은?';
+    if (playback === 'both') return '따로 + 동시로 들려주는 두 음의 음정은?';
+    return '두 음 사이의 음정은?';
+  }
+  function resolveChordType(pool, kind, fixed) {
     var type = null;
-    if (fixed && fixed.typeId) type = TRIAD_TYPES.find(function (t) { return t.id === fixed.typeId; });
-    if (!type) type = pick(enabled.length ? enabled : TRIAD_TYPES);
+    if (fixed && fixed.typeId) type = pool.find(function (t) { return t.id === fixed.typeId; }) || null;
+    /* 삭제된 커스텀 코드를 오답 복습할 때를 위해 문제에 저장해 둔 정의로 재구성 */
+    if (!type && fixed && fixed.typeId && Array.isArray(fixed.intervals) && fixed.intervals.length >= 2) {
+      type = { id: fixed.typeId, label: String(fixed.label || '커스텀'), ko: String(fixed.ko || '나만의 코드'), intervals: fixed.intervals.slice(), custom: true };
+    }
+    if (type) return type;
+    var enabled = pool.filter(function (t) { return state.settings[kind].enabled[t.id]; });
+    return pick(enabled.length ? enabled : pool);
+  }
+
+  function buildTriadQuestion(fixed) {
+    var type = resolveChordType(allTriadTypes(), 'triad', fixed);
     var inv = 0;
-    if (fixed && typeof fixed.inversion === 'number') inv = fixed.inversion;
-    else if (state.settings.triad.includeInversions) inv = pick([0, 1, 2]);
+    if (type.intervals.length >= 3) {
+      if (fixed && typeof fixed.inversion === 'number') inv = Math.min(2, Math.max(0, fixed.inversion));
+      else if (state.settings.triad.includeInversions) inv = pick([0, 1, 2]);
+    }
     var pc = Math.floor(Math.random() * 12);
     var pb = state.settings.triad.playback;
     var playStyle = pb === 'random' ? pick(['strum', 'arp']) : pb;
+    var ko = type.ko || '나만의 코드';
     return {
       mode: 'triad',
-      typeId: type.id, typeLabel: type.label, typeKo: type.ko,
+      typeId: type.id, typeLabel: type.label, typeKo: ko,
+      intervals: type.intervals.slice(),
       inversion: inv, rootPc: pc, rootName: noteName(pc, false), playStyle: playStyle,
-      prompt: '들리는 3화음의 종류는?',
-      answerKey: { type: 'triad', canonical: type.id, label: type.label, ko: type.ko, aliases: (TRIAD_ALIASES[type.id] || []).slice() },
+      prompt: '들리는 트라이어드의 종류는?',
+      answerKey: { type: 'triad', canonical: type.id, label: type.label, ko: ko, aliases: chordAliasesFor(type, 'triad') },
       signature: 'triad|' + type.id,
-      desc: { typeId: type.id, inversion: inv }
+      desc: { typeId: type.id, inversion: inv, label: type.label, ko: ko, intervals: type.intervals.slice() }
     };
   }
 
   function buildSeventhQuestion(fixed) {
-    var enabled = SEVENTH_TYPES.filter(function (t) { return state.settings.seventh.enabled[t.id]; });
-    var type = null;
-    if (fixed && fixed.typeId) type = SEVENTH_TYPES.find(function (t) { return t.id === fixed.typeId; });
-    if (!type) type = pick(enabled.length ? enabled : SEVENTH_TYPES);
+    var type = resolveChordType(allSeventhTypes(), 'seventh', fixed);
     var pc = Math.floor(Math.random() * 12);
     var pb = state.settings.seventh.playback;
     var playStyle = pb === 'random' ? pick(['strum', 'arp']) : pb;
+    var ko = type.ko || '나만의 코드';
     return {
       mode: 'seventh',
-      typeId: type.id, typeLabel: type.label, typeKo: type.ko,
+      typeId: type.id, typeLabel: type.label, typeKo: ko,
+      intervals: type.intervals.slice(),
       rootPc: pc, rootName: noteName(pc, false), playStyle: playStyle,
       prompt: '들리는 세븐스코드(4화음)는?',
-      answerKey: { type: 'seventh', canonical: type.id, label: type.label, ko: type.ko, aliases: (SEVENTH_ALIASES[type.id] || []).slice() },
+      answerKey: { type: 'seventh', canonical: type.id, label: type.label, ko: ko, aliases: chordAliasesFor(type, 'seventh') },
       signature: 'seventh|' + type.id,
-      desc: { typeId: type.id }
+      desc: { typeId: type.id, label: type.label, ko: ko, intervals: type.intervals.slice() }
     };
   }
 
@@ -2194,20 +2462,26 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     var info = null;
     if (fixed && typeof fixed.semitone === 'number') info = INTERVALS.find(function (x) { return x.st === fixed.semitone; });
     if (!info) info = pick(pool);
-    var dir = null;
-    if (fixed && fixed.direction) dir = fixed.direction;
-    else {
-      var d = state.settings.interval.direction;
-      dir = d === 'mix' ? pick(['up', 'down', 'harmonic']) : d;
-    }
+    /* 방향(up/down)과 재생 방식(melodic/harmonic/both)은 별개 옵션 — 문제마다 확정해서 저장한다 */
+    var fixedDir = fixed && typeof fixed.direction === 'string' ? fixed.direction : null;
+    var fixedPb = fixed && typeof fixed.playback === 'string' ? fixed.playback : null;
+    if (fixedDir === 'harmonic' || fixedDir === 'both') { fixedPb = fixedPb || fixedDir; fixedDir = 'up'; }
+    if (fixedDir === 'mix' || fixedDir === 'random') fixedDir = null;
+    if (fixedPb === 'random' || fixedPb === 'mix') fixedPb = null;
+    var dir = fixedDir || state.settings.interval.direction;
+    if (dir === 'mix') dir = pick(['up', 'down']);
+    if (dir !== 'down') dir = 'up';
+    var playback = fixedPb || state.settings.interval.playback;
+    if (playback === 'random') playback = pick(['melodic', 'harmonic', 'both']);
+    if (playback !== 'harmonic' && playback !== 'both') playback = 'melodic';
     return {
       mode: 'interval',
       semitone: info.st, label: info.label, short: info.short, song: info.song,
-      direction: dir, lowOffset: Math.floor(Math.random() * 12),
-      prompt: dir === 'harmonic' ? '동시에 울리는 두 음의 음정은?' : '두 음 사이의 음정은?',
+      direction: dir, playback: playback, lowOffset: Math.floor(Math.random() * 12),
+      prompt: intervalPromptFor(playback),
       answerKey: { type: 'interval', canonical: info.st, label: info.label, short: info.short, song: info.song, aliases: [info.label, info.short, info.label + '도'] },
       signature: 'interval|' + info.st,
-      desc: { semitone: info.st, direction: dir }
+      desc: { semitone: info.st, direction: dir, playback: playback }
     };
   }
 
@@ -2221,39 +2495,94 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
   function buildFromDesc(entry) {
     var d = entry.desc || {};
     if (entry.mode === 'progression') return buildProgressionQuestion(d.patternId, d.keyIndex, d.octaveOffset);
-    if (entry.mode === 'triad') return buildTriadQuestion({ typeId: d.typeId, inversion: d.inversion });
-    if (entry.mode === 'seventh') return buildSeventhQuestion({ typeId: d.typeId });
-    return buildIntervalQuestion({ semitone: d.semitone, direction: d.direction });
+    if (entry.mode === 'triad') return buildTriadQuestion({ typeId: d.typeId, inversion: d.inversion, label: d.label, ko: d.ko, intervals: d.intervals });
+    if (entry.mode === 'seventh') return buildSeventhQuestion({ typeId: d.typeId, label: d.label, ko: d.ko, intervals: d.intervals });
+    return buildIntervalQuestion({ semitone: d.semitone, direction: d.direction, playback: d.playback });
+  }
+
+  /* ---------- 객관식 하드 모드: 정답과 가장 비슷한 오답 선지 우선 ---------- */
+  function pcSet(intervals) {
+    var s = {};
+    for (var i = 0; i < intervals.length; i++) s[((intervals[i] % 12) + 12) % 12] = true;
+    return s;
+  }
+  /* 코드 유사도: 구성음(mod 12) 겹침 수 우선, 다음으로 음 수 차이 적은 순 → 비교 가능한 점수 */
+  function chordHardScore(aIntervals, bIntervals) {
+    var sa = pcSet(aIntervals), sb = pcSet(bIntervals);
+    var keys = Object.keys(sa), overlap = 0;
+    for (var i = 0; i < keys.length; i++) if (sb[keys[i]]) overlap++;
+    return overlap * 100 - Math.abs(aIntervals.length - bIntervals.length);
+  }
+  /* 코드진행 유사도: ① 길이 차 작은 순 ② 도수 집합 Jaccard 큰 순 ③ 같은 자리 도수 일치 많은 순 */
+  function progHardCompared(aDegrees, bDegrees) {
+    var sa = {}, sb = {};
+    aDegrees.forEach(function (d) { sa[d] = true; });
+    bDegrees.forEach(function (d) { sb[d] = true; });
+    var ka = Object.keys(sa), inter = 0;
+    for (var i = 0; i < ka.length; i++) if (sb[ka[i]]) inter++;
+    var union = ka.length + Object.keys(sb).length - inter;
+    var samePos = 0;
+    for (var j = 0; j < Math.min(aDegrees.length, bDegrees.length); j++) if (aDegrees[j] === bDegrees[j]) samePos++;
+    return { lenDiff: Math.abs(aDegrees.length - bDegrees.length), jaccard: union ? inter / union : 0, samePos: samePos };
   }
 
   function buildChoices(q) {
     var n = state.settings.choiceCount;
+    var hard = state.settings.choiceDifficulty === 'hard';
     var pool = [];
     var correct = null;
+    var need = function (len) { return Math.max(1, Math.min(n - 1, len)); };
     if (q.mode === 'progression') {
       var st = notationStyle();
       correct = { value: q.patternId, label: q.patternRoman, sub: q.patternName };
       var others = allPatterns().filter(function (p) { return state.settings.progression.enabled[p.id] && p.id !== q.patternId; });
-      pool = shuffle(others).slice(0, Math.max(1, Math.min(n - 1, others.length)))
-        .map(function (p) { return { value: p.id, label: patternRoman(p, st), sub: patternName(p) }; });
-    } else if (q.mode === 'triad') {
+      if (hard) {
+        var targetDegs = q.chordSpecs && q.chordSpecs.length ? q.chordSpecs.map(function (c) { return c.d; }) : q.degrees;
+        var scoredP = shuffle(others).map(function (p) {
+          return { p: p, s: progHardCompared(targetDegs, p.chords.map(function (c) { return c.d; })) };
+        });
+        scoredP.sort(function (a, b) {
+          return (a.s.lenDiff - b.s.lenDiff) || (b.s.jaccard - a.s.jaccard) || (b.s.samePos - a.s.samePos);
+        });
+        pool = scoredP.slice(0, need(others.length)).map(function (o) {
+          return { value: o.p.id, label: patternRoman(o.p, st), sub: patternName(o.p) };
+        });
+      } else {
+        pool = shuffle(others).slice(0, need(others.length))
+          .map(function (p) { return { value: p.id, label: patternRoman(p, st), sub: patternName(p) }; });
+      }
+    } else if (q.mode === 'triad' || q.mode === 'seventh') {
+      var kind = q.mode;
       correct = { value: q.typeId, label: q.answerKey.label, sub: q.answerKey.ko };
-      var tt = TRIAD_TYPES.filter(function (t) { return state.settings.triad.enabled[t.id] && t.id !== q.typeId; });
-      pool = shuffle(tt).slice(0, Math.max(1, Math.min(n - 1, tt.length)))
-        .map(function (t) { return { value: t.id, label: t.label, sub: t.ko }; });
-    } else if (q.mode === 'seventh') {
-      correct = { value: q.typeId, label: q.answerKey.label, sub: q.answerKey.ko };
-      var st7 = SEVENTH_TYPES.filter(function (t) { return state.settings.seventh.enabled[t.id] && t.id !== q.typeId; });
-      pool = shuffle(st7).slice(0, Math.max(1, Math.min(n - 1, st7.length)))
-        .map(function (t) { return { value: t.id, label: t.label, sub: t.ko }; });
+      var allTypes = kind === 'triad' ? allTriadTypes() : allSeventhTypes();
+      var tt = allTypes.filter(function (t) { return state.settings[kind].enabled[t.id] && t.id !== q.typeId; });
+      if (hard) {
+        var targetInts = (q.intervals && q.intervals.length) ? q.intervals : (allTypes.find(function (t) { return t.id === q.typeId; }) || { intervals: [] }).intervals;
+        var scoredT = shuffle(tt).map(function (t) { return { t: t, score: chordHardScore(targetInts, t.intervals) }; });
+        scoredT.sort(function (a, b) { return b.score - a.score; });
+        pool = scoredT.slice(0, need(tt.length)).map(function (o) {
+          return { value: o.t.id, label: o.t.label, sub: o.t.ko || '나만의 코드' };
+        });
+      } else {
+        pool = shuffle(tt).slice(0, need(tt.length))
+          .map(function (t) { return { value: t.id, label: t.label, sub: t.ko || '나만의 코드' }; });
+      }
     } else {
       correct = { value: q.semitone, label: q.answerKey.label, sub: q.answerKey.short };
       var range = state.settings.interval.range;
       var inRange = function (x) { return range === 'all' || x.st !== 6; };
       var it = INTERVALS.filter(function (x) { return x.st !== q.semitone && inRange(x) && state.settings.interval.enabled[x.st]; });
       if (it.length < n - 1) it = INTERVALS.filter(function (x) { return x.st !== q.semitone && inRange(x); });
-      pool = shuffle(it).slice(0, Math.max(1, Math.min(n - 1, it.length)))
-        .map(function (x) { return { value: x.st, label: x.label, sub: x.short }; });
+      if (hard) {
+        var scoredI = shuffle(it).map(function (x) { return { x: x, score: -Math.abs(x.st - q.semitone) }; });
+        scoredI.sort(function (a, b) { return b.score - a.score; });
+        pool = scoredI.slice(0, need(it.length)).map(function (o) {
+          return { value: o.x.st, label: o.x.label, sub: o.x.short };
+        });
+      } else {
+        pool = shuffle(it).slice(0, need(it.length))
+          .map(function (x) { return { value: x.st, label: x.label, sub: x.short }; });
+      }
     }
     return shuffle(pool.concat([correct]));
   }
@@ -2269,13 +2598,13 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       var ok = pc.chords.length === ans.length && pc.chords.every(function (c, i) { return chordMatches(ans[i], c); });
       return { correct: ok, parsed: pc.chords.map(function (c) { return romanOf(c, 'case'); }).join('-') };
     }
-    if (q.mode === 'triad') {
-      var t = parseTriad(raw);
-      return { correct: t === q.typeId, parsed: t };
-    }
-    if (q.mode === 'seventh') {
-      var s = parseSeventh(raw);
-      return { correct: s === q.typeId, parsed: s };
+    if (q.mode === 'triad' || q.mode === 'seventh') {
+      var kind = q.mode;
+      var t = kind === 'triad' ? parseTriad(raw) : parseSeventh(raw);
+      var cm = matchCustomChordType(raw, kind);
+      var direct = normChordAnswer(raw) === normChordAnswer(q.answerKey.label);
+      var okAns = (t === q.typeId) || (cm === q.typeId) || direct;
+      return { correct: okAns, parsed: okAns ? q.typeId : (cm || t) };
     }
     if (q.mode === 'interval') {
       var st = parseInterval(raw);
@@ -2287,6 +2616,39 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
   /* ============================================================
      렌더링
      ============================================================ */
+  function isHardChoice() { return state.answerMode === 'choice' && state.settings.choiceDifficulty === 'hard'; }
+  function renderDifficultyUI() {
+    var hard = state.settings.choiceDifficulty === 'hard';
+    var badge = $('choiceHardBadge');
+    if (badge) badge.hidden = !hard;
+    var cb = answerSeg.querySelector('button[data-answer="choice"]');
+    if (cb) {
+      cb.setAttribute('aria-label', hard ? '객관식 (하드 모드) — 눌러서 난이도 선택' : '객관식 (노멀 모드) — 눌러서 난이도 선택');
+      cb.title = hard ? '객관식 · 하드 — 눌러서 난이도 변경' : '객관식 · 노멀 — 눌러서 난이도 변경';
+    }
+    if (qHardChip) qHardChip.hidden = !isHardChoice();
+    if (choicePopEl) {
+      Array.prototype.forEach.call(choicePopEl.querySelectorAll('button[data-choice-pop]'), function (b) {
+        var on = b.dataset.choicePop === state.settings.choiceDifficulty;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+    }
+  }
+  function choicePopOpen() { return !!choicePopEl && !choicePopEl.hidden; }
+  function openChoicePop() {
+    if (!choicePopEl) return;
+    renderDifficultyUI();
+    choicePopEl.hidden = false;
+    var cb = answerSeg.querySelector('button[data-answer="choice"]');
+    if (cb) cb.setAttribute('aria-expanded', 'true');
+  }
+  function closeChoicePop() {
+    if (!choicePopEl) return;
+    choicePopEl.hidden = true;
+    var cb = answerSeg.querySelector('button[data-answer="choice"]');
+    if (cb) cb.setAttribute('aria-expanded', 'false');
+  }
   function renderTopControls() {
     Array.prototype.forEach.call(soundSeg.querySelectorAll('button[data-sound]'), function (b) {
       var on = b.dataset.sound === state.sound;
@@ -2300,6 +2662,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     });
     volRange.value = state.volume;
     volVal.textContent = state.volume;
+    renderDifficultyUI();
   }
 
   function renderTabs() {
@@ -2421,6 +2784,60 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       '</div></div>';
   }
 
+  var CHORD_EXAMPLES = {
+    triad: [
+      { name: '6', intervals: '0,4,7,9' },
+      { name: 'm6', intervals: '0,3,7,9' },
+      { name: 'add9', intervals: '0,4,7,14' },
+      { name: 'power', intervals: '0,7' }
+    ],
+    seventh: [
+      { name: '7sus4', intervals: '0,5,7,10' },
+      { name: 'maj9', intervals: '0,4,7,11,14' },
+      { name: 'm9', intervals: '0,3,7,10,14' },
+      { name: '7b9', intervals: '0,4,7,10,13' }
+    ]
+  };
+
+  function customChordRow(t, kind) {
+    var sub = [];
+    if (t.ko) sub.push(t.ko);
+    sub.push(t.intervals.join(' · '));
+    return '<div class="check custom-check" data-custom-chord-row="' + esc(t.id) + '" data-custom-kind="' + kind + '">' +
+      '<label class="custom-check-main">' +
+        '<input type="checkbox" data-set="' + kind + '.enabled.' + esc(t.id) + '"' + (state.settings[kind].enabled[t.id] ? ' checked' : '') + '>' +
+        '<span class="ck-text"><span class="ck-main">' + esc(t.label) + '<span class="custom-tag">커스텀</span></span>' +
+        '<span class="ck-sub">' + esc(sub.join(' · ')) + '</span></span>' +
+      '</label>' +
+      '<button type="button" class="ex-btn" data-preview-key="' + kind + ':' + esc(t.id) + '" data-preview-label="' + esc(t.label) + '" aria-pressed="false" aria-label="' + esc(t.label + ' 예시 듣기') + '" title="예시 듣기">▶</button>' +
+      '<button type="button" class="custom-del" data-del-custom-chord="' + esc(t.id) + '" data-custom-kind="' + kind + '" aria-label="' + esc(t.label + ' 삭제') + '">삭제</button>' +
+      '</div>';
+  }
+
+  function customChordAddHtml(kind) {
+    var ui = settingsUi.chordDraft[kind];
+    var open = !!settingsUi.chordOpen[kind];
+    var err = settingsUi.chordError[kind] || '';
+    var examples = CHORD_EXAMPLES[kind] || [];
+    var ph = kind === 'triad' ? '예: 6 · m6 · add9 · power' : '예: 7sus4 · maj9 · m9 · 7b9';
+    return '<div class="custom-add" id="chordCustomAdd">' +
+      '<button type="button" class="custom-add-toggle" id="btnChordAddToggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="chordCustomAddForm">+ 나만의 코드 추가</button>' +
+      '<div class="custom-add-form" id="chordCustomAddForm"' + (open ? '' : ' hidden') + '>' +
+        '<label class="custom-field"><span class="custom-label">코드 기호 <em>(필수 — 정답·선지에 표시)</em></span>' +
+          '<input type="text" id="chordNameInput" class="custom-input" maxlength="20" placeholder="' + esc(ph) + '" autocomplete="off" spellcheck="false" value="' + esc(ui.name) + '"></label>' +
+        '<label class="custom-field"><span class="custom-label">설명 <em>(선택)</em></span>' +
+          '<input type="text" id="chordDescInput" class="custom-input" maxlength="40" placeholder="예: 식스 코드 · 나만의 코드" autocomplete="off" spellcheck="false" value="' + esc(ui.desc) + '"></label>' +
+        '<label class="custom-field"><span class="custom-label">구성음 — 반음 간격 또는 코드 도수</span>' +
+          '<input type="text" id="chordIntervalsInput" class="custom-input mono" placeholder="반음: 0, 4, 7, 14 · 도수: 1, 3, 5, 9 (b3·b7·b9·#5)" autocomplete="off" spellcheck="false" value="' + esc(ui.intervals) + '"></label>' +
+        '<div class="custom-hint">반음 간격: <b>0, 4, 7, 14</b> · <b>0 3 7 9</b> · 코드 도수: <b>1, 3, 5, 9</b> · <b>1, b3, 5, 6</b> · <b>1, 4, 5, b7</b> · <b>1, 3, 5, b7, b9</b></div>' +
+        '<div class="custom-examples">' + examples.map(function (e) {
+          return '<button type="button" class="ex-chip" data-chord-ex-name="' + esc(e.name) + '" data-chord-ex-intervals="' + esc(e.intervals) + '">' + esc(e.name + ' (' + e.intervals + ')') + '</button>';
+        }).join('') + '</div>' +
+        '<div class="custom-error" id="chordCustomError" role="alert"' + (err ? '' : ' hidden') + '>' + esc(err) + '</div>' +
+        '<div class="custom-actions"><button type="button" class="btn btn-primary btn-sm" id="btnChordAdd">+ 추가</button><button type="button" class="btn btn-ghost btn-sm" id="btnChordCancel">취소</button></div>' +
+      '</div></div>';
+  }
+
   var DEGREE_PAD = {
     case: ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'],
     upperM: ['I', 'IIm', 'IIIm', 'IV', 'V', 'VIm', 'VIIdim']
@@ -2460,20 +2877,22 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       html += setGroup('재생 속도 (BPM)',
         '<div class="range-row"><input type="range" id="bpmRange" data-slider="progression.bpm" min="50" max="140" step="5" value="' + s.progression.bpm + '" aria-label="재생 속도 BPM"><span class="range-val" id="bpmVal">' + s.progression.bpm + ' BPM</span></div>');
     } else if (m === 'triad') {
-      var tc = TRIAD_TYPES.map(function (t) {
+      var tc = allTriadTypes().map(function (t) {
+        if (t.custom) return customChordRow(t, 'triad');
         return checkRow('triad.enabled.' + t.id, !!s.triad.enabled[t.id], t.label, t.ko, { key: 'triad:' + t.id, label: t.label });
       }).join('');
-      html += setGroup('출제할 3화음', '<div class="checks">' + tc + '</div>');
+      html += setGroup('출제할 트라이어드', '<div class="checks">' + tc + '</div>' + customChordAddHtml('triad'));
       html += setGroup('전위', checkRow('triad.includeInversions', !!s.triad.includeInversions, '전위 포함 (1전위·2전위)',
-        s.triad.includeInversions ? '기본위치 · 1전위 · 2전위를 모두 출제해요' : '기본위치만 출제해요 (기본값 OFF)'));
+        s.triad.includeInversions ? '기본위치 · 1전위 · 2전위를 모두 출제해요 (구성음 3개 이상)' : '기본위치만 출제해요 (기본값 OFF)'));
       html += setGroup('재생 방식', segRow('triad.playback', s.triad.playback, [
         { val: 'strum', label: '동시(스트럼)' }, { val: 'arp', label: '아르페지오' }, { val: 'both', label: '동시+아르페지오' }, { val: 'random', label: '랜덤' }
       ], true));
     } else if (m === 'seventh') {
-      var sc = SEVENTH_TYPES.map(function (t) {
+      var sc = allSeventhTypes().map(function (t) {
+        if (t.custom) return customChordRow(t, 'seventh');
         return checkRow('seventh.enabled.' + t.id, !!s.seventh.enabled[t.id], t.label, t.ko, { key: 'seventh:' + t.id, label: t.label });
       }).join('');
-      html += setGroup('출제할 세븐스코드', '<div class="checks">' + sc + '</div>');
+      html += setGroup('출제할 세븐스코드', '<div class="checks">' + sc + '</div>' + customChordAddHtml('seventh'));
       html += setGroup('재생 방식', segRow('seventh.playback', s.seventh.playback, [
         { val: 'strum', label: '동시(스트럼)' }, { val: 'arp', label: '아르페지오' }, { val: 'both', label: '동시+아르페지오' }, { val: 'random', label: '랜덤' }
       ], true));
@@ -2486,8 +2905,11 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         { val: 'diatonic', label: '온음계만' }, { val: 'all', label: '전체 12음정' }
       ]) + '<div class="set-note">온음계만: 트라이톤(증4/감5)을 제외한 11개 음정</div>');
       html += setGroup('방향', segRow('interval.direction', s.interval.direction, [
-        { val: 'up', label: '상행' }, { val: 'down', label: '하행' }, { val: 'harmonic', label: '동시(화성)' }, { val: 'mix', label: '랜덤 혼합' }
-      ], true));
+        { val: 'up', label: '상행' }, { val: 'down', label: '하행' }, { val: 'mix', label: '랜덤' }
+      ], true) + '<div class="set-note">따로 들을 때의 순서 — 상행: 낮은 음 → 높은 음 · 하행: 높은 음 → 낮은 음 · 랜덤: 문제마다 상행/하행</div>');
+      html += setGroup('재생 방식', segRow('interval.playback', s.interval.playback, [
+        { val: 'melodic', label: '따로(선율)' }, { val: 'harmonic', label: '동시(화성)' }, { val: 'both', label: '따로 + 동시' }, { val: 'random', label: '랜덤' }
+      ], true) + '<div class="set-note">따로(선율): 방향 순서로 두 음 따로 · 동시(화성): 두 음 함께 · 따로 + 동시: 따로 → 0.28초 여백 → 동시 · 랜덤: 문제마다 따로/동시/따로+동시</div>');
     }
 
     var optChecks =
@@ -2502,17 +2924,32 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       checkRow('options.choiceHideDefault', o.choiceHideDefault, '객관식 보기 기본 숨김', '새 문제가 나올 때마다 선지를 숨겨 둬요 — 👀 보기 보기로 필요할 때만 펼쳐요');
     html += setGroup('편의 기능', '<div class="checks">' + optChecks + '</div>', 'set-group-common');
     html += setGroup('객관식 선지 개수', segRow('choiceCount', s.choiceCount, [{ val: '4', label: '4지' }, { val: '6', label: '6지' }]));
+    html += setGroup('객관식 난이도', segRow('choiceDifficulty', s.choiceDifficulty, [
+      { val: 'normal', label: '노멀' }, { val: 'hard', label: '🔥 하드' }
+    ]) + '<div class="set-note">노멀: 무작위 선지 · 하드: 정답과 가장 비슷하고 헷갈리는 선지 우선 — 상단 객관식 버튼을 눌러서도 바꿀 수 있어요</div>');
     settingsBody.innerHTML = html;
     settingsHint.textContent = MODE_KO[m];
     updatePreviewButtons();
   }
 
+  /* 인터벌 문제 카드·피드백·오답노트 공통 표시: 재생 방식(harmonic → 동시(화성), both → 따로 + 동시(방향)) / melodic → 방향 */
+  function intervalModeLabel(q) {
+    var pb = q.playback || 'melodic';
+    if (pb === 'harmonic') return '동시(화성)';
+    var dir = DIR_KO[q.direction] || '상행';
+    if (pb === 'both') return '따로 + 동시(' + dir + ')';
+    return dir;
+  }
+  function altButtonLabel(q) {
+    if (q.mode === 'progression') return '♪ 기준 화음 듣기';
+    if (q.mode === 'interval') return q.playback === 'melodic' ? '♪ 동시에 듣기' : '♪ 따로 듣기';
+    return '♪ 한 음씩 듣기';
+  }
   function qInfoText(q) {
     if (q.mode === 'progression') return '코드 진행 · ' + q.degrees.length + '개 코드';
-    if (q.mode === 'triad') return '3화음' + (state.settings.triad.includeInversions ? ' · 전위 포함' : '') + ' · ' + (q.playStyle === 'both' ? '아르페지오+동시' : (q.playStyle === 'arp' ? '아르페지오' : '동시'));
+    if (q.mode === 'triad') return '트라이어드' + (state.settings.triad.includeInversions ? ' · 전위 포함' : '') + ' · ' + (q.playStyle === 'both' ? '아르페지오+동시' : (q.playStyle === 'arp' ? '아르페지오' : '동시'));
     if (q.mode === 'seventh') return '세븐스코드 · ' + (q.playStyle === 'both' ? '아르페지오+동시' : (q.playStyle === 'arp' ? '아르페지오' : '동시'));
-    var dir = q.direction === 'harmonic' ? '동시(화성)' : DIR_KO[q.direction];
-    return '인터벌 · ' + dir + (state.settings.interval.range === 'diatonic' ? ' · 온음계' : '');
+    return '인터벌 · ' + intervalModeLabel(q) + (state.settings.interval.range === 'diatonic' ? ' · 온음계' : '');
   }
 
   function renderChoices() {
@@ -2583,7 +3020,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     qInfoChip.textContent = qInfoText(q);
     qReviewChip.hidden = !session.review;
     qPrompt.textContent = q.prompt;
-    btnAlt.textContent = q.mode === 'progression' ? '♪ 기준 화음 듣기' : (q.mode === 'interval' ? '♪ 따로 듣기' : '♪ 한 음씩 듣기');
+    btnAlt.textContent = altButtonLabel(q);
+    renderDifficultyUI();
     renderAnswerArea();
     if (session.answered) renderFeedback();
     else { feedbackEl.hidden = true; feedbackEl.className = 'feedback'; }
@@ -2622,7 +3060,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     } else if (q.mode === 'seventh') {
       lines.push('<div class="fb-line">루트 <b>' + esc(q.rootName) + '</b> → <b>' + esc(q.rootName + q.typeLabel) + '</b> · ' + esc(q.typeKo) + '</div>');
     } else if (q.mode === 'interval') {
-      var dirNote = q.direction === 'harmonic' ? '동시(화성)' : DIR_KO[q.direction];
+      var dirNote = intervalModeLabel(q);
       lines.push('<div class="fb-line">' + esc(dirNote) + ' · ' + esc(intervalNotesText(q, state.sound)) + '</div>');
       if (state.settings.options.showSongHint) {
         lines.push('<div class="fb-line"><span class="accent">연상곡:</span> <b>' + esc(q.song) + '</b></div>');
@@ -2666,9 +3104,9 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 
   function describeQuestionShort(q) {
     if (q.mode === 'progression') return '코드진행 · Key of ' + q.keyName;
-    if (q.mode === 'triad') return '3화음' + (q.inversion === 1 ? ' · 1전위' : q.inversion === 2 ? ' · 2전위' : '');
+    if (q.mode === 'triad') return '트라이어드' + (q.inversion === 1 ? ' · 1전위' : q.inversion === 2 ? ' · 2전위' : '');
     if (q.mode === 'seventh') return '세븐스코드';
-    return '인터벌 · ' + DIR_KO[q.direction];
+    return '인터벌 · ' + intervalModeLabel(q);
   }
 
   function makeWrongEntry(q, userDisplay) {
@@ -2860,8 +3298,46 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     for (var i = 0; i < ks.length; i++) o = o[ks[i]];
     return o;
   }
-  function needsRegenFor(path) {
-    return /^(progression\.(enabled\.|keyMode|octaveMode)|triad\.(enabled\.|includeInversions|playback)|seventh\.(enabled\.|playback)|interval\.(range|direction|enabled\.)|choiceCount)/.test(path);
+  /* 재생 방식·방향·난이도 변경 → 현재 문제는 그대로 두고 잠깐의 필드·안내만 갱신 (문제 리셋 없음) */
+  function applySettingToCurrentQuestion(path) {
+    var q = session.question;
+    if (!q) return;
+    if (path === 'triad.playback' && q.mode === 'triad') {
+      var pb = state.settings.triad.playback;
+      if (pb === 'strum' || pb === 'arp' || pb === 'both') q.playStyle = pb;
+    } else if (path === 'seventh.playback' && q.mode === 'seventh') {
+      var pb7 = state.settings.seventh.playback;
+      if (pb7 === 'strum' || pb7 === 'arp' || pb7 === 'both') q.playStyle = pb7;
+    } else if (path === 'interval.direction' && q.mode === 'interval') {
+      var d = state.settings.interval.direction;
+      if (d === 'up' || d === 'down') { q.direction = d; if (q.desc) q.desc.direction = d; }
+    } else if (path === 'interval.playback' && q.mode === 'interval') {
+      var p = state.settings.interval.playback;
+      if (p === 'melodic' || p === 'harmonic' || p === 'both') {
+        q.playback = p; if (q.desc) q.desc.playback = p;
+        q.prompt = intervalPromptFor(p);
+      }
+    } else if (path === 'choiceDifficulty') {
+      if (!session.answered) {
+        session.choices = buildChoices(q);
+        renderAnswerArea();
+      }
+    } else if (path === 'choiceCount') {
+      if (!session.answered && state.answerMode === 'choice') {
+        session.choices = buildChoices(q);
+        renderAnswerArea();
+      }
+    }
+  }
+
+  function refreshQuestionHints() {
+    var q = session.question;
+    if (!q) return;
+    qInfoChip.textContent = qInfoText(q);
+    qPrompt.textContent = q.prompt;
+    btnAlt.textContent = altButtonLabel(q);
+    renderDifficultyUI();
+    if (session.answered) renderFeedback();
   }
 
   /* 도수 표기 방식 전환 → 화면 전체(목록·선지·도수 버튼·피드백·오답 노트)를 제자리에서 새 표기로 바꾼다 */
@@ -2889,19 +3365,22 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     var focusEl = document.activeElement;
     var focusPath = focusEl && focusEl.dataset ? (focusEl.dataset.set || null) : null;
     applyVisibility();
+    /* 어떤 설정을 바꿔도 현재 풀고 있는 문제는 리셋하지 않는다 (다음 문제부터 새 설정 적용) */
     if (path === 'progression.notation') {
       refreshNotationViews();
-    } else if (needsRegenFor(path)) {
-      startNewQuestion({ play: false });
     } else if (path === 'options.showInputHint') {
       renderAnswerArea();
+    } else if (path === 'choiceDifficulty' || path === 'choiceCount' || path === 'triad.playback' || path === 'seventh.playback' || path === 'interval.direction' || path === 'interval.playback') {
+      applySettingToCurrentQuestion(path);
     }
     if (path === 'options.showWrongNotes' && !state.settings.options.showWrongNotes && session.review) {
       session.review = null;
       session.reviewEntry = null;
     }
     renderStats();
+    renderTopControls();
     renderSettings();
+    refreshQuestionHints();
     if (focusPath) {
       var el = settingsBody.querySelector('[data-set="' + focusPath + '"]');
       if (el) { try { el.focus(); } catch (e) {} }
@@ -2960,13 +3439,11 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       });
     }
     saveState();
-    if (session.question && session.question.mode === 'progression') {
-      if (session.question.patternId === id) {
-        startNewQuestion({ play: false });
-      } else if (!session.answered && session.choices.some(function (c) { return String(c.value) === String(id); })) {
-        session.choices = buildChoices(session.question);
-        renderAnswerArea();
-      }
+    /* 현재 문제는 유지 — 미응답 객관식 선지에 지운 진행이 있으면 선지만 다시 구성 */
+    if (session.question && session.question.mode === 'progression' && !session.answered && state.answerMode === 'choice'
+        && session.choices.some(function (c) { return String(c.value) === String(id); })) {
+      session.choices = buildChoices(session.question);
+      renderAnswerArea();
     }
     renderSettings();
     renderStats();
@@ -2975,6 +3452,97 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
   }
   function builtInPatternsIds() {
     return MONEY_CHORDS.map(function (m) { return m.id; });
+  }
+
+  /* ---------- 나만의 트라이어드·세븐스 코드 추가·삭제 (현재 문제는 유지, 다음 문제부터 반영) ---------- */
+  function addCustomChord(kind) {
+    if (kind !== 'triad' && kind !== 'seventh') return;
+    var ui = settingsUi.chordDraft[kind];
+    var nameEl = $('chordNameInput'), descEl = $('chordDescInput'), ivEl = $('chordIntervalsInput');
+    var label = (nameEl ? nameEl.value : ui.name).normalize('NFKC').trim();
+    var ko = (descEl ? descEl.value : ui.desc).normalize('NFKC').trim();
+    var ivRaw = (ivEl ? ivEl.value : ui.intervals).trim();
+    ui.name = label; ui.desc = ko; ui.intervals = ivRaw;
+    if (!label) {
+      settingsUi.chordError[kind] = '코드 기호를 입력해 주세요 (예: add9, m6, 7sus4)';
+      renderSettings();
+      return;
+    }
+    var existing = kind === 'triad' ? allTriadTypes() : allSeventhTypes();
+    var nl = normChordAnswer(label);
+    var dup = existing.some(function (t) {
+      if (normChordAnswer(t.label) === nl) return true;
+      var al = chordAliasesFor(t, kind);
+      for (var i = 0; i < al.length; i++) if (normChordAnswer(al[i]) === nl) return true;
+      return false;
+    });
+    if (dup) {
+      settingsUi.chordError[kind] = '"' + label + '"는 이미 있는 코드예요 — 다른 기호를 써 주세요';
+      renderSettings();
+      try { var ne = $('chordNameInput'); if (ne) { ne.focus(); if (ne.select) ne.select(); } } catch (e) {}
+      return;
+    }
+    var parsed = parseChordIntervals(ivRaw);
+    if (!parsed.ok) {
+      settingsUi.chordError[kind] = parsed.message;
+      renderSettings();
+      try { var ie = $('chordIntervalsInput'); if (ie) { ie.focus(); if (ie.select) ie.select(); } } catch (e2) {}
+      return;
+    }
+    var id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    state.settings[kind].custom.push({ id: id, label: label.slice(0, 20), ko: ko.slice(0, 40), intervals: parsed.intervals.slice(), custom: true });
+    state.settings[kind].enabled[id] = true;
+    settingsUi.chordError[kind] = '';
+    settingsUi.chordDraft[kind] = { name: '', desc: '', intervals: '' };
+    settingsUi.chordOpen[kind] = false;
+    saveState();
+    renderSettings();
+    renderStats();
+    toast('나만의 코드를 추가했어요 ✨');
+  }
+
+  function deleteCustomChord(kind, id) {
+    if (kind !== 'triad' && kind !== 'seventh') return;
+    var arr = state.settings[kind].custom;
+    var idx = arr.findIndex(function (c) { return c.id === id; });
+    if (idx < 0) return;
+    arr.splice(idx, 1);
+    delete state.settings[kind].enabled[id];
+    if (enabledCount(state.settings[kind].enabled) < 2) {
+      (kind === 'triad' ? TRIAD_TYPES : SEVENTH_TYPES).forEach(function (t) { state.settings[kind].enabled[t.id] = true; });
+    }
+    saveState();
+    /* 현재 문제는 유지 — 미응답 객관식 선지에 지운 코드가 있으면 선지만 다시 구성 */
+    if (session.question && session.question.mode === kind && !session.answered && state.answerMode === 'choice'
+        && session.choices.some(function (c) { return String(c.value) === String(id); })) {
+      session.choices = buildChoices(session.question);
+      renderAnswerArea();
+    }
+    renderSettings();
+    renderStats();
+    renderWrongList();
+    toast('나만의 코드를 삭제했어요');
+  }
+
+  /* 객관식 난이도(노멀/하드) 변경 — 현재 문제 유지, 미응답이면 선지만 새로 구성 */
+  function setChoiceDifficulty(val, via) {
+    if (val !== 'hard') val = 'normal';
+    var changed = state.settings.choiceDifficulty !== val || state.answerMode !== 'choice';
+    state.settings.choiceDifficulty = val;
+    if (state.answerMode !== 'choice') {
+      state.answerMode = 'choice';
+      if (!session.answered) session.choicesHidden = !!state.settings.options.choiceHideDefault;
+    }
+    saveState();
+    if (changed && session.question && !session.answered) {
+      session.choices = buildChoices(session.question);
+    }
+    renderTopControls();
+    renderSettings();
+    refreshQuestionHints();
+    renderAnswerArea();
+    if (session.answered) renderFeedback();
+    if (via === 'pop') toast(val === 'hard' ? '🔥 하드 모드 — 비슷한 보기 우선' : '객관식 노멀 모드');
   }
 
   function bindEvents() {
@@ -2996,14 +3564,30 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     answerSeg.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-answer]');
       if (!b) return;
-      if (state.answerMode === b.dataset.answer) return;
-      state.answerMode = b.dataset.answer;
-      if (state.answerMode === 'choice' && !session.answered) {
-        session.choicesHidden = !!state.settings.options.choiceHideDefault;
+      if (b.dataset.answer === 'choice') {
+        /* 객관식 버튼 → 바로 아래에 노멀/🔥 하드 팝오버 토글 */
+        if (choicePopOpen()) closeChoicePop(); else openChoicePop();
+        return;
       }
+      closeChoicePop();
+      if (state.answerMode === 'input') return;
+      state.answerMode = 'input';
       saveState();
       renderTopControls();
       renderAnswerArea();
+    });
+    choicePopEl.addEventListener('click', function (e) {
+      var pb = e.target.closest('button[data-choice-pop]');
+      if (!pb) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setChoiceDifficulty(pb.dataset.choicePop, 'pop');
+      closeChoicePop();
+    });
+    document.addEventListener('click', function (e) {
+      if (!choicePopOpen()) return;
+      if (e.target && e.target.closest && (e.target.closest('#choicePop') || e.target.closest('#answerSeg'))) return;
+      closeChoicePop();
     });
 
     volRange.addEventListener('input', function () {
@@ -3094,6 +3678,52 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         deleteCustomProgression(delBtn.dataset.delCustom);
         return;
       }
+      var delChordBtn = e.target.closest('[data-del-custom-chord]');
+      if (delChordBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        deleteCustomChord(delChordBtn.dataset.customKind, delChordBtn.dataset.delCustomChord);
+        return;
+      }
+      var chordTog = e.target.closest('#btnChordAddToggle');
+      if (chordTog) {
+        var ck = state.mode;
+        settingsUi.chordOpen[ck] = !settingsUi.chordOpen[ck];
+        settingsUi.chordError[ck] = '';
+        renderSettings();
+        if (settingsUi.chordOpen[ck]) {
+          try { var cn = $('chordNameInput'); if (cn) cn.focus(); } catch (err3) {}
+        }
+        return;
+      }
+      var chordCan = e.target.closest('#btnChordCancel');
+      if (chordCan) {
+        var ck2 = state.mode;
+        settingsUi.chordOpen[ck2] = false;
+        settingsUi.chordError[ck2] = '';
+        settingsUi.chordDraft[ck2] = { name: '', desc: '', intervals: '' };
+        renderSettings();
+        return;
+      }
+      var chordAdd = e.target.closest('#btnChordAdd');
+      if (chordAdd) {
+        addCustomChord(state.mode);
+        return;
+      }
+      var chordChip = e.target.closest('.ex-chip[data-chord-ex-name]');
+      if (chordChip) {
+        var ck3 = state.mode;
+        var cni = $('chordNameInput'), cii = $('chordIntervalsInput');
+        if (cni) cni.value = chordChip.dataset.chordExName;
+        if (cii) cii.value = chordChip.dataset.chordExIntervals;
+        settingsUi.chordDraft[ck3].name = chordChip.dataset.chordExName;
+        settingsUi.chordDraft[ck3].intervals = chordChip.dataset.chordExIntervals;
+        settingsUi.chordError[ck3] = '';
+        var cerrEl = $('chordCustomError');
+        if (cerrEl) { cerrEl.hidden = true; cerrEl.textContent = ''; }
+        try { if (cii) cii.focus(); } catch (err4) {}
+        return;
+      }
       var togBtn = e.target.closest('#btnCustomAddToggle');
       if (togBtn) {
         settingsUi.customOpen = !settingsUi.customOpen;
@@ -3150,6 +3780,12 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
           e.stopPropagation();
           addCustomProgression();
         }
+      } else if (t.id === 'chordNameInput' || t.id === 'chordDescInput' || t.id === 'chordIntervalsInput') {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          addCustomChord(state.mode);
+        }
       }
     });
 
@@ -3200,6 +3836,20 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         }
         return;
       }
+      if (t.id === 'chordNameInput' || t.id === 'chordDescInput' || t.id === 'chordIntervalsInput') {
+        var ck4 = state.mode;
+        if (settingsUi.chordDraft[ck4]) {
+          if (t.id === 'chordNameInput') settingsUi.chordDraft[ck4].name = t.value;
+          else if (t.id === 'chordDescInput') settingsUi.chordDraft[ck4].desc = t.value;
+          else settingsUi.chordDraft[ck4].intervals = t.value;
+        }
+        if (settingsUi.chordError[ck4]) {
+          settingsUi.chordError[ck4] = '';
+          var cerrEl2 = $('chordCustomError');
+          if (cerrEl2) { cerrEl2.hidden = true; cerrEl2.textContent = ''; }
+        }
+        return;
+      }
       if (t.matches && t.matches('input[type="range"][data-slider]')) {
         var sv = Number(t.value);
         setByPath(t.dataset.slider, sv);
@@ -3218,12 +3868,15 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         return;
       }
       if (e.key === 'Escape' && syncWrap.classList.contains('open')) { closeSyncModal(); return; }
+      if (e.key === 'Escape' && choicePopOpen()) { closeChoicePop(); return; }
       if (e.key === ' ' || e.code === 'Space') {
+        /* input·textarea·select·summary 등에 포커스가 있으면 기본 동작을 방해하지 않는다 */
         var soft = t && t.closest ? t.closest('input, textarea, select, summary, [contenteditable="true"]') : null;
         if (soft) return;
         e.preventDefault();
-        if (isPlayingNow()) stopPlayback('shortcut');
-        else doPlayQuestion({ allowEarReset: true, via: 'shortcut' });
+        /* Space = 항상 현재 문제 다시 듣기(↺ 다시 듣기와 동일, 귀 청소 없이)
+           재생 중이어도 기존 소리를 즉시 끊고 처음부터 다시 재생한다 (doPlayQuestion → beginAudio → haltAudio) */
+        doPlayQuestion({ allowEarReset: false, via: 'shortcut' });
         return;
       }
       if (e.key === 'Enter') {
@@ -3346,6 +3999,9 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       settingsUi.customError = '';
       settingsUi.draftName = '';
       settingsUi.draftDegrees = '';
+      settingsUi.chordOpen = { triad: false, seventh: false };
+      settingsUi.chordError = { triad: '', seventh: '' };
+      settingsUi.chordDraft = { triad: { name: '', desc: '', intervals: '' }, seventh: { name: '', desc: '', intervals: '' } };
       renderTopControls();
       renderTabs();
       renderDegreePad();
@@ -3597,7 +4253,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
   }
 
   window.EarTraining = {
-    version: '1.1.0',
+    version: '1.2.0',
     storageKey: STORAGE_KEY,
     parseProgression: parseProgression,
     parseProgressionChords: parseProgressionChords,
@@ -3617,6 +4273,11 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     },
     parseTriad: parseTriad,
     parseSeventh: parseSeventh,
+    parseChordIntervals: parseChordIntervals,
+    getChordTypes: function (kind) {
+      var list = kind === 'seventh' ? allSeventhTypes() : allTriadTypes();
+      return JSON.parse(JSON.stringify(list));
+    },
     parseInterval: parseInterval,
     getState: function () {
       return JSON.parse(JSON.stringify({
@@ -3636,6 +4297,9 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         playStyle: q.playStyle || null, played: !!session.played,
         keyName: q.mode === 'progression' ? q.keyName : null,
         octaveOffset: q.mode === 'progression' ? q.octaveOffset : null,
+        lowOffset: q.mode === 'interval' ? q.lowOffset : null,
+        intervals: (q.mode === 'triad' || q.mode === 'seventh') ? (q.intervals || null) : null,
+        playback: q.mode === 'interval' ? q.playback : null,
         choicesHidden: !!session.choicesHidden,
         playing: isPlayingNow(),
         previewKey: previewState.key
@@ -3680,7 +4344,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=2', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=3', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 })();
