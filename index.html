@@ -1678,7 +1678,21 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
        harmonic: 두 음 동시(화성) → 1.62s 뒤 한 번 더 (첫 타격 1.5s + 0.12s 여백 = 1.62s · 두 번째 타격 1.7s → 전체 3.32s)
        both: 방향 순서 따로(@0, @0.62 · 울림 1.5s) → 마지막 음 시작 1.62s 뒤(@2.24) 동시 한 번(1.5s)
        separate: 보조 버튼 — 방향 순서로 두 음 따로 1회 (dur = gap + singleDur) */
-    function scheduleInterval(low, high, opt) {
+    /* 인터벌 두 음의 재생 쌍 — 첫 음(root=기준음)이 항상 기준!
+       상행: [root, root + semitone]
+       하행: [root, root - ((12 - semitone mod 12) mod 12 || 12)]  (= semitone 1~11은 root + semitone - 12, semitone 12(완전8)는 root - 12)
+       예) root C4(60): 상행 M7 → [60, 71] · 하행 M7(11) → [60, 59](B3) · 하행 P5(7) → [60, 55](G3) · 하행 P8(12) → [60, 48](C3) */
+    function intervalPair(root, semitone, direction) {
+      var st = Number(semitone) || 0;
+      if (direction === 'down') {
+        var down = (12 - ((st % 12) + 12) % 12) % 12;
+        if (down === 0) down = 12;
+        return [root, root - down];
+      }
+      return [root, root + st];
+    }
+
+    function scheduleInterval(root, semitone, opt) {
       opt = opt || {};
       var sound = opt.sound === 'guitar' ? 'guitar' : 'piano';
       var at = opt.at;
@@ -1690,8 +1704,9 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       var hitGap = 1.62;               /* 앞 단계 마지막 음 시작 → 다음 단계 시작 (전 모드 공통) */
       var singleDur = hitGap - stageGap;  /* 1.5s — 간격에 맞춘 한 음 울림 길이 (1.5 + 0.12 = 1.62) */
       var harmonicDur = 1.5;           /* 동시 1회(once · 따로+동시 2단계) 울림 길이 */
-      var first = dir === 'down' ? high : low;
-      var second = dir === 'down' ? low : high;
+      var pair = intervalPair(root, semitone, dir);
+      var first = pair[0];             /* 항상 기준음 root */
+      var second = pair[1];            /* 상행이면 위, 하행이면 아래 */
 
       if (separate) {
         scheduleNote(sound, first, at, singleDur, 0.82);
@@ -1707,31 +1722,31 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       if (playback === 'harmonic') {
         if (opt.once) {
           /* 보조 버튼(♪ 동시에 듣기) — 한 번만 */
-          scheduleNote(sound, low, at, harmonicDur, 0.8);
-          scheduleNote(sound, high, at, harmonicDur, 0.8);
+          scheduleNote(sound, first, at, harmonicDur, 0.8);
+          scheduleNote(sound, second, at, harmonicDur, 0.8);
           return {
             dur: harmonicDur, stages: ['harmonic'], direction: dir, playback: 'harmonic', gap: 0,
             timeline: [
-              { stage: 'harmonic', midi: low, t: 0, dur: harmonicDur },
-              { stage: 'harmonic', midi: high, t: 0, dur: harmonicDur }
+              { stage: 'harmonic', midi: first, t: 0, dur: harmonicDur },
+              { stage: 'harmonic', midi: second, t: 0, dur: harmonicDur }
             ]
           };
         }
         var hFirstDur = singleDur;   /* 1.5s — 첫 타격 울림 + 0.12s 여백 = 1.62s */
         var hSecondDur = 1.7;
         var hTwoDur = hitGap + hSecondDur;   /* 1.62 + 1.7 = 3.32s */
-        scheduleNote(sound, low, at, hFirstDur, 0.8);
-        scheduleNote(sound, high, at, hFirstDur, 0.8);
-        scheduleNote(sound, low, at + hitGap, hSecondDur, 0.8);
-        scheduleNote(sound, high, at + hitGap, hSecondDur, 0.8);
+        scheduleNote(sound, first, at, hFirstDur, 0.8);
+        scheduleNote(sound, second, at, hFirstDur, 0.8);
+        scheduleNote(sound, first, at + hitGap, hSecondDur, 0.8);
+        scheduleNote(sound, second, at + hitGap, hSecondDur, 0.8);
         return {
           dur: hTwoDur, stages: ['harmonic', 'harmonic'], direction: dir, playback: 'harmonic', gap: hitGap,
           stage1Dur: hitGap, stage2Dur: hSecondDur, stage2At: hitGap,
           timeline: [
-            { stage: 'harmonic', midi: low, t: 0, dur: hFirstDur },
-            { stage: 'harmonic', midi: high, t: 0, dur: hFirstDur },
-            { stage: 'harmonic', midi: low, t: hitGap, dur: hSecondDur },
-            { stage: 'harmonic', midi: high, t: hitGap, dur: hSecondDur }
+            { stage: 'harmonic', midi: first, t: 0, dur: hFirstDur },
+            { stage: 'harmonic', midi: second, t: 0, dur: hFirstDur },
+            { stage: 'harmonic', midi: first, t: hitGap, dur: hSecondDur },
+            { stage: 'harmonic', midi: second, t: hitGap, dur: hSecondDur }
           ]
         };
       }
@@ -1740,8 +1755,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         var stage2At = gap + hitGap;     /* 따로 두 번째 음 시작(@0.62) + 1.62s = 2.24s (= stage1Dur + stageGap) */
         scheduleNote(sound, first, at, singleDur, 0.82);
         scheduleNote(sound, second, at + gap, singleDur, 0.82);
-        scheduleNote(sound, low, at + stage2At, harmonicDur, 0.8);
-        scheduleNote(sound, high, at + stage2At, harmonicDur, 0.8);
+        scheduleNote(sound, first, at + stage2At, harmonicDur, 0.8);
+        scheduleNote(sound, second, at + stage2At, harmonicDur, 0.8);
         return {
           dur: stage2At + harmonicDur,
           stages: ['melodic', 'harmonic'], direction: dir, playback: 'both', gap: hitGap,
@@ -1749,8 +1764,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
           timeline: [
             { stage: 'melodic', midi: first, t: 0, dur: singleDur },
             { stage: 'melodic', midi: second, t: gap, dur: singleDur },
-            { stage: 'harmonic', midi: low, t: stage2At, dur: harmonicDur },
-            { stage: 'harmonic', midi: high, t: stage2At, dur: harmonicDur }
+            { stage: 'harmonic', midi: first, t: stage2At, dur: harmonicDur },
+            { stage: 'harmonic', midi: second, t: stage2At, dur: harmonicDur }
           ]
         };
       }
@@ -1818,6 +1833,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       scheduleNote: scheduleNote,
       scheduleChord: scheduleChord,
       scheduleInterval: scheduleInterval,
+      intervalPair: intervalPair,
       scheduleEarReset: scheduleEarReset,
       pushEvent: pushEvent,
       stats: stats,
@@ -2210,12 +2226,14 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     if (q.mode === 'seventh') return chordMidis(q.rootPc, (q.intervals && q.intervals.length) ? q.intervals : findSeventh(q.typeId).intervals, base, 0);
     return [];
   }
-  /* 인터벌 두 음의 실제 재생 MIDI — scheduleQuestionAudio·doPlayAlt·정답 표시(intervalNotesText)가 모두 이 하나를 쓴다 */
+  /* 인터벌 두 음의 실제 재생 MIDI [first, second] — 첫 음(root=기준음)이 항상 기준!
+     상행: [root, root + semitone] · 하행: [root, root + semitone - 12] (완전8 semitone 12는 root - 12)
+     scheduleQuestionAudio·doPlayAlt·정답 표시(intervalNotesText)가 모두 이 하나를 쓴다 */
   function questionIntervalMidis(q, sound) {
     var snd = sound === 'guitar' ? 'guitar' : 'piano';
     var base = SOUND_BASE[snd] + octaveForSound(q.octaveOffset, snd);
-    var low = base + (Number(q.lowOffset) || 0);
-    return [low, low + (Number(q.semitone) || 0)];
+    var root = base + (Number(q.lowOffset) || 0);
+    return EarAudio.intervalPair(root, Number(q.semitone) || 0, q.direction === 'down' ? 'down' : 'up');
   }
 
   /* 랜덤 2옥타브 선택지 (총 12반음 폭):
@@ -2328,16 +2346,11 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     return { dur: (b3 - at) + s2.dur, stages: ['strum', 'strum'], gap: CHORD_HIT_GAP,
              stageInfo: { stage1Dur: CHORD_HIT_GAP, stage2Dur: s2.dur, stage2At: CHORD_HIT_GAP } };
   }
-  /* 코드진행: 각 코드(기준음 포함)를 그 코드의 박자(2박 = chordDur) 안에서 동시로 두 번 친다.
-     1번째 타격은 코드 시작(t), 2번째 타격은 반 박자 뒤(t + chordDur/2) — 각 타격은 반 박자 길이에 맞춰 울린다.
-     코드가 바뀌는 간격(t += chordDur)은 그대로라 진행 전체 길이·BPM 구조는 변하지 않는다. */
+  /* 코드진행: 각 코드(기준음 포함)를 그 코드의 박자(2박 = chordDur) 동안 한 번씩만 친다.
+     (v9 복원 — 코드진행은 2박 안에 두 번 치지 않고 각 코드를 1번씩만 연주한다. 단일 문제 트라이어드·세븐스·인터벌의 2회 재생은 그대로.) */
   function strikeProgressionChord(midis, sound, at, chordDur, vel) {
     var style = sound === 'guitar' ? 'strum' : 'block';
-    var half = chordDur / 2;
-    var d1 = Math.max(0.2, half * 0.9);
-    var d2 = Math.max(0.2, half * 0.86);
-    EarAudio.scheduleChord(midis, { sound: sound, style: style, at: at, dur: d1, vel: vel });
-    EarAudio.scheduleChord(midis, { sound: sound, style: style, at: at + half, dur: d2, vel: vel });
+    EarAudio.scheduleChord(midis, { sound: sound, style: style, at: at, dur: Math.max(0.38, chordDur * 0.86), vel: vel });
   }
 
   function scheduleQuestionAudio(q, sound, at, opts) {
@@ -2356,7 +2369,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       if (useTonic) {
         var tonicPc = KEYS[q.keyIndex].tonic;
         var tm = chordMidis(tonicPc, [0, 4, 7], baseMidi, 0);
-        strikeProgressionChord(tm, sound, t, chordDur, 0.78);
+        EarAudio.scheduleChord(tm, { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: t, dur: Math.max(0.4, chordDur * 0.85), vel: 0.78 });
         midiLog = midiLog.concat(tm);
         t += chordDur;
       }
@@ -2366,13 +2379,12 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         var chOff = octaveForSound(chordOctaveOffset(q, ch), sound);
         chordOffs.push(chOff);
         var midis = chordMidis(ch.pc, ints, soundBase + chOff, 0);
-        strikeProgressionChord(midis, sound, t, chordDur, 0.8);
+        EarAudio.scheduleChord(midis, { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: t, dur: Math.max(0.38, chordDur * 0.86), vel: 0.8 });
         midiLog = midiLog.concat(midis);
         t += chordDur;
       });
       var usedOff = chordOffs.length ? chordOffs[0] : (baseMidi - soundBase);
-      return { dur: t - at, tonic: useTonic, octaveOffset: usedOff, octaveOffsets: chordOffs, midis: midiLog,
-               stages: ['strum', 'strum'], stageGap: chordDur / 2 };
+      return { dur: t - at, tonic: useTonic, octaveOffset: usedOff, octaveOffsets: chordOffs, midis: midiLog };
     }
     if (q.mode === 'triad' || q.mode === 'seventh') {
       var midis2 = questionChordMidis(q, sound);
@@ -2382,11 +2394,10 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     }
     var ivPair = questionIntervalMidis(q, sound);
     var ivOff = octaveForSound(q.octaveOffset, sound);
-    var low = ivPair[0];
-    var high = ivPair[1];
-    var ri = EarAudio.scheduleInterval(low, high, { sound: sound, direction: q.direction, playback: q.playback, at: at });
+    /* 첫 음(기준음 = ivPair[0])과 semitone을 그대로 넘겨 — 상행/하행 쌍은 scheduleInterval이 intervalPair로 결정 */
+    var ri = EarAudio.scheduleInterval(ivPair[0], q.semitone, { sound: sound, direction: q.direction, playback: q.playback, at: at });
     return {
-      dur: ri.dur, tonic: false, octaveOffset: ivOff, midis: [low, high],
+      dur: ri.dur, tonic: false, octaveOffset: ivOff, midis: [ivPair[0], ivPair[1]],
       stages: ri.stages, direction: ri.direction, playback: ri.playback,
       stageGap: ri.gap || 0,
       stageInfo: ri.stage1Dur != null ? { stage1Dur: ri.stage1Dur, stage2Dur: ri.stage2Dur, stage2At: ri.stage2At } : null,
@@ -2418,15 +2429,13 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         var pc = chordPc(c, 0);
         var chOff = octaveForSound(offs[ci], sound);
         var midis = chordMidis(pc, chordIntervals(c), base + chOff, 0);
-        strikeProgressionChord(midis, sound, t, chordDur, 0.8);
+        EarAudio.scheduleChord(midis, { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: t, dur: Math.max(0.38, chordDur * 0.86), vel: 0.8 });
         prevMidis = prevMidis.concat(midis);
         t += chordDur;
       });
       dur = t - at;
       prevOctaveOffsets = offs.map(function (v) { return octaveForSound(v, sound); });
       prevPlayStyle = 'prog';
-      prevStages = ['strum', 'strum'];
-      prevGap = chordDur / 2;
       text = '🎵 ' + patternRoman(pat) + ' 예시 재생 중...';
     } else if (kind === 'triad') {
       var tt = findTriad(id);
@@ -2463,10 +2472,10 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       var pbSet = state.settings.interval.playback;
       var pbInt = pbSet === 'random' ? pick(['melodic', 'harmonic', 'both']) : (pbSet === 'harmonic' || pbSet === 'both' ? pbSet : 'melodic');
       var iOff = state.settings.interval.octaveMode === 'fixed' ? 0 : octaveForSound(pick(progressionOctaveChoices(sound)), sound);
-      var low = SOUND_BASE[sound] + iOff;
-      var rInt = EarAudio.scheduleInterval(low, low + stn, { sound: sound, direction: dir, playback: pbInt, at: at });
+      var rootP = SOUND_BASE[sound] + iOff;
+      var rInt = EarAudio.scheduleInterval(rootP, stn, { sound: sound, direction: dir, playback: pbInt, at: at });
       dur = rInt.dur;
-      prevMidis = [low, low + stn];
+      prevMidis = EarAudio.intervalPair(rootP, stn, dir);
       prevOctaveOffsets = [iOff];
       prevStages = rInt.stages; prevGap = rInt.gap || 0;
       prevDirection = rInt.direction; prevPlayback = rInt.playback;
@@ -2562,18 +2571,18 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         text = '🎵 한 음씩 재생 중...';
       }
     } else if (altMode === 'single') {
-      /* 인터벌 보조 버튼 한음 — 현재 direction 순서로 두 음 따로 1회 */
+      /* 인터벌 보조 버튼 한음 — 현재 direction 순서로 두 음 따로 1회 (첫 음 = 기준음) */
       kind = 'separate'; altStyle = 'separate';
-      var lowAlt = questionIntervalMidis(q, sound)[0];
-      var r3 = EarAudio.scheduleInterval(lowAlt, lowAlt + q.semitone, { sound: sound, direction: q.direction, playback: q.playback, at: at, separate: true });
+      var rootAlt = questionIntervalMidis(q, sound)[0];
+      var r3 = EarAudio.scheduleInterval(rootAlt, q.semitone, { sound: sound, direction: q.direction, playback: q.playback, at: at, separate: true });
       dur = r3.dur;
       altDirection = r3.direction; altPlayback = r3.playback; altTimeline = r3.timeline || null;
       text = '🎵 따로 재생 중...';
     } else {
       /* 인터벌 보조 버튼 동시 — 두 음 동시(화성) 1회 */
       kind = 'harmonic'; altStyle = 'harmonic';
-      var lowH = questionIntervalMidis(q, sound)[0];
-      var r3h = EarAudio.scheduleInterval(lowH, lowH + q.semitone, { sound: sound, direction: q.direction, playback: 'harmonic', at: at, once: true });
+      var rootH = questionIntervalMidis(q, sound)[0];
+      var r3h = EarAudio.scheduleInterval(rootH, q.semitone, { sound: sound, direction: q.direction, playback: 'harmonic', at: at, once: true });
       dur = r3h.dur;
       altDirection = r3h.direction; altPlayback = r3h.playback; altTimeline = r3h.timeline || null;
       text = '🎵 동시에 재생 중...';
@@ -3294,10 +3303,9 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       ]));
       html += setGroup('코드진행 옥타브', segRow('progression.octaveMode', s.progression.octaveMode, [
         { val: 'random', label: '랜덤 2옥타브' }, { val: 'fixed', label: '고정' }
-      ]) + '<div class="set-note">랜덤: 진행 안의 각 코드마다 피아노는 A3 기준 -6/+6(Eb3/Eb4), 기타는 A2/A3(0/+12) 중 랜덤 · 고정: 기본 옥타브 하나로만 재생</div>');
+      ]));
       html += setGroup('재생 속도 (BPM)',
-        '<div class="range-row"><input type="range" id="bpmRange" data-slider="progression.bpm" min="50" max="140" step="5" value="' + s.progression.bpm + '" aria-label="재생 속도 BPM"><span class="range-val" id="bpmVal">' + s.progression.bpm + ' BPM</span></div>' +
-        '<div class="set-note">각 코드는 코드 길이(2박) 동안 동시로 두 번 — 1박째와 2박째에 한 번씩 칠해요</div>');
+        '<div class="range-row"><input type="range" id="bpmRange" data-slider="progression.bpm" min="50" max="140" step="5" value="' + s.progression.bpm + '" aria-label="재생 속도 BPM"><span class="range-val" id="bpmVal">' + s.progression.bpm + ' BPM</span></div>');
     } else if (m === 'triad') {
       var tc = allTriadTypes().map(function (t) {
         if (t.custom) return customChordRow(t, 'triad');
@@ -3308,10 +3316,10 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         s.triad.includeInversions ? '기본위치 · 1전위 · 2전위를 모두 출제해요 (구성음 3개 이상)' : '기본위치만 출제해요 (기본값 OFF)'));
       html += setGroup('재생 방식', segRow('triad.playback', s.triad.playback, [
         { val: 'strum', label: '동시(스트럼)' }, { val: 'arp', label: '아르페지오' }, { val: 'both', label: '동시+아르페지오' }, { val: 'random', label: '랜덤' }
-      ], true) + '<div class="set-note">동시·아르페지오는 두 번 연속 재생 — 동시 · 아르페지오 · 동시+아르페지오 모두 앞 단계 마지막 음 시작 후 1.62초 간격 · 동시: 1.62초 간격 두 번 · 아르페지오: 아르페지오 두 번(1.62초) · 동시+아르페지오: 아르페지오 마지막 음 1.62초 뒤 동시</div>');
+      ], true));
       html += setGroup('트라이어드 옥타브', segRow('triad.octaveMode', s.triad.octaveMode, [
         { val: 'random', label: '랜덤 2옥타브' }, { val: 'fixed', label: '고정' }
-      ]) + '<div class="set-note">랜덤: 문제마다 피아노는 A3 기준 -6/+6(Eb3/Eb4), 기타는 A2/A3(0/+12) 중 랜덤 · 고정: 기본 옥타브 하나로만 재생</div>');
+      ]));
     } else if (m === 'seventh') {
       var sc = allSeventhTypes().map(function (t) {
         if (t.custom) return customChordRow(t, 'seventh');
@@ -3320,10 +3328,10 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       html += setGroup('출제할 세븐스코드', '<div class="checks">' + sc + '</div>' + customChordAddHtml('seventh'));
       html += setGroup('재생 방식', segRow('seventh.playback', s.seventh.playback, [
         { val: 'strum', label: '동시(스트럼)' }, { val: 'arp', label: '아르페지오' }, { val: 'both', label: '동시+아르페지오' }, { val: 'random', label: '랜덤' }
-      ], true) + '<div class="set-note">동시·아르페지오는 두 번 연속 재생 — 동시 · 아르페지오 · 동시+아르페지오 모두 앞 단계 마지막 음 시작 후 1.62초 간격 · 동시: 1.62초 간격 두 번 · 아르페지오: 아르페지오 두 번(1.62초) · 동시+아르페지오: 아르페지오 마지막 음 1.62초 뒤 동시</div>');
+      ], true));
       html += setGroup('세븐스코드 옥타브', segRow('seventh.octaveMode', s.seventh.octaveMode, [
         { val: 'random', label: '랜덤 2옥타브' }, { val: 'fixed', label: '고정' }
-      ]) + '<div class="set-note">랜덤: 문제마다 피아노는 A3 기준 -6/+6(Eb3/Eb4), 기타는 A2/A3(0/+12) 중 랜덤 · 고정: 기본 옥타브 하나로만 재생</div>');
+      ]));
     } else if (m === 'interval') {
       var ic = INTERVALS.map(function (x) {
         return checkRow('interval.enabled.' + x.st, !!s.interval.enabled[x.st], x.label, x.short + ' · ' + x.song, { key: 'interval:' + x.st, label: x.label });
@@ -3331,16 +3339,16 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       html += setGroup('출제할 음정', '<div class="checks">' + ic + '</div>');
       html += setGroup('음정 범위', segRow('interval.range', s.interval.range, [
         { val: 'major', label: '메이저 스케일' }, { val: 'minor', label: '마이너 스케일' }, { val: 'all', label: '전체' }
-      ]) + '<div class="set-note">메이저 스케일: 장2·장3·완4·완5·장6·장7·완8 · 마이너 스케일: 장2·단3·완4·완5·단6·단7·완8 · 전체: 12음정 모두</div>');
+      ]));
       html += setGroup('방향', segRow('interval.direction', s.interval.direction, [
         { val: 'up', label: '상행' }, { val: 'down', label: '하행' }, { val: 'mix', label: '랜덤' }
-      ], true) + '<div class="set-note">따로 들을 때의 순서 — 상행: 낮은 음 → 높은 음 · 하행: 높은 음 → 낮은 음 · 랜덤: 문제마다 상행/하행</div>');
+      ], true) + '<div class="set-note">상행·하행 모두 첫 음이 기준음</div>');
       html += setGroup('재생 방식', segRow('interval.playback', s.interval.playback, [
         { val: 'melodic', label: '따로(선율)' }, { val: 'harmonic', label: '동시(화성)' }, { val: 'both', label: '따로 + 동시' }, { val: 'random', label: '랜덤' }
-      ], true) + '<div class="set-note">따로(선율): 방향 순서로 두 음 따로 두 번(1.62초 간격) · 동시(화성): 두 음 함께 두 번(1.62초 간격) · 따로 + 동시: 따로 마지막 음 1.62초 뒤 동시 · 랜덤: 문제마다 따로/동시/따로+동시</div>');
+      ], true));
       html += setGroup('인터벌 옥타브', segRow('interval.octaveMode', s.interval.octaveMode, [
         { val: 'random', label: '랜덤 2옥타브' }, { val: 'fixed', label: '고정' }
-      ]) + '<div class="set-note">랜덤: 문제마다 피아노는 A3 기준 -6/+6(Eb3/Eb4), 기타는 A2/A3(0/+12) 중 랜덤 · 고정: 기본 옥타브 하나로만 재생</div>');
+      ]));
     }
 
     var optChecks =
@@ -3545,9 +3553,22 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     if (!best) return [midiName(low), midiName(high)];
     return [spellIntervalNote(low, best.li, best.al), spellIntervalNote(high, best.hi, best.ah)];
   }
+  /* 표시 음이름의 옥타브 숫자만 옮긴다 (예: G4, -1 → G3) */
+  function shiftOctaveName(name, delta) {
+    return String(name).replace(/(-?\d+)$/, function (m, o) { return String(parseInt(o, 10) + delta); });
+  }
+  /* 인터벌 정답 표시 음이름 — 첫 음(기준음) → 두 번째 음 순서.
+     상행: A3 – B3 · 하행: C4 – G3(완전5도) · C4 – B3(장7도) · C4 – C3(완전8도)
+     이명동음 표기는 상행과 같은 알파벳 간격 규칙(intervalSpellPair)로 정하고, 하행은 위 음을 옥타브 내린다. */
   function intervalNotesText(q, sound) {
     var pair = questionIntervalMidis(q, sound);
-    var names = intervalSpellPair(pair[0], pair[1] - pair[0]);
+    var st = Number(q.semitone) || 0;
+    var names = intervalSpellPair(pair[0], st);
+    if (q.direction === 'down') {
+      var upMidi = pair[0] + st;
+      var octShift = Math.round((pair[1] - upMidi) / 12);
+      return names[0] + ' – ' + shiftOctaveName(names[1], octShift);
+    }
     return names[0] + ' – ' + names[1];
   }
 
@@ -3931,6 +3952,12 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     var focusPath = focusEl && focusEl.dataset ? (focusEl.dataset.set || null) : null;
     applyVisibility();
     /* 어떤 설정을 바꿔도 현재 풀고 있는 문제는 리셋하지 않는다 (다음 문제부터 새 설정 적용) */
+    if (path === 'interval.range') {
+      /* 음정 범위 클릭 → 위 '출제할 음정' 체크박스 즉시 동기화 (메이저 7개 / 마이너 7개 / 전체 12개) */
+      var rset = INTERVAL_SCALES[state.settings.interval.range] || INTERVAL_SCALES.all;
+      for (var rst = 1; rst <= 12; rst++) state.settings.interval.enabled[rst] = rset.indexOf(rst) >= 0;
+      saveState();
+    }
     if (path === 'progression.notation') {
       refreshNotationViews();
     } else if (path === 'options.showInputHint') {
@@ -4220,6 +4247,19 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     btnEarClean.addEventListener('click', doPlayEarClean);
     btnReplayAnswer.addEventListener('click', function () { doPlayAnswer(false); });
     btnNext.addEventListener('click', goNext);
+    /* 재생 관련 버튼 8개: 마우스·터치 클릭(e.detail > 0)이면 즉시 blur —
+       클릭한 재생 버튼에 포커스가 남아 Enter/Space로 다음 문제로 넘어가지 않던 문제 수정.
+       주관식 모드에서는 정답 입력칸으로 포커스를 되돌린다(객관식은 문서로). */
+    var PLAY_BTNS = [btnOrb, btnListen, btnReplay, btnAlt, btnAltSingle, btnAltChord, btnEarClean, btnReplayAnswer];
+    PLAY_BTNS.forEach(function (b) {
+      if (!b) return;
+      b.addEventListener('click', function (e) {
+        if (e && e.detail > 0) {
+          try { b.blur(); } catch (err) {}
+          if (state.answerMode === 'input') focusAnswerInputSoon({ allowAnswered: true });
+        }
+      });
+    });
     btnReview.addEventListener('click', toggleReview);
     btnReset.addEventListener('click', openResetModal);
     var resetCloseBtn = $('resetClose'), btnResetModeEl = $('btnResetMode'), btnResetAllEl = $('btnResetAll'), btnResetCancelEl = $('btnResetCancel');
@@ -4489,6 +4529,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       }
       if (e.key === 'Escape' && syncWrap.classList.contains('open')) { closeSyncModal(); return; }
       if (e.key === 'Escape' && choicePopOpen()) { closeChoicePop(); return; }
+      var fromPlayBtn = PLAY_BTNS.indexOf(t) >= 0;
+      var plainFocus = !t || t === document.body || t === document.documentElement;
       if (e.key === ' ' || e.code === 'Space') {
         /* input·textarea·select·summary 등에 포커스가 있으면 기본 동작을 방해하지 않는다 */
         var soft = t && t.closest ? t.closest('input, textarea, select, summary, [contenteditable="true"]') : null;
@@ -4507,6 +4549,10 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
           /* 설정 패널·커스텀 추가 폼·동기화 등 다른 입력칸에서는 띄어쓰기를 가로채지 않는다 */
           return;
         }
+        /* #btnNext에 포커스가 있으면 기본 버튼 클릭(→ 다음 문제)에 맡긴다 */
+        if (t === btnNext) return;
+        /* 재생 버튼(Tab 포커스 포함)·문서에 포커스가 있고 정답 확인 후라면 Space → 다음 문제 */
+        if (session.answered && (fromPlayBtn || plainFocus)) { e.preventDefault(); goNext(); return; }
         e.preventDefault();
         /* Space = 항상 현재 문제 다시 듣기(↺ 다시 듣기와 동일, 귀 청소 없이)
            재생 중이어도 기존 소리를 즉시 끊고 처음부터 다시 재생한다 (doPlayQuestion → beginAudio → haltAudio) */
@@ -4514,6 +4560,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         return;
       }
       if (e.key === 'Enter') {
+        /* 재생 버튼에 포커스가 남아 있어도 정답 확인 후 Enter → 버튼 재클릭이 아니라 다음 문제 */
+        if (fromPlayBtn && session.answered) { e.preventDefault(); goNext(); return; }
         if (tag === 'BUTTON' || tag === 'SUMMARY' || tag === 'A') return;
         var softEnter = t && t.closest ? t.closest('input, textarea, select, summary, [contenteditable="true"]') : null;
         if (softEnter) {
@@ -5042,7 +5090,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=8', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=9', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 })();
