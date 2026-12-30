@@ -152,7 +152,7 @@
   .btn-on{background:rgba(57,213,192,.14);border-color:rgba(57,213,192,.45);color:#8ef2e6}
   .btn-clean{padding:8px 12px;font-size:12.5px;border-radius:999px;background:rgba(57,213,192,.07);border:1px dashed rgba(57,213,192,.4);color:#8ee9dd}
   .btn-clean:hover{background:rgba(57,213,192,.14)}
-  .btn-hint{padding:6px 12px;font-size:12.5px;border-radius:999px;background:rgba(255,255,255,.035);border:1px dashed var(--border-strong);color:var(--muted);font-weight:700}
+  .btn-hint{display:inline-flex;align-items:center;justify-content:center;width:132px;height:32px;padding:0;font-size:12.5px;line-height:1;border-radius:999px;background:rgba(255,255,255,.035);border:1px dashed var(--border-strong);color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden}
   .btn-hint:hover{color:var(--text);border-color:rgba(255,255,255,.28)}
 
   /* ---------- layout ---------- */
@@ -167,7 +167,7 @@
   /* ---------- question card ---------- */
   .question-card{padding:20px 26px 24px;display:flex;flex-direction:column;gap:14px;min-height:560px;min-width:0}
   .q-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:26px}
-  .hide-toggle{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--muted);font-size:11.5px;font-weight:800;white-space:nowrap;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+  .hide-toggle{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;width:132px;height:26px;padding:0;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--muted);font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
   .hide-toggle:hover{border-color:var(--accent-2);color:var(--text)}
   .hide-toggle[aria-pressed="true"]{border-color:rgba(246,183,60,.65);background:rgba(246,183,60,.14);color:var(--accent-2)}
   .hide-toggle:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
@@ -201,13 +201,21 @@
   .playing .wave i:nth-child(4){animation-delay:.36s}
   .playing .wave i:nth-child(5){animation-delay:.48s}
   @keyframes waveBounce{0%,100%{height:5px}50%{height:18px}}
-  .play-status{font-size:13px;font-weight:700;color:var(--muted);text-align:center;min-height:20px;letter-spacing:.01em;transition:color .15s}
+  .play-status{font-size:13px;font-weight:700;color:var(--muted);text-align:center;width:100%;height:20px;line-height:20px;min-height:20px;letter-spacing:.01em;transition:color .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .play-status[data-kind="clean"]{color:#82f0e2}
   .play-status[data-kind="play"]{color:var(--accent-2)}
-  .listen-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  /* 문제창 듣기 버튼 — 라벨(▶ 문제 듣기 ↔ ■ 정지 등)이 바뀌어도 버튼 위치·크기가 0px도 움직이지 않게 고정 그리드 */
+  .listen-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"listen replay alt clean";gap:8px;align-items:stretch;width:100%;max-width:720px;margin:0 auto}
   .listen-row [hidden]{display:none!important}
-  .alt-split{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:136px}
-  .alt-split .btn{width:100%;padding:10px 6px}
+  .listen-row .btn{width:100%;min-width:0;min-height:44px;padding-left:8px;padding-right:8px}
+  #btnListen{grid-area:listen}
+  #btnReplay{grid-area:replay}
+  #btnAlt{grid-area:alt}
+  #altSplit{grid-area:alt}
+  #btnEarClean{grid-area:clean}
+  .listen-row.no-alt{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"listen replay clean"}
+  .alt-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;width:100%;min-width:0}
+  .alt-split .btn{width:100%;min-width:0;padding:10px 4px}
 
   /* ---------- choices ---------- */
   .answer{margin-top:2px;min-width:0}
@@ -364,7 +372,7 @@
 
   /* ---------- 객관식 보기 숨기기 ---------- */
   .choice-toolbar{display:flex;justify-content:center;margin-bottom:9px}
-  .choice-eye{padding:7px 14px;font-size:12.5px;border-radius:999px;background:rgba(246,183,60,.08);border:1px dashed rgba(246,183,60,.5);color:var(--accent-2);font-weight:800;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+  .choice-eye{display:inline-flex;align-items:center;justify-content:center;width:148px;height:34px;padding:0;font-size:12.5px;line-height:1;white-space:nowrap;overflow:hidden;border-radius:999px;background:rgba(246,183,60,.08);border:1px dashed rgba(246,183,60,.5);color:var(--accent-2);font-weight:800;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
   .choice-eye:hover{background:rgba(246,183,60,.16);border-color:var(--accent)}
   .choices-hidden-note{display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;max-width:640px;margin:0 auto;padding:16px 14px;border-radius:14px;border:1px dashed var(--border-strong);background:rgba(255,255,255,.03);color:var(--muted);font-size:13px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
   .choices-hidden-note b{color:var(--accent-2)}
@@ -476,14 +484,16 @@
     .stat-note .swap-short{display:inline}
     .stat-actions{flex:1 1 100%;justify-content:flex-end;margin-left:0}
     .question-card{padding:15px 14px 18px;gap:12px;border-radius:16px}
+    .q-head{min-height:60px;align-content:flex-start}
     .q-prompt{font-size:18px}
     .orb-wrap{width:88px;height:88px}
     .play-orb svg{width:32px;height:32px}
-    .listen-row{gap:6px}
-    .listen-row .btn{padding:9px 12px;font-size:13px;border-radius:11px}
-    .alt-split{width:116px;gap:3px}
+    .listen-row{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"listen replay" "alt clean";max-width:none}
+    .listen-row.no-alt{grid-template-areas:"listen replay" "clean clean"}
+    .listen-row .btn{padding:9px 8px;font-size:13px;border-radius:11px;min-height:42px}
+    .alt-split{gap:3px}
     .alt-split .btn{padding:9px 4px;font-size:13px}
-    .btn-clean{padding:8px 10px;font-size:12px}
+    .btn-clean{padding:8px 8px;font-size:12px}
     .choices{gap:8px}
     .choice{padding:10px 10px;min-height:50px;gap:8px}
     .choice .c-label{font-size:14px}
@@ -491,6 +501,29 @@
     .feedback{padding:13px 14px}
     .fb-answer{font-size:15px}
     .fb-actions .btn{flex:1 1 auto}
+    /* 정답 확인 피드백: 모바일에서는 화면 하단 고정 바(엄지 바로 아래, 스크롤 없음) */
+    body.has-feedback .app{padding-bottom:calc(var(--fb-h, 180px) + 28px + env(safe-area-inset-bottom))}
+    .feedback{
+      position:fixed;left:0;right:0;bottom:0;z-index:60;
+      width:100%;max-width:none;margin:0;
+      border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0;
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      gap:5px;max-height:46vh;overflow-y:auto;
+      box-shadow:0 -12px 32px rgba(0,0,0,.55);
+      animation:riseBar .18s ease-out;
+      background:#141b28;
+    }
+    .feedback.ok{background:linear-gradient(180deg,#1a322b,#141b28)}
+    .feedback.bad{background:linear-gradient(180deg,#3a2226,#1c151a)}
+    @keyframes riseBar{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+    .feedback .fb-head{flex-wrap:nowrap;gap:5px 7px;min-width:0}
+    .feedback .fb-icon{width:22px;height:22px;font-size:12px}
+    .feedback .fb-title{font-size:15px;white-space:nowrap}
+    .feedback .fb-answer{font-size:13.5px;margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .feedback .fb-answer .fb-sub{font-size:11px;margin-left:3px}
+    .feedback .fb-detail{font-size:12px;line-height:1.45;gap:1px}
+    .feedback .fb-actions{flex-wrap:nowrap;gap:8px;margin-top:2px}
+    .feedback .fb-actions .btn{flex:1 1 0;min-width:0;min-height:46px;padding:0 8px;font-size:14.5px;border-radius:12px}
     .wrong-card{padding:12px 14px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -614,7 +647,7 @@
         <div class="play-status" id="playStatus" data-kind="idle">눌러서 문제 듣기 · 스페이스로 다시 듣기</div>
       </div>
 
-      <div class="listen-row">
+      <div class="listen-row" id="listenRow">
         <button type="button" class="btn btn-primary" id="btnListen" aria-pressed="false">▶ 문제 듣기</button>
         <button type="button" class="btn btn-ghost" id="btnReplay">↺ 다시 듣기</button>
         <button type="button" class="btn btn-ghost" id="btnAlt">♪ 기준 화음 듣기</button>
@@ -655,7 +688,7 @@
         </div>
         <div class="fb-detail" id="fbDetail"></div>
         <div class="fb-actions">
-          <button type="button" class="btn btn-ghost" id="btnReplayAnswer">▶ 정답 소리 다시 듣기</button>
+          <button type="button" class="btn btn-ghost" id="btnReplayAnswer">▶ 정답 듣기</button>
           <button type="button" class="btn btn-primary" id="btnNext">다음 문제 →</button>
         </div>
       </div>
@@ -1675,9 +1708,11 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
        v1.6: 동시(화성) 2회 간격 = '1회차 시작 → 2회차 시작 = 1.62s' (울림 1.5s + 여백 0.12s)
        v10: 선율(따로) 뒤에 이어지는 소리는 '1회차 두 번째 음 시작 → 다음 소리 시작 = 1.00s'로 줄인다
             (울림 0.88s + 여백 0.12s = 1.00s). 동시(화성) 2회 반복은 1.62s 그대로.
-       melodic: 방향 순서로 두 음 따로(@0, @0.62 · 울림 0.88s) → 두 번째 음 시작 1.00s 뒤(@1.62) 한 번 더(울림 1.5s)
+       v11: 선율(따로) 뒤에 이어지는 소리 간격을 1.00s → 1.30s로 늘린다
+            (울림 1.18s + 여백 0.12s = 1.30s). 동시(화성) 2회 반복은 1.62s 그대로.
+       melodic: 방향 순서로 두 음 따로(@0, @0.62 · 울림 1.18s) → 두 번째 음 시작 1.30s 뒤(@1.92) 한 번 더(울림 1.5s)
        harmonic: 두 음 동시(화성) → 1.62s 뒤 한 번 더 (첫 타격 1.5s + 0.12s 여백 = 1.62s · 두 번째 타격 1.7s → 전체 3.32s)
-       both: 방향 순서 따로(@0, @0.62 · 울림 0.88s) → 두 번째 음 시작 1.00s 뒤(@1.62) 동시 한 번(1.5s)
+       both: 방향 순서 따로(@0, @0.62 · 울림 1.18s) → 두 번째 음 시작 1.30s 뒤(@1.92) 동시 한 번(1.5s)
        separate: 보조 버튼 — 방향 순서로 두 음 따로 1회 (dur = gap + singleDur) */
     /* 인터벌 두 음의 재생 쌍 — 첫 음(root=기준음)이 항상 기준!
        상행: [root, root + semitone]
@@ -1705,8 +1740,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       var hitGap = 1.62;               /* 동시(화성) 2회 간격 — 1회차 시작 → 2회차 시작 (유지) */
       var singleDur = hitGap - stageGap;  /* 1.5s — 한 음 울림 길이 (1.5 + 0.12 = 1.62) */
       var harmonicDur = 1.5;           /* 동시 1회(once · 따로+동시 2단계) 울림 길이 */
-      var melNextGap = 1.0;            /* v10: 선율 뒤 다음 소리까지 — 1회차 두 번째 음 시작 → 다음 소리 시작 (0.88 + 0.12 = 1.00) */
-      var melPreDur = 0.88;            /* v10: 선율 1회차(다음 단계 전) 음들이 울리는 길이 */
+      var melNextGap = 1.3;            /* v11: 선율 뒤 다음 소리까지 — 1회차 두 번째 음 시작 → 다음 소리 시작 (1.18 + 0.12 = 1.30) */
+      var melPreDur = 1.18;            /* v11: 선율 1회차(다음 단계 전) 음들이 울리는 길이 */
       var pair = intervalPair(root, semitone, dir);
       var first = pair[0];             /* 항상 기준음 root */
       var second = pair[1];            /* 상행이면 위, 하행이면 아래 */
@@ -1754,8 +1789,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         };
       }
       if (playback === 'both') {
-        var stage1Dur = gap + melPreDur;   /* 선율 1회차: 두 번째 음 시작(0.62) + 울림 0.88 = 1.50s */
-        var stage2At = gap + melNextGap;   /* 따로 두 번째 음 시작(@0.62) + 1.00s = 1.62s */
+        var stage1Dur = gap + melPreDur;   /* 선율 1회차: 두 번째 음 시작(0.62) + 울림 1.18 = 1.80s */
+        var stage2At = gap + melNextGap;   /* 따로 두 번째 음 시작(@0.62) + 1.30s = 1.92s */
         scheduleNote(sound, first, at, melPreDur, 0.82);
         scheduleNote(sound, second, at + gap, melPreDur, 0.82);
         scheduleNote(sound, first, at + stage2At, harmonicDur, 0.8);
@@ -1772,9 +1807,9 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
           ]
         };
       }
-      /* melodic(따로) 2회: 같은 방향·순서로 두 번 — 1회차 두 번째 음 시작 → 2회차 첫 음 시작 = 1.00s */
+      /* melodic(따로) 2회: 같은 방향·순서로 두 번 — 1회차 두 번째 음 시작 → 2회차 첫 음 시작 = 1.30s */
       var melodicPass = gap + singleDur;      /* 2회차(마지막) 길이: 0.62 + 1.5 = 2.12s */
-      var melodicAt2 = gap + melNextGap;      /* 따로 두 번째 음 시작(@0.62) + 1.00s = 1.62s */
+      var melodicAt2 = gap + melNextGap;      /* 따로 두 번째 음 시작(@0.62) + 1.30s = 1.92s */
       scheduleNote(sound, first, at, melPreDur, 0.82);
       scheduleNote(sound, second, at + gap, melPreDur, 0.82);
       scheduleNote(sound, first, at + melodicAt2, singleDur, 0.82);
@@ -2326,14 +2361,14 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
        · 아르페지오(arp): 아르페지오 → 0.12s → 아르페지오 (기존 단일 아르페지오를 두 번, 첫 아르페지오 2회 간격 1.62s)
        · both: 아르페지오 전체 길이(dur = 마지막 음 시작 + 1.5s) + 0.12s 여백 = 마지막 음 시작 후 정확히 1.62s 뒤 동시 한 번
      v1.5: 동시 두 번 타격 간격을 아르페지오 두 번 간격과 같은 1.62s(1.5s + 0.12s)로 통일 — 동시·아르페지오·동시+아르페지오 모두 마지막 음 시작 후 1.62s */
-  var STAGE_GAP = 0.12;            /* 울림 끝 → 다음 단계 시작 여백 (0.88 + 0.12 = 1.00) */
+  var STAGE_GAP = 0.12;            /* 울림 끝 → 다음 단계 시작 여백 (1.18 + 0.12 = 1.30) */
   var CHORD_HIT_GAP = 1.62;        /* 동시 두 타격 사이 간격 (첫 타격 시작 → 두 번째 타격 시작) = 1.5 + 0.12 — 유지 */
   var CHORD_HIT_FIRST_DUR = 1.5;   /* 첫 타격이 울리는 길이 */
   var CHORD_HIT_SECOND_DUR = 1.7;  /* 두 번째 타격이 울리는 길이 (기존 단일 타격과 동일) */
-  /* v10: 아르페지오(또는 선율) 뒤에 나오는 소리(아르페지오 2회 · 동시+아르페지오)는
-         아르페지오 마지막 음 시작 → 다음 소리 시작 = 1.00s (울림 0.88s + 여백 0.12s) */
-  var ARP_NEXT_GAP = 1.0;
-  var ARP_PRE_DUR = 0.88;          /* 다음 단계로 넘어가기 전 아르페지오 음들이 울리는 길이 */
+  /* v11: 아르페지오(또는 선율) 뒤에 나오는 소리(아르페지오 2회 · 동시+아르페지오)는
+         아르페지오 마지막 음 시작 → 다음 소리 시작 = 1.30s (울림 1.18s + 여백 0.12s) */
+  var ARP_NEXT_GAP = 1.3;
+  var ARP_PRE_DUR = 1.18;          /* 다음 단계로 넘어가기 전 아르페지오 음들이 울리는 길이 */
   function resolveChordPlayStyle(pb) {
     if (pb === 'arp' || pb === 'both') return pb;
     return 'strum';
@@ -2343,14 +2378,14 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     var strikeStyle = sound === 'guitar' ? 'strum' : 'block';
     if (playStyle === 'both') {
       var rArp = EarAudio.scheduleChord(midis, { sound: sound, style: 'arp', at: at, dur: ARP_PRE_DUR, vel: v });
-      /* 아르페지오 마지막 음 시작 + 1.00s(= 0.88s 울림 + 0.12s 여백)에 동시 스트럼 */
+      /* 아르페지오 마지막 음 시작 + 1.30s(= 1.18s 울림 + 0.12s 여백)에 동시 스트럼 */
       var at2 = at + rArp.lastNoteOffset + ARP_NEXT_GAP;
       var rStr = EarAudio.scheduleChord(midis, { sound: sound, style: strikeStyle, at: at2, vel: v });
       return { dur: (at2 - at) + rStr.dur, stages: ['arp', 'strum'], gap: ARP_NEXT_GAP,
                stageInfo: { stage1Dur: rArp.dur, stage2Dur: rStr.dur, stage2At: rArp.lastNoteOffset + ARP_NEXT_GAP } };
     }
     if (playStyle === 'arp') {
-      /* 아르페지오 두 번: 1회차 마지막 음 시작 + 1.00s(= 0.88s 울림 + 0.12s 여백)에 2회차 시작 */
+      /* 아르페지오 두 번: 1회차 마지막 음 시작 + 1.30s(= 1.18s 울림 + 0.12s 여백)에 2회차 시작 */
       var a1 = EarAudio.scheduleChord(midis, { sound: sound, style: 'arp', at: at, dur: ARP_PRE_DUR, vel: v });
       var b2 = at + a1.lastNoteOffset + ARP_NEXT_GAP;
       var a2 = EarAudio.scheduleChord(midis, { sound: sound, style: 'arp', at: b2, vel: v });
@@ -3089,6 +3124,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     var isProgMode = state.mode === 'progression';
     btnAlt.hidden = !o.altListenButton || !isProgMode;
     altSplit.hidden = !o.altListenButton || isProgMode;
+    var listenRowEl = $('listenRow');
+    if (listenRowEl) listenRowEl.classList.toggle('no-alt', !o.altListenButton);
   }
 
   function modeStats(m) {
@@ -3494,7 +3531,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     renderDifficultyUI();
     renderAnswerArea();
     if (session.answered) renderFeedback();
-    else { feedbackEl.hidden = true; feedbackEl.className = 'feedback'; }
+    else { feedbackEl.hidden = true; feedbackEl.className = 'feedback'; hideFeedbackBarSpace(); }
     questionCard.classList.toggle('is-answered', !!session.answered);
     questionCard.classList.remove('playing');
     setPlayStatus('', 'idle');
@@ -3503,9 +3540,20 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     applyVisibility();
   }
 
+  function hideFeedbackBarSpace() {
+    document.body.classList.remove('has-feedback');
+    document.body.style.removeProperty('--fb-h');
+  }
+  /* 모바일 하단 고정 피드백 바 높이를 --fb-h로 알려 .app 하단 여백을 맞춘다 */
+  function syncFeedbackBarSpace() {
+    if (feedbackEl.hidden) { hideFeedbackBarSpace(); return; }
+    document.body.classList.add('has-feedback');
+    var h = feedbackEl.getBoundingClientRect().height;
+    if (h > 0) document.body.style.setProperty('--fb-h', Math.ceil(h) + 'px');
+  }
   function renderFeedback() {
     var q = session.question, r = session.result;
-    if (!q || !r) { feedbackEl.hidden = true; return; }
+    if (!q || !r) { feedbackEl.hidden = true; hideFeedbackBarSpace(); return; }
     feedbackEl.hidden = false;
     feedbackEl.className = 'feedback ' + (r.correct ? 'ok' : 'bad');
     var ak = q.answerKey;
@@ -3537,6 +3585,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       }
     }
     fbDetail.innerHTML = lines.join('');
+    syncFeedbackBarSpace();
   }
 
   /* 음정(semitone)에 맞는 온음계 알파벳 간격(2도=1칸 … 8도=7칸) — 트라이톤은 증4도(3칸)로 표기 */
@@ -5116,7 +5165,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=10', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=11', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 })();
