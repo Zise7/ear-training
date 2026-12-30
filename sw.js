@@ -1,7 +1,7 @@
-/* 청음연습 PWA — 오프라인 서비스 워커 (v9)
+/* 청음연습 PWA — 오프라인 서비스 워커 (v10)
    HTML(문서 이동)·매니페스트(*.webmanifest)는 network-first + 캐시 fallback,
    아이콘 등 정적 자산은 cache-first. 요청 URL(쿼리 포함)을 정확히 매칭한다. */
-var CACHE_NAME = 'ear-training-v9';
+var CACHE_NAME = 'ear-training-v10';
 var ASSETS = [
   './',
   './index.html',

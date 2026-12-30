@@ -1672,11 +1672,12 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 
     /* 두 음 재생 — 방향(direction: up/down)과 재생 방식(playback: melodic/harmonic/both)은 별개 옵션
        v1.4: 따로(melodic)·동시(harmonic)는 같은 소리를 두 번 연속 들려준다.
-       v1.6: 모든 모드의 단계 간격을 '앞 단계 마지막 음 시작 → 다음 단계 시작 = 1.62s'로 통일
-             (트라이어드·세븐스의 동시·아르페지오·동시+아르페지오와 동일 구조: 울림 1.5s + 여백 0.12s = 1.62s)
-       melodic: 방향 순서로 두 음 따로(@0, @0.62 · 울림 1.5s) → 마지막 음 시작 1.62s 뒤(@2.24) 한 번 더
+       v1.6: 동시(화성) 2회 간격 = '1회차 시작 → 2회차 시작 = 1.62s' (울림 1.5s + 여백 0.12s)
+       v10: 선율(따로) 뒤에 이어지는 소리는 '1회차 두 번째 음 시작 → 다음 소리 시작 = 1.00s'로 줄인다
+            (울림 0.88s + 여백 0.12s = 1.00s). 동시(화성) 2회 반복은 1.62s 그대로.
+       melodic: 방향 순서로 두 음 따로(@0, @0.62 · 울림 0.88s) → 두 번째 음 시작 1.00s 뒤(@1.62) 한 번 더(울림 1.5s)
        harmonic: 두 음 동시(화성) → 1.62s 뒤 한 번 더 (첫 타격 1.5s + 0.12s 여백 = 1.62s · 두 번째 타격 1.7s → 전체 3.32s)
-       both: 방향 순서 따로(@0, @0.62 · 울림 1.5s) → 마지막 음 시작 1.62s 뒤(@2.24) 동시 한 번(1.5s)
+       both: 방향 순서 따로(@0, @0.62 · 울림 0.88s) → 두 번째 음 시작 1.00s 뒤(@1.62) 동시 한 번(1.5s)
        separate: 보조 버튼 — 방향 순서로 두 음 따로 1회 (dur = gap + singleDur) */
     /* 인터벌 두 음의 재생 쌍 — 첫 음(root=기준음)이 항상 기준!
        상행: [root, root + semitone]
@@ -1700,10 +1701,12 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       var playback = opt.playback === 'harmonic' || opt.playback === 'both' ? opt.playback : 'melodic';
       var separate = !!opt.separate;
       var gap = 0.62;                  /* 따로(선율) 안의 두 음 사이 간격 — 그대로 유지 */
-      var stageGap = 0.12;             /* 울림 끝 → 다음 단계 시작 여백 */
-      var hitGap = 1.62;               /* 앞 단계 마지막 음 시작 → 다음 단계 시작 (전 모드 공통) */
-      var singleDur = hitGap - stageGap;  /* 1.5s — 간격에 맞춘 한 음 울림 길이 (1.5 + 0.12 = 1.62) */
+      var stageGap = 0.12;             /* 동시 2회: 첫 타격 울림 끝 → 두 번째 타격 여백 */
+      var hitGap = 1.62;               /* 동시(화성) 2회 간격 — 1회차 시작 → 2회차 시작 (유지) */
+      var singleDur = hitGap - stageGap;  /* 1.5s — 한 음 울림 길이 (1.5 + 0.12 = 1.62) */
       var harmonicDur = 1.5;           /* 동시 1회(once · 따로+동시 2단계) 울림 길이 */
+      var melNextGap = 1.0;            /* v10: 선율 뒤 다음 소리까지 — 1회차 두 번째 음 시작 → 다음 소리 시작 (0.88 + 0.12 = 1.00) */
+      var melPreDur = 0.88;            /* v10: 선율 1회차(다음 단계 전) 음들이 울리는 길이 */
       var pair = intervalPair(root, semitone, dir);
       var first = pair[0];             /* 항상 기준음 root */
       var second = pair[1];            /* 상행이면 위, 하행이면 아래 */
@@ -1751,37 +1754,37 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         };
       }
       if (playback === 'both') {
-        var stage1Dur = gap + singleDur;
-        var stage2At = gap + hitGap;     /* 따로 두 번째 음 시작(@0.62) + 1.62s = 2.24s (= stage1Dur + stageGap) */
-        scheduleNote(sound, first, at, singleDur, 0.82);
-        scheduleNote(sound, second, at + gap, singleDur, 0.82);
+        var stage1Dur = gap + melPreDur;   /* 선율 1회차: 두 번째 음 시작(0.62) + 울림 0.88 = 1.50s */
+        var stage2At = gap + melNextGap;   /* 따로 두 번째 음 시작(@0.62) + 1.00s = 1.62s */
+        scheduleNote(sound, first, at, melPreDur, 0.82);
+        scheduleNote(sound, second, at + gap, melPreDur, 0.82);
         scheduleNote(sound, first, at + stage2At, harmonicDur, 0.8);
         scheduleNote(sound, second, at + stage2At, harmonicDur, 0.8);
         return {
           dur: stage2At + harmonicDur,
-          stages: ['melodic', 'harmonic'], direction: dir, playback: 'both', gap: hitGap,
+          stages: ['melodic', 'harmonic'], direction: dir, playback: 'both', gap: melNextGap,
           stage1Dur: stage1Dur, stage2Dur: harmonicDur, stage2At: stage2At,
           timeline: [
-            { stage: 'melodic', midi: first, t: 0, dur: singleDur },
-            { stage: 'melodic', midi: second, t: gap, dur: singleDur },
+            { stage: 'melodic', midi: first, t: 0, dur: melPreDur },
+            { stage: 'melodic', midi: second, t: gap, dur: melPreDur },
             { stage: 'harmonic', midi: first, t: stage2At, dur: harmonicDur },
             { stage: 'harmonic', midi: second, t: stage2At, dur: harmonicDur }
           ]
         };
       }
-      /* melodic(따로) 2회: 같은 방향·순서로 두 번 */
-      var melodicPass = gap + singleDur;
-      var melodicAt2 = gap + hitGap;    /* 따로 두 번째 음 시작(@0.62) + 1.62s = 2.24s */
-      scheduleNote(sound, first, at, singleDur, 0.82);
-      scheduleNote(sound, second, at + gap, singleDur, 0.82);
+      /* melodic(따로) 2회: 같은 방향·순서로 두 번 — 1회차 두 번째 음 시작 → 2회차 첫 음 시작 = 1.00s */
+      var melodicPass = gap + singleDur;      /* 2회차(마지막) 길이: 0.62 + 1.5 = 2.12s */
+      var melodicAt2 = gap + melNextGap;      /* 따로 두 번째 음 시작(@0.62) + 1.00s = 1.62s */
+      scheduleNote(sound, first, at, melPreDur, 0.82);
+      scheduleNote(sound, second, at + gap, melPreDur, 0.82);
       scheduleNote(sound, first, at + melodicAt2, singleDur, 0.82);
       scheduleNote(sound, second, at + melodicAt2 + gap, singleDur, 0.82);
       return {
-        dur: melodicAt2 + melodicPass, stages: ['melodic', 'melodic'], direction: dir, playback: 'melodic', gap: hitGap,
-        stage1Dur: melodicPass, stage2Dur: melodicPass, stage2At: melodicAt2,
+        dur: melodicAt2 + melodicPass, stages: ['melodic', 'melodic'], direction: dir, playback: 'melodic', gap: melNextGap,
+        stage1Dur: gap + melPreDur, stage2Dur: melodicPass, stage2At: melodicAt2,
         timeline: [
-          { stage: 'melodic', midi: first, t: 0, dur: singleDur },
-          { stage: 'melodic', midi: second, t: gap, dur: singleDur },
+          { stage: 'melodic', midi: first, t: 0, dur: melPreDur },
+          { stage: 'melodic', midi: second, t: gap, dur: melPreDur },
           { stage: 'melodic', midi: first, t: melodicAt2, dur: singleDur },
           { stage: 'melodic', midi: second, t: melodicAt2 + gap, dur: singleDur }
         ]
@@ -1862,7 +1865,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         choiceDifficulty: 'normal',
         options: {
           earReset: true,
-          tonicPreview: true,
+          tonicPreview: false,
           altListenButton: true,
           showSongHint: true,
           autoReplayAnswer: true,
@@ -1888,6 +1891,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         interval: { range: 'all', direction: 'up', playback: 'melodic', octaveMode: 'random', enabled: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true, 10: true, 11: true, 12: true } }
       },
       stats: { total: 0, correct: 0, streak: 0, bestStreak: 0, byMode: byMode },
+      qSeq: 0,
       wrong: []
     };
   }
@@ -2000,6 +2004,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       if (bm.correct > bm.total) bm.correct = bm.total;
       if (bm.streak > bm.bestStreak) bm.bestStreak = bm.streak;
     });
+    if (typeof st.qSeq !== 'number' || !isFinite(st.qSeq) || st.qSeq < 0) st.qSeq = 0;
+    st.qSeq = Math.floor(st.qSeq);
     if (!Array.isArray(st.wrong)) st.wrong = [];
   }
 
@@ -2007,12 +2013,13 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
   function buildStateFromSaved(saved) {
     var def = defaultState();
     if (!saved || typeof saved !== 'object') return def;
+    var hasQSeq = typeof saved.qSeq === 'number' && isFinite(saved.qSeq) && saved.qSeq >= 0;
     var merged = mergeInto(def, saved);
     merged.wrong = [];
     if (Array.isArray(saved.wrong)) {
       saved.wrong.forEach(function (w) {
         if (!w || typeof w.id !== 'string' || !w.desc || typeof w.desc !== 'object' || !MODE_KO[w.mode]) return;
-        merged.wrong.push({
+        var rec = {
           id: w.id,
           ts: typeof w.ts === 'number' ? w.ts : Date.now(),
           mode: w.mode,
@@ -2022,7 +2029,10 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
           questionText: String(w.questionText == null ? '' : w.questionText),
           detail: String(w.detail == null ? '' : w.detail),
           desc: w.desc
-        });
+        };
+        /* atQ = 이 오답을 만들었을 때의 문제 번호(qSeq). 구버전 항목에는 없음 → 숫자일 때만 보존 */
+        if (typeof w.atQ === 'number' && isFinite(w.atQ) && w.atQ >= 0) rec.atQ = Math.floor(w.atQ);
+        merged.wrong.push(rec);
       });
       merged.wrong = merged.wrong.slice(0, 100);
     }
@@ -2038,6 +2048,10 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       merged.settings.progression.enabled = en;
     }
     sanitizeState(merged, def);
+    if (!hasQSeq) {
+      /* 구버전 데이터(qSeq 없음): 지금까지 푼 문제 수(stats.total)를 시작 번호로 삼는다 */
+      merged.qSeq = merged.stats.total;
+    }
     return merged;
   }
 
@@ -2312,10 +2326,14 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
        · 아르페지오(arp): 아르페지오 → 0.12s → 아르페지오 (기존 단일 아르페지오를 두 번, 첫 아르페지오 2회 간격 1.62s)
        · both: 아르페지오 전체 길이(dur = 마지막 음 시작 + 1.5s) + 0.12s 여백 = 마지막 음 시작 후 정확히 1.62s 뒤 동시 한 번
      v1.5: 동시 두 번 타격 간격을 아르페지오 두 번 간격과 같은 1.62s(1.5s + 0.12s)로 통일 — 동시·아르페지오·동시+아르페지오 모두 마지막 음 시작 후 1.62s */
-  var STAGE_GAP = 0.12;            /* 두 단계 사이 여백 (아르페지오 2회 · both 공통) */
-  var CHORD_HIT_GAP = 1.62;        /* 동시 두 타격 사이 간격 (첫 타격 시작 → 두 번째 타격 시작) = 1.5 + 0.12 */
-  var CHORD_HIT_FIRST_DUR = 1.5;   /* 첫 타격이 울리는 길이 (아르페지오 마지막 음 noteDur 1.5와 동일) */
+  var STAGE_GAP = 0.12;            /* 울림 끝 → 다음 단계 시작 여백 (0.88 + 0.12 = 1.00) */
+  var CHORD_HIT_GAP = 1.62;        /* 동시 두 타격 사이 간격 (첫 타격 시작 → 두 번째 타격 시작) = 1.5 + 0.12 — 유지 */
+  var CHORD_HIT_FIRST_DUR = 1.5;   /* 첫 타격이 울리는 길이 */
   var CHORD_HIT_SECOND_DUR = 1.7;  /* 두 번째 타격이 울리는 길이 (기존 단일 타격과 동일) */
+  /* v10: 아르페지오(또는 선율) 뒤에 나오는 소리(아르페지오 2회 · 동시+아르페지오)는
+         아르페지오 마지막 음 시작 → 다음 소리 시작 = 1.00s (울림 0.88s + 여백 0.12s) */
+  var ARP_NEXT_GAP = 1.0;
+  var ARP_PRE_DUR = 0.88;          /* 다음 단계로 넘어가기 전 아르페지오 음들이 울리는 길이 */
   function resolveChordPlayStyle(pb) {
     if (pb === 'arp' || pb === 'both') return pb;
     return 'strum';
@@ -2324,20 +2342,20 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     var v = typeof vel === 'number' ? vel : 0.82;
     var strikeStyle = sound === 'guitar' ? 'strum' : 'block';
     if (playStyle === 'both') {
-      var rArp = EarAudio.scheduleChord(midis, { sound: sound, style: 'arp', at: at, vel: v });
-      /* 아르페지오 전체 길이(dur = 마지막 음 시작 + 1.5s) + 0.12s 여백 → 마지막 음 시작 후 1.62s에 동시 스트럼 */
-      var at2 = at + rArp.dur + STAGE_GAP;
+      var rArp = EarAudio.scheduleChord(midis, { sound: sound, style: 'arp', at: at, dur: ARP_PRE_DUR, vel: v });
+      /* 아르페지오 마지막 음 시작 + 1.00s(= 0.88s 울림 + 0.12s 여백)에 동시 스트럼 */
+      var at2 = at + rArp.lastNoteOffset + ARP_NEXT_GAP;
       var rStr = EarAudio.scheduleChord(midis, { sound: sound, style: strikeStyle, at: at2, vel: v });
-      return { dur: (at2 - at) + rStr.dur, stages: ['arp', 'strum'], gap: (rArp.dur - rArp.lastNoteOffset) + STAGE_GAP,
-               stageInfo: { stage1Dur: rArp.dur, stage2Dur: rStr.dur, stage2At: rArp.dur + STAGE_GAP } };
+      return { dur: (at2 - at) + rStr.dur, stages: ['arp', 'strum'], gap: ARP_NEXT_GAP,
+               stageInfo: { stage1Dur: rArp.dur, stage2Dur: rStr.dur, stage2At: rArp.lastNoteOffset + ARP_NEXT_GAP } };
     }
     if (playStyle === 'arp') {
-      /* 아르페지오 두 번: 같은 아르페지오를 0.12s 여백을 두고 한 번 더 */
-      var a1 = EarAudio.scheduleChord(midis, { sound: sound, style: 'arp', at: at, vel: v });
-      var b2 = at + a1.dur + STAGE_GAP;
+      /* 아르페지오 두 번: 1회차 마지막 음 시작 + 1.00s(= 0.88s 울림 + 0.12s 여백)에 2회차 시작 */
+      var a1 = EarAudio.scheduleChord(midis, { sound: sound, style: 'arp', at: at, dur: ARP_PRE_DUR, vel: v });
+      var b2 = at + a1.lastNoteOffset + ARP_NEXT_GAP;
       var a2 = EarAudio.scheduleChord(midis, { sound: sound, style: 'arp', at: b2, vel: v });
-      return { dur: (b2 - at) + a2.dur, stages: ['arp', 'arp'], gap: STAGE_GAP,
-               stageInfo: { stage1Dur: a1.dur, stage2Dur: a2.dur, stage2At: a1.dur + STAGE_GAP } };
+      return { dur: (b2 - at) + a2.dur, stages: ['arp', 'arp'], gap: ARP_NEXT_GAP,
+               stageInfo: { stage1Dur: a1.dur, stage2Dur: a2.dur, stage2At: a1.lastNoteOffset + ARP_NEXT_GAP } };
     }
     /* 동시(스트럼/블록) 두 번: 같은 화음을 1.62s(1.5s + 0.12s 여백) 간격으로 두 번 친다 */
     var s1 = EarAudio.scheduleChord(midis, { sound: sound, style: strikeStyle, at: at, dur: CHORD_HIT_FIRST_DUR, vel: v });
@@ -3130,13 +3148,14 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     applyVisibility();
   }
 
-  function fmtWhen(ts) {
-    var diff = Date.now() - ts;
-    if (diff < 60000) return '방금 전';
-    if (diff < 3600000) return Math.floor(diff / 60000) + '분 전';
-    if (diff < 86400000) return Math.floor(diff / 3600000) + '시간 전';
-    var d = new Date(ts);
-    return (d.getMonth() + 1) + '/' + d.getDate();
+  /* 오답 노트 표시: 시간 대신 '몇 문제 전' — 문제를 1개 답할 때마다 qSeq +1, 오답 entry.atQ와의 차이로 계산 */
+  function fmtWrongAgo(w, idx) {
+    if (w && typeof w.atQ === 'number' && isFinite(w.atQ)) {
+      var n = Math.max(1, state.qSeq - w.atQ + 1);
+      return n + '문제 전';
+    }
+    /* 구버전 항목(atQ 없음): state.wrong 맨 위가 가장 최근(idx 0)이므로 idx+1 */
+    return (idx + 1) + '문제 전';
   }
 
   function wrongEntryView(w) {
@@ -3157,10 +3176,10 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       wrongList.innerHTML = '<p class="empty">아직 오답이 없어요.<br>틀린 문제는 여기에 모여 다시 풀 수 있어요.</p>';
       return;
     }
-    wrongList.innerHTML = state.wrong.map(function (w) {
+    wrongList.innerHTML = state.wrong.map(function (w, idx) {
       var v = wrongEntryView(w);
       return '<div class="wrong-item" data-id="' + esc(w.id) + '">' +
-        '<div class="wi-top"><span class="wi-mode">' + esc(MODE_KO[w.mode] || '') + '</span><span class="wi-time">' + esc(fmtWhen(w.ts)) + '</span></div>' +
+        '<div class="wi-top"><span class="wi-mode">' + esc(MODE_KO[w.mode] || '') + '</span><span class="wi-time">' + esc(fmtWrongAgo(w, idx)) + '</span></div>' +
         '<div class="wi-line"><span class="wi-q">' + esc(w.questionText) + '</span> · 정답 <b class="right-ans">' + esc(v.answer) + '</b> · 내 답 <s class="wrong-ans">' + esc(w.your) + '</s></div>' +
         (v.detail ? '<div class="wi-line wi-sub">' + esc(v.detail) + '</div>' : '') +
         '</div>';
@@ -3644,6 +3663,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     return {
       id: q.signature,
       ts: Date.now(),
+      atQ: state.qSeq,
       mode: q.mode,
       signature: q.signature,
       your: String(userDisplay || '').slice(0, 80),
@@ -3681,6 +3701,10 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     }
     session.answered = true;
     session.result = { correct: correct, userDisplay: userDisplay, parsed: parsed };
+
+    /* 문제를 1개 답할 때마다 누적 문제 번호 +1 (오답 복습 포함) */
+    if (typeof state.qSeq !== 'number' || !isFinite(state.qSeq) || state.qSeq < 0) state.qSeq = 0;
+    state.qSeq = Math.floor(state.qSeq) + 1;
 
     var st = state.stats;
     if (!st.byMode || typeof st.byMode !== 'object') st.byMode = {};
@@ -3804,6 +3828,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 
   function resetRecords() {
     state.stats = defaultState().stats;
+    state.qSeq = 0;
     state.wrong = [];
     session.review = null;
     session.reviewEntry = null;
@@ -4675,6 +4700,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       updatedAt: Number(state.updatedAt) || 0, syncedAt: Date.now(),
       mode: state.mode, sound: state.sound, answerMode: state.answerMode, volume: state.volume,
       statsScope: state.statsScope === 'all' ? 'all' : 'mode',
+      qSeq: state.qSeq,
       settings: JSON.parse(JSON.stringify(state.settings)),
       stats: JSON.parse(JSON.stringify(state.stats)),
       wrong: JSON.parse(JSON.stringify(state.wrong))
@@ -4719,7 +4745,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       var keepChordError = { triad: settingsUi.chordError.triad || '', seventh: settingsUi.chordError.seventh || '' };
       var candidate = {
         v: 1, mode: d.mode, sound: d.sound, answerMode: d.answerMode, volume: d.volume,
-        statsScope: d.statsScope,
+        statsScope: d.statsScope, qSeq: d.qSeq,
         settings: d.settings, stats: d.stats, wrong: d.wrong
       };
       var next = buildStateFromSaved(candidate);
@@ -5024,7 +5050,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       return JSON.parse(JSON.stringify({
         mode: state.mode, sound: state.sound, answerMode: state.answerMode, volume: state.volume,
         statsScope: state.statsScope === 'all' ? 'all' : 'mode',
-        updatedAt: state.updatedAt,
+        updatedAt: state.updatedAt, qSeq: state.qSeq,
         settings: state.settings, stats: state.stats, wrong: state.wrong
       }));
     },
@@ -5090,7 +5116,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=9', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=10', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 })();
