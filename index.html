@@ -49,6 +49,15 @@
   }
   button,input{font:inherit;color:inherit}
   button{cursor:pointer}
+  /* v12: 버튼 형식의 누르는 컨트롤만 꾹 눌러도 텍스트 선택·모바일 롱프레스 콜아웃·탭 하이라이트가 뜨지 않게 한다.
+     본문·해설·오답 노트·입력칸·코드/SQL 영역은 기본처럼 드래그·복사 가능한 그대로 둔다. */
+  button,[role="button"],summary,.btn,.tab,.choice,.seg button,.play-orb,.hide-toggle,.choice-eye,.degree-btn,.ex-chip,
+  .stat.stat-click,label.check,.check-play,.custom-add-toggle,.sync-btn,.icon-btn,.custom-del,.ex-btn{
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
+  }
   button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   h1,h2,h3,p{margin:0}
 
@@ -175,7 +184,8 @@
   .chip{font-size:12px;font-weight:800;padding:4px 11px;border-radius:999px;background:rgba(57,213,192,.13);color:#84f1e3;border:1px solid rgba(57,213,192,.24);white-space:nowrap}
   .chip-key{background:rgba(246,183,60,.13);color:#ffd57a;border-color:rgba(246,183,60,.3)}
   .chip-review{background:rgba(255,107,107,.13);color:#ffa3a3;border-color:rgba(255,107,107,.3)}
-  .q-prompt{font-size:21px;font-weight:800;text-align:center;letter-spacing:-.02em;line-height:1.35;margin-top:2px}
+  /* v12: 질문 문구는 1줄↔2줄이 되어도 높이가 그대로 — 2줄 분량을 미리 잡고 가운데 정렬 */
+  .q-prompt{font-size:21px;font-weight:800;text-align:center;letter-spacing:-.02em;line-height:1.35;margin-top:2px;display:flex;align-items:center;justify-content:center;min-height:2.7em}
   .stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0 0}
   .orb-wrap{position:relative;width:104px;height:104px;display:grid;place-items:center}
   .orb-ring{position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(246,183,60,.4);opacity:0;pointer-events:none}
@@ -218,13 +228,24 @@
   .alt-split .btn{width:100%;min-width:0;padding:10px 4px}
 
   /* ---------- choices ---------- */
-  .answer{margin-top:2px;min-width:0}
-  .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:640px;margin:0 auto;width:100%}
+  /* v12: 문제창 높이 고정 — 도구줄(1행)·보기/안내/입력폼(2행)이 같은 격자 칸을 써서
+     보기 숨김·정답 확인에도 아래 영역 높이가 변하지 않는다 */
+  .answer{margin-top:2px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-items:start;align-content:start}
+  .choice-toolbar{grid-column:1;grid-row:1}
+  .choices,.choices-hidden-note,.input-form{grid-column:1;grid-row:2}
+  .choices.is-hidden-vis{visibility:hidden;pointer-events:none}
+  .choice-toolbar.is-ghost{visibility:hidden;pointer-events:none}
+  .choices{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:640px;margin:0 auto;width:100%;
+  }
   @media (min-width:760px){
     .choices.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:860px}
+    /* v12: PC 3열에서 긴 라벨(캐논 8마디)은 글자를 살짝 줄여 한 줄에 맞춘다 → 보기 행 높이 고정 */
+    .choices.cols-long .choice.is-long .c-label{font-size:13px}
   }
   @media (max-width:600px){
-    .choices.cols-long{grid-template-columns:1fr}
+    /* v12: 긴 라벨(캐논 8마디 등)은 한 줄 전체 폭 버튼으로 — 보기 줄 수가 3줄을 넘기지 않아 문제창 높이가 그대로 */
+    .choices.cols-long .choice.is-long{grid-column:1 / -1}
   }
   .choice{
     position:relative;display:flex;align-items:center;gap:10px;text-align:left;min-width:0;
@@ -296,6 +317,12 @@
   .fb-detail .muted{color:var(--muted);font-weight:600}
   .fb-your b{color:#ffc2c2}
   .fb-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:2px}
+
+  @media (min-width:721px){
+    /* v12: PC에서는 피드백 자리를 정답 전에도 미리 비워 둔다(보이지 않게) — 정답 확인 전후 문제창 높이 0px 고정 */
+    #feedback[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
+    .feedback{min-height:190px}
+  }
 
   /* ---------- settings ---------- */
   .settings-card{padding:4px 16px 10px}
@@ -374,7 +401,7 @@
   .choice-toolbar{display:flex;justify-content:center;margin-bottom:9px}
   .choice-eye{display:inline-flex;align-items:center;justify-content:center;width:148px;height:34px;padding:0;font-size:12.5px;line-height:1;white-space:nowrap;overflow:hidden;border-radius:999px;background:rgba(246,183,60,.08);border:1px dashed rgba(246,183,60,.5);color:var(--accent-2);font-weight:800;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
   .choice-eye:hover{background:rgba(246,183,60,.16);border-color:var(--accent)}
-  .choices-hidden-note{display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;max-width:640px;margin:0 auto;padding:16px 14px;border-radius:14px;border:1px dashed var(--border-strong);background:rgba(255,255,255,.03);color:var(--muted);font-size:13px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+  .choices-hidden-note{display:flex;align-self:center;align-items:center;justify-content:center;gap:9px;text-align:center;max-width:640px;margin:0 auto;padding:16px 14px;border-radius:14px;border:1px dashed var(--border-strong);background:rgba(255,255,255,.03);color:var(--muted);font-size:13px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
   .choices-hidden-note b{color:var(--accent-2)}
   .choices-hidden-note .chn-emoji{font-size:20px;line-height:1}
 
@@ -478,7 +505,10 @@
     .stat{flex:1 1 92px;padding:8px 10px;border-radius:12px}
     .stat-val{font-size:16px}
     .stat-val .stat-sub{font-size:10.5px}
-    .stat-label{font-size:9.5px;letter-spacing:.02em}
+    .stat-label{font-size:9.5px;letter-spacing:.02em;min-height:2.6em}
+    /* v12: 모바일에서도 보기 영역 높이를 고정 — 4지=3줄(긴 라벨 전체폭 포함), 6지=4줄 분량 */
+    .answer[data-mode="choice"][data-cc="4"]{min-height:230px}
+    .answer[data-mode="choice"][data-cc="6"]{min-height:296px}
     .stat-note{font-size:10px}
     .stat-note .swap-long{display:none}
     .stat-note .swap-short{display:inline}
@@ -2266,14 +2296,158 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     else if (inversion === 2) ints = ints.slice(2).concat([ints[0] + 12, ints[1] + 12]);
     return ints.map(function (i) { return root + i; });
   }
+
+  /* ============================================================
+     v12: 기타 오픈 코드 보이싱 + 최소 카포
+     - 표준 튜닝 6줄 개방현: E2(40) A2(45) D3(50) G3(55) B3(59) E4(64)
+     - frets는 6번 줄→1번 줄 순서, -1 = 뮤트, 0 = 개방(카포 위에서도 개방), n = 카포 기준 n프렛 위.
+       카포 c프렛에서는 소리 = 개방현 + c + frets[s] → 폼의 근음 root에 c = (rootPc - root + 12) % 12를
+       더하면 목표 코드가 된다. 그래서 근음마다 카포 프렛이 가장 작은 폼을 무조건 고른다(같으면 표 앞쪽 폼).
+     - 모든 표는 코드 정의와 같은 피치클래스 집합만 정확히 울린다(빠진 음·엉뚱한 음 0).
+     - 피아노의 chordMidis는 건드리지 않고, sound === 'guitar'일 때만 이 헬퍼를 쓴다.
+     ============================================================ */
+  var GUITAR_OPEN = [40, 45, 50, 55, 59, 64];
+  var GUITAR_SHAPES = {
+    '0,4,7': [   /* Major: C·D·E·G·A 표준 오픈 폼 */
+      { root: 0, frets: [-1, 3, 2, 0, 1, 0] },    /* C  x32010 */
+      { root: 2, frets: [-1, -1, 0, 2, 3, 2] },   /* D  xx0232 */
+      { root: 4, frets: [0, 2, 2, 1, 0, 0] },     /* E  022100 */
+      { root: 7, frets: [3, 2, 0, 0, 0, 3] },     /* G  320003 */
+      { root: 9, frets: [-1, 0, 2, 2, 2, 0] }     /* A  x02220 */
+    ],
+    '0,3,7': [   /* Minor: Em·Am·Dm */
+      { root: 4, frets: [0, 2, 2, 0, 0, 0] },     /* Em 022000 */
+      { root: 9, frets: [-1, 0, 2, 2, 1, 0] },    /* Am x02210 */
+      { root: 2, frets: [-1, -1, 0, 2, 3, 1] }    /* Dm xx0231 */
+    ],
+    '0,3,6': [   /* Diminished */
+      { root: 0, frets: [-1, 3, 1, -1, 1, 2] },   /* Cdim   x31x12 */
+      { root: 1, frets: [-1, 4, 2, 0, 2, 0] },    /* C#dim  x42020 */
+      { root: 2, frets: [-1, -1, 0, 1, 3, 1] },   /* Ddim   xx0131 */
+      { root: 4, frets: [0, 1, 2, 0, -1, 0] },    /* Edim   0120x0 */
+      { root: 9, frets: [-1, 0, 1, 2, 1, -1] }    /* Adim   x0121x */
+    ],
+    '0,4,8': [   /* Augmented */
+      { root: 0, frets: [-1, 3, 2, 1, 1, 0] },    /* Caug  x32110 */
+      { root: 4, frets: [0, 3, 2, 1, 1, 0] },     /* Eaug  032110 */
+      { root: 5, frets: [-1, -1, 3, 2, 2, 1] },   /* Faug  xx3221 */
+      { root: 9, frets: [-1, 0, 3, 2, 2, 1] }     /* Aaug  x03221 */
+    ],
+    '0,2,7': [   /* sus2 */
+      { root: 0, frets: [-1, 3, 0, 0, 3, 3] },    /* Csus2 x30033 */
+      { root: 2, frets: [-1, -1, 0, 2, 3, 0] },   /* Dsus2 xx0230 */
+      { root: 7, frets: [3, 0, 0, 0, 3, 3] },     /* Gsus2 300033 */
+      { root: 9, frets: [-1, 0, 2, 2, 0, 0] }     /* Asus2 x02200 */
+    ],
+    '0,5,7': [   /* sus4 */
+      { root: 0, frets: [-1, 3, 3, 0, 1, 1] },    /* Csus4 x33011 */
+      { root: 2, frets: [-1, -1, 0, 2, 3, 3] },   /* Dsus4 xx0233 */
+      { root: 4, frets: [0, 2, 2, 2, 0, 0] },     /* Esus4 022200 */
+      { root: 7, frets: [3, 3, 0, 0, 1, 3] },     /* Gsus4 330013 */
+      { root: 9, frets: [-1, 0, 2, 2, 3, 0] }     /* Asus4 x02230 */
+    ],
+    '0,4,7,11': [   /* Maj7 */
+      { root: 0, frets: [-1, 3, 2, 0, 0, 0] },    /* Cmaj7 x32000 */
+      { root: 4, frets: [0, 2, 1, 1, 0, 0] },     /* Emaj7 021100 */
+      { root: 5, frets: [-1, -1, 3, 2, 1, 0] },   /* Fmaj7 xx3210 */
+      { root: 7, frets: [3, 2, 0, 0, 0, 2] },     /* Gmaj7 320002 */
+      { root: 9, frets: [-1, 0, 2, 1, 2, 0] }     /* Amaj7 x02120 */
+    ],
+    '0,4,7,10': [   /* 도미넌트 7 */
+      { root: 0, frets: [-1, 3, 2, 3, 1, 3] },   /* C7  x32313 (5도 G 포함) */
+      { root: 2, frets: [-1, -1, 0, 2, 1, 2] },   /* D7  xx0212 */
+      { root: 4, frets: [0, 2, 0, 1, 0, 0] },     /* E7  020100 */
+      { root: 7, frets: [3, 2, 0, 0, 0, 1] },     /* G7  320001 */
+      { root: 9, frets: [-1, 0, 2, 0, 2, 0] }     /* A7  x02020 */
+    ],
+    '0,3,7,10': [   /* m7 */
+      { root: 2, frets: [-1, -1, 0, 2, 1, 1] },   /* Dm7 xx0211 */
+      { root: 4, frets: [0, 2, 0, 0, 0, 0] },     /* Em7 020000 */
+      { root: 9, frets: [-1, 0, 2, 0, 1, 0] },    /* Am7 x02010 */
+      { root: 11, frets: [-1, 2, 0, 2, 0, 2] }    /* Bm7 x20202 */
+    ],
+    '0,3,6,10': [   /* m7b5 (하프 디미니시) */
+      { root: 0, frets: [-1, 3, 1, 3, 1, 2] },    /* Cm7b5 x31312 */
+      { root: 2, frets: [-1, -1, 0, 1, 1, 1] },   /* Dm7b5 xx0111 */
+      { root: 4, frets: [0, 1, 0, 0, 3, 0] },     /* Em7b5 010030 */
+      { root: 9, frets: [-1, 0, 1, 0, 1, 3] },    /* Am7b5 x01013 */
+      { root: 11, frets: [-1, 2, 0, 2, 0, 1] }    /* Bm7b5 x20201 */
+    ],
+    '0,3,6,9': [   /* dim7 */
+      { root: 0, frets: [-1, 3, 1, 2, 1, 2] },    /* Cdim7 x31212 */
+      { root: 2, frets: [-1, -1, 0, 1, 0, 1] },   /* Ddim7 xx0101 */
+      { root: 4, frets: [0, 1, 2, 0, 2, 0] },     /* Edim7 012020 */
+      { root: 9, frets: [-1, 0, 1, 2, 1, 2] }     /* Adim7 x01212 */
+    ],
+    '0,3,7,11': [   /* mM7 */
+      { root: 0, frets: [-1, 3, 1, 0, 0, 3] },    /* CmM7 x31003 */
+      { root: 2, frets: [-1, -1, 0, 2, 2, 1] },   /* DmM7 xx0221 */
+      { root: 4, frets: [0, 2, 1, 0, 0, 0] },     /* EmM7 021000 */
+      { root: 9, frets: [-1, 0, 2, 1, 1, 0] }     /* AmM7 x02110 */
+    ],
+    '0,4,8,10': [   /* aug7 (7#5) */
+      { root: 0, frets: [-1, 3, 2, 3, 1, 4] },    /* Caug7 x32314 */
+      { root: 4, frets: [0, 3, 0, 1, 1, 0] },     /* Eaug7 030110 */
+      { root: 5, frets: [1, 0, 1, 2, 2, 1] },     /* Faug7 101221 */
+      { root: 7, frets: [3, 2, 1, 0, 0, 1] },     /* Gaug7 321001 */
+      { root: 9, frets: [-1, 0, 3, 0, 2, 3] }     /* Aaug7 x03023 */
+    ]
+  };
+  function guitarPcKey(intervals) {
+    var set = {};
+    (intervals || []).forEach(function (i) { set[((i % 12) + 12) % 12] = true; });
+    return Object.keys(set).map(Number).sort(function (a, b) { return a - b; }).join(',');
+  }
+  /* 근음(rootPc)과 음정 구성(intervals)으로 기타 보이싱을 고른다.
+     · 기본 코드 타입: 카포 프렛이 가장 작은 오픈 폼을 무조건 선택(같으면 표의 앞쪽 폼).
+     · 트라이어드 전위(1·2): 베이스가 전위음과 일치해야 하므로 기존 chordMidis(A2 기준) fallback.
+     · 커스텀 코드처럼 표에 없는 구성: 기존 chordMidis(A2 기준) fallback. */
+  function guitarVoicing(rootPc, intervals, inversion) {
+    var rpc = ((Math.round(Number(rootPc)) || 0) % 12 + 12) % 12;
+    var iv = (intervals && intervals.length) ? intervals.slice() : [0, 4, 7];
+    var inv = (inversion === 1 || inversion === 2) ? inversion : 0;
+    if (inv) return { fallback: true, capo: 0, frets: null, midis: chordMidis(rpc, iv, SOUND_BASE.guitar, inv) };
+    var shapes = GUITAR_SHAPES[guitarPcKey(iv)] || null;
+    if (!shapes) return { fallback: true, capo: 0, frets: null, midis: chordMidis(rpc, iv, SOUND_BASE.guitar, 0) };
+    var best = null;
+    for (var i = 0; i < shapes.length; i++) {
+      var sh = shapes[i];
+      var capo = ((rpc - sh.root) % 12 + 12) % 12;
+      if (!best || capo < best.capo) best = { shape: sh, capo: capo };
+    }
+    var midis = [];
+    for (var s = 0; s < 6; s++) {
+      var f = best.shape.frets[s];
+      if (f < 0) continue;
+      midis.push(GUITAR_OPEN[s] + best.capo + f);
+    }
+    midis.sort(function (a, b) { return a - b; });
+    return { fallback: false, capo: best.capo, frets: best.shape.frets.slice(), midis: midis };
+  }
+  /* 기타 전용 코드 보이싱 MIDI (v12).
+     기타 코드는 오픈 코드 + 최소 카포 폼 자체가 음역을 정하므로 옥타브 오프셋(랜덤 2옥타브/고정)을 적용하지 않는다
+     — 기타의 코드 옥타브 설정은 항상 0으로 출제·기록되고, 피아노에서만 랜덤 2옥타브가 적용된다.
+     (인터벌은 두 음이므로 기존 옥타브 로직 그대로 — 이 헬퍼를 쓰지 않는다.) */
+  function guitarChordMidis(rootPc, intervals, inversion) {
+    return guitarVoicing(rootPc, intervals, inversion).midis;
+  }
+  function chordMidisForSound(rootPc, intervals, inversion, sound, pianoBaseMidi) {
+    if (sound === 'guitar') return guitarChordMidis(rootPc, intervals, inversion);
+    return chordMidis(rootPc, intervals, pianoBaseMidi, inversion || 0);
+  }
   function findTriad(id) { var list = allTriadTypes(); return list.find(function (t) { return t.id === id; }) || list[0]; }
   function findSeventh(id) { var list = allSeventhTypes(); return list.find(function (t) { return t.id === id; }) || list[0]; }
 
   function questionChordMidis(q, sound) {
-    var base = SOUND_BASE[sound === 'guitar' ? 'guitar' : 'piano'] + octaveForSound(q.octaveOffset, sound);
-    if (q.mode === 'triad') return chordMidis(q.rootPc, (q.intervals && q.intervals.length) ? q.intervals : findTriad(q.typeId).intervals, base, q.inversion);
-    if (q.mode === 'seventh') return chordMidis(q.rootPc, (q.intervals && q.intervals.length) ? q.intervals : findSeventh(q.typeId).intervals, base, 0);
-    return [];
+    if (q.mode !== 'triad' && q.mode !== 'seventh') return [];
+    var isTriad = q.mode === 'triad';
+    var iv = isTriad
+      ? ((q.intervals && q.intervals.length) ? q.intervals : findTriad(q.typeId).intervals)
+      : ((q.intervals && q.intervals.length) ? q.intervals : findSeventh(q.typeId).intervals);
+    var inv = isTriad ? q.inversion : 0;
+    if (sound === 'guitar') return guitarChordMidis(q.rootPc, iv, inv);
+    var base = SOUND_BASE.piano + octaveForSound(q.octaveOffset, sound);
+    return chordMidis(q.rootPc, iv, base, inv);
   }
   /* 인터벌 두 음의 실제 재생 MIDI [first, second] — 첫 음(root=기준음)이 항상 기준!
      상행: [root, root + semitone] · 하행: [root, root + semitone - 12] (완전8 semitone 12는 root - 12)
@@ -2326,6 +2500,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
   function pickProgressionOctaveOffsets(pcs, sound) {
     var list = Array.isArray(pcs) ? pcs : [];
     var n = list.length;
+    /* v12: 기타 코드는 오픈 코드 + 최소 카포 보이싱으로 고정 재생 — 코드 옥타브 오프셋은 항상 0 */
+    if (sound === 'guitar') { var zeros = []; for (var z = 0; z < n; z++) zeros.push(0); return zeros; }
     var choices = progressionOctaveChoices(sound);
     var base = SOUND_BASE[sound === 'guitar' ? 'guitar' : 'piano'];
     var out = [];
@@ -2421,7 +2597,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       var midiLog = [];
       if (useTonic) {
         var tonicPc = KEYS[q.keyIndex].tonic;
-        var tm = chordMidis(tonicPc, [0, 4, 7], baseMidi, 0);
+        var tm = chordMidisForSound(tonicPc, [0, 4, 7], 0, sound, baseMidi);
         EarAudio.scheduleChord(tm, { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: t, dur: Math.max(0.4, chordDur * 0.85), vel: 0.78 });
         midiLog = midiLog.concat(tm);
         t += chordDur;
@@ -2431,7 +2607,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         /* 코드마다 저장된 octaveOffset 사용 — 구버전 문제는 q.octaveOffset으로 fallback */
         var chOff = octaveForSound(chordOctaveOffset(q, ch), sound);
         chordOffs.push(chOff);
-        var midis = chordMidis(ch.pc, ints, soundBase + chOff, 0);
+        var midis = chordMidisForSound(ch.pc, ints, 0, sound, soundBase + chOff);
         EarAudio.scheduleChord(midis, { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: t, dur: Math.max(0.38, chordDur * 0.86), vel: 0.8 });
         midiLog = midiLog.concat(midis);
         t += chordDur;
@@ -2474,14 +2650,14 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       var chordDur = 2 * 60 / state.settings.progression.bpm;
       var base = SOUND_BASE[sound === 'guitar' ? 'guitar' : 'piano'];
       /* 진행 안의 각 코드마다 개별 랜덤 옥타브 (실제 출제와 같은 헬퍼) — 고정이면 전부 0 */
-      var offs = state.settings.progression.octaveMode === 'fixed'
+      var offs = (sound === 'guitar' || state.settings.progression.octaveMode === 'fixed')
         ? pat.chords.map(function () { return 0; })
         : pickProgressionOctaveOffsets(pat.chords.map(function (c) { return chordPc(c, 0); }), sound);
       var t = at;
       pat.chords.forEach(function (c, ci) {
         var pc = chordPc(c, 0);
         var chOff = octaveForSound(offs[ci], sound);
-        var midis = chordMidis(pc, chordIntervals(c), base + chOff, 0);
+        var midis = chordMidisForSound(pc, chordIntervals(c), 0, sound, base + chOff);
         EarAudio.scheduleChord(midis, { sound: sound, style: sound === 'guitar' ? 'strum' : 'block', at: t, dur: Math.max(0.38, chordDur * 0.86), vel: 0.8 });
         prevMidis = prevMidis.concat(midis);
         t += chordDur;
@@ -2495,8 +2671,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       if (!tt) return;
       var pb = state.settings.triad.playback;
       var ps = pb === 'random' ? pick(['strum', 'arp']) : resolveChordPlayStyle(pb);
-      var tOff = state.settings.triad.octaveMode === 'fixed' ? 0 : octaveForSound(pick(progressionOctaveChoices(sound)), sound);
-      var tm = chordMidis(0, tt.intervals, SOUND_BASE[sound] + tOff, 0);
+      var tOff = (sound === 'guitar' || state.settings.triad.octaveMode === 'fixed') ? 0 : octaveForSound(pick(progressionOctaveChoices(sound)), sound);
+      var tm = chordMidisForSound(0, tt.intervals, 0, sound, SOUND_BASE[sound] + tOff);
       var r = scheduleChordByStyle(tm, sound, ps, at, 0.82);
       dur = r.dur;
       prevStages = r.stages; prevPlayStyle = ps; prevGap = r.gap; prevMidis = tm;
@@ -2508,8 +2684,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       if (!s7) return;
       var pb7 = state.settings.seventh.playback;
       var ps7 = pb7 === 'random' ? pick(['strum', 'arp']) : resolveChordPlayStyle(pb7);
-      var sOff = state.settings.seventh.octaveMode === 'fixed' ? 0 : octaveForSound(pick(progressionOctaveChoices(sound)), sound);
-      var sm = chordMidis(0, s7.intervals, SOUND_BASE[sound] + sOff, 0);
+      var sOff = (sound === 'guitar' || state.settings.seventh.octaveMode === 'fixed') ? 0 : octaveForSound(pick(progressionOctaveChoices(sound)), sound);
+      var sm = chordMidisForSound(0, s7.intervals, 0, sound, SOUND_BASE[sound] + sOff);
       var r7 = scheduleChordByStyle(sm, sound, ps7, at, 0.82);
       dur = r7.dur;
       prevStages = r7.stages; prevPlayStyle = ps7; prevGap = r7.gap; prevMidis = sm;
@@ -2605,7 +2781,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     if (q.mode === 'progression') {
       kind = 'tonic'; altStyle = sound === 'guitar' ? 'strum' : 'block';
       var tonicPc = KEYS[q.keyIndex].tonic;
-      var r1 = EarAudio.scheduleChord(chordMidis(tonicPc, [0, 4, 7], progressionBaseMidi(q, sound), 0),
+      var r1 = EarAudio.scheduleChord(chordMidisForSound(tonicPc, [0, 4, 7], 0, sound, progressionBaseMidi(q, sound)),
         { sound: sound, style: altStyle, at: at, vel: 0.8 });
       dur = r1.dur;
       text = '🎵 기준 화음 재생 중...';
@@ -2757,7 +2933,10 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     /* 코드마다 개별 옥타브 — 리뷰(오답 복습)·구버전 문제는 저장된 값으로 복원 */
     var octs = [];
     var ci;
-    if (Array.isArray(fixedOctaves) && fixedOctaves.length) {
+    if (soundNow === 'guitar') {
+      /* v12: 기타는 오픈 코드 + 최소 카포 보이싱으로 재생 — 코드별 옥타브 오프셋 항상 0 */
+      for (ci = 0; ci < pat.chords.length; ci++) octs.push(0);
+    } else if (Array.isArray(fixedOctaves) && fixedOctaves.length) {
       for (ci = 0; ci < pat.chords.length; ci++) {
         octs.push(typeof fixedOctaves[ci] === 'number' ? octaveForSound(fixedOctaves[ci], soundNow) : 0);
       }
@@ -2838,7 +3017,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     var playStyle = pb === 'random' ? pick(['strum', 'arp']) : pb;
     var ko = type.ko || '나만의 코드';
     var oct = 0;
-    if (fixed && typeof fixed.octaveOffset === 'number') oct = octaveForSound(fixed.octaveOffset, state.sound);
+    if (state.sound === 'guitar') oct = 0;   /* v12: 기타는 오픈 코드+최소 카포 보이싱 — 옥타브 오프셋 미적용 */
+    else if (fixed && typeof fixed.octaveOffset === 'number') oct = octaveForSound(fixed.octaveOffset, state.sound);
     else if (state.settings.triad.octaveMode !== 'fixed') oct = pick(progressionOctaveChoices(state.sound));
     return {
       mode: 'triad',
@@ -2860,7 +3040,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     var playStyle = pb === 'random' ? pick(['strum', 'arp']) : pb;
     var ko = type.ko || '나만의 코드';
     var oct = 0;
-    if (fixed && typeof fixed.octaveOffset === 'number') oct = octaveForSound(fixed.octaveOffset, state.sound);
+    if (state.sound === 'guitar') oct = 0;   /* v12: 기타는 오픈 코드+최소 카포 보이싱 — 옥타브 오프셋 미적용 */
+    else if (fixed && typeof fixed.octaveOffset === 'number') oct = octaveForSound(fixed.octaveOffset, state.sound);
     else if (state.settings.seventh.octaveMode !== 'fixed') oct = pick(progressionOctaveChoices(state.sound));
     return {
       mode: 'seventh',
@@ -3137,6 +3318,25 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     };
   }
   function pctStr(c, t) { return (t ? Math.round(c / t * 100) : 0) + '%'; }
+  /* 문제 번호 표시 (v12) — 상단 점수 타일이 보여 주는 범위(모드별 ⇄ 전체)를 그대로 따른다.
+     · 모드별(state.statsScope === 'mode'): 지금 모드의 푼 문제 수 + (아직 안 풀었으면 1)
+     · 전체(state.statsScope === 'all'): 전체 푼 문제 수 + (아직 안 풀었으면 1)
+     답하면 그 문제가 기록에 들어오는 순간 숫자가 그대로 머문다(다음 문제로 넘어갈 때 +1).
+     오답 다시 풀기도 답할 때 기록에 합산되므로 같은 공식이 그대로 맞는다.
+     기록 초기화로 0/0이 되면(답한 상태였더라도) 문제 #1로 돌아온다. */
+  function currentQNumber() {
+    var q = session.question;
+    var answered = !!(q && session.answered);
+    var base = state.statsScope === 'all'
+      ? Math.max(0, Number(state.stats.total) || 0)
+      : modeStats(q ? q.mode : state.mode).total;
+    if (answered && base > 0) return base;
+    return base + 1;
+  }
+  function renderQNum() {
+    if (!qNum) return;
+    qNum.textContent = '문제 #' + currentQNumber();
+  }
   function toggleStatsScope() {
     state.statsScope = state.statsScope === 'all' ? 'mode' : 'all';
     saveState();
@@ -3183,6 +3383,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     btnReview.disabled = !reviewing && state.wrong.length === 0;
     qReviewChip.hidden = !reviewing;
     applyVisibility();
+    renderQNum();
   }
 
   /* 오답 노트 표시: 시간 대신 '몇 문제 전' — 문제를 1개 답할 때마다 qSeq +1, 오답 entry.atQ와의 차이로 계산 */
@@ -3336,6 +3537,12 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     }).join('') + '<button type="button" class="degree-btn util" data-deg-back aria-label="마지막 도수 지우기">⌫</button>';
   }
 
+  /* 기타 선택 시 코드 옥타브 설정 아래 안내 (v12: 기타 코드는 오픈 코드 + 최소 카포 보이싱 고정) */
+  function guitarOctaveNote() {
+    return state.sound === 'guitar'
+      ? '<div class="set-note">🎸 기타 코드는 오픈 코드 + 최소 카포 보이싱으로 고정 재생돼요 — 옥타브 설정은 피아노에만 적용돼요</div>'
+      : '';
+  }
   function renderSettings() {
     var m = state.mode;
     var s = state.settings;
@@ -3359,7 +3566,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       ]));
       html += setGroup('코드진행 옥타브', segRow('progression.octaveMode', s.progression.octaveMode, [
         { val: 'random', label: '랜덤 2옥타브' }, { val: 'fixed', label: '고정' }
-      ]));
+      ]) + guitarOctaveNote());
       html += setGroup('재생 속도 (BPM)',
         '<div class="range-row"><input type="range" id="bpmRange" data-slider="progression.bpm" min="50" max="140" step="5" value="' + s.progression.bpm + '" aria-label="재생 속도 BPM"><span class="range-val" id="bpmVal">' + s.progression.bpm + ' BPM</span></div>');
     } else if (m === 'triad') {
@@ -3375,7 +3582,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       ], true));
       html += setGroup('트라이어드 옥타브', segRow('triad.octaveMode', s.triad.octaveMode, [
         { val: 'random', label: '랜덤 2옥타브' }, { val: 'fixed', label: '고정' }
-      ]));
+      ]) + guitarOctaveNote());
     } else if (m === 'seventh') {
       var sc = allSeventhTypes().map(function (t) {
         if (t.custom) return customChordRow(t, 'seventh');
@@ -3387,7 +3594,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       ], true));
       html += setGroup('세븐스코드 옥타브', segRow('seventh.octaveMode', s.seventh.octaveMode, [
         { val: 'random', label: '랜덤 2옥타브' }, { val: 'fixed', label: '고정' }
-      ]));
+      ]) + guitarOctaveNote());
     } else if (m === 'interval') {
       var ic = INTERVALS.map(function (x) {
         return checkRow('interval.enabled.' + x.st, !!s.interval.enabled[x.st], x.label, x.short + ' · ' + x.song, { key: 'interval:' + x.st, label: x.label });
@@ -3445,10 +3652,34 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     return '인터벌 · ' + intervalModeLabel(q) + (INTERVAL_RANGE_KO[state.settings.interval.range] ? ' · ' + INTERVAL_RANGE_KO[state.settings.interval.range] : '');
   }
 
+  var _measureCanvas = null;
+  function measureTextWidth(text, weight, px) {
+    try {
+      if (!_measureCanvas) _measureCanvas = document.createElement('canvas');
+      var mctx = _measureCanvas.getContext('2d');
+      var fam = (typeof getComputedStyle === 'function' ? getComputedStyle(document.body).fontFamily : '') || 'sans-serif';
+      mctx.font = weight + ' ' + px + 'px ' + fam;
+      return mctx.measureText(String(text)).width;
+    } catch (e) { return String(text).length * 9; }
+  }
   function renderChoices() {
     var q = session.question;
+    /* v12: 보기 칸에 한 줄로 들어가지 않는 긴 라벨(예: 캐논 8마디)은 is-long으로 표시
+       — 모바일에서는 한 줄 전체 폭 버튼, PC 3열(6지)에서는 글자를 살짝 줄여 한 줄에 맞춘다.
+       （글자 길이 추정 대신 실제 글자 폭을 잰다） */
+    var mobileGrid = !!(window.matchMedia && window.matchMedia('(max-width:600px)').matches);
+    var wideGrid = !!(window.matchMedia && window.matchMedia('(min-width:760px)').matches);
+    var nChoices = session.choices.length;
+    var cols = wideGrid && nChoices > 4 ? 3 : 2;
+    var gap = mobileGrid ? 8 : 10;
+    var boxW = Math.min(answerArea.clientWidth || 320, cols === 3 ? 860 : 640);
+    var cellW = (boxW - gap * (cols - 1)) / cols;
+    var availLabel = cellW - (mobileGrid ? 20 : 26) - (mobileGrid ? 22 : 24) - 8 - 2;
+    var isLongLabel = function (label) { return measureTextWidth(label, 700, mobileGrid ? 14 : 15) > availLabel; };
+    var anyLong = false;
     choicesEl.innerHTML = session.choices.map(function (c, i) {
       var cls = 'choice';
+      if (isLongLabel(c.label)) { cls += ' is-long'; anyLong = true; }
       if (session.answered && session.result) {
         if (String(c.value) === String(q.answerKey.canonical)) cls += ' correct';
         else if (session.chosenValue != null && String(c.value) === String(session.chosenValue)) cls += ' wrong';
@@ -3459,8 +3690,8 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         (c.sub ? '<span class="c-sub">' + esc(c.sub) + '</span>' : '') +
         '</span></button>';
     }).join('');
-    var long = session.choices.some(function (c) { return c.label.length > 14; });
-    choicesEl.className = 'choices' + (session.choices.length > 4 && !long ? ' cols-3' : '') + (long ? ' cols-long' : '');
+    /* v12: 6지은 PC에서 항상 3열(높이 고정) */
+    choicesEl.className = 'choices' + (session.choices.length > 4 ? ' cols-3' : '') + (anyLong ? ' cols-long' : '');
   }
 
   function renderInputForm() {
@@ -3484,17 +3715,32 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     var isChoice = state.answerMode === 'choice';
     inputForm.hidden = isChoice;
     if (isChoice) renderChoices(); else renderInputForm();
+    /* v12: 보기 개수별로 답 영역 최소 높이를 고정하기 위한 표식 — 실제 보기 수가 아니라 설정 선지 수 기준
+       (트라이어드처럼 출제 타입이 모자랄 때 4개만 나와도 6지 높이를 유지해 모드 전환 높이를 맞춘다) */
+    answerArea.dataset.mode = isChoice ? 'choice' : 'input';
+    if (isChoice) answerArea.dataset.cc = String(state.settings.choiceCount);
     renderChoiceVisibility(isChoice);
   }
 
-  /* 객관식 보기 표시/숨김 + 👀 보기 보기 / 🙈 보기 숨기기 도구줄 */
+  /* 객관식 보기 표시/숨김 + 👀 보기 보기 / 🙈 보기 숨기기 도구줄
+     v12: 문제창 높이 고정을 위해
+       · 보기 도구줄은 객관식이면 정답 후에도 자리를 차지하게 visibility로만 숨기고(is-ghost),
+       · 보기를 가리면 #choices는 display:none 대신 visibility:hidden(is-hidden-vis) — 같은 격자 칸에 안내가 겹쳐 뜨므로
+         보기 숨김/보기 전환에도 높이가 변하지 않는다. */
   function renderChoiceVisibility(isChoice) {
     var showToggle = isChoice && !!session.question && !session.answered;
-    choiceToolbar.hidden = !showToggle;
+    choiceToolbar.hidden = !isChoice;
+    choiceToolbar.classList.toggle('is-ghost', isChoice && !showToggle);
+    if (btnChoiceToggle) {
+      btnChoiceToggle.tabIndex = showToggle ? 0 : -1;
+      btnChoiceToggle.setAttribute('aria-hidden', showToggle ? 'false' : 'true');
+    }
     if (!showToggle) session.choicesHidden = false;
     var hidden = showToggle && !!session.choicesHidden;
     choicesHiddenNote.hidden = !hidden;
-    choicesEl.hidden = !isChoice || hidden;
+    choicesEl.hidden = !isChoice;
+    choicesEl.classList.toggle('is-hidden-vis', isChoice && hidden);
+    choicesEl.setAttribute('aria-hidden', hidden ? 'true' : 'false');
     if (showToggle) {
       btnChoiceToggle.textContent = hidden ? '👀 보기 보기' : '🙈 보기 숨기기';
       btnChoiceToggle.setAttribute('aria-pressed', hidden ? 'true' : 'false');
@@ -3517,7 +3763,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
   function renderQuestion() {
     var q = session.question;
     if (!q) return;
-    qNum.textContent = '문제 #' + session.qNumber;
+    renderQNum();
     if (q.mode === 'progression') {
       qKeyChip.hidden = false;
       qKeyChip.textContent = 'Key of ' + q.keyName;
@@ -4223,11 +4469,14 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       state.sound = b.dataset.sound;
       saveState();
       renderTopControls();
-      /* 악기가 바뀌면 현재 문제의 옥타브 오프셋을 새 악기의 2옥타브 범위로 다시 맞춘다 */
+      /* 악기가 바뀌면 현재 문제의 옥타브 오프셋을 새 악기의 범위로 다시 맞춘다.
+         v12: 기타 코드(트라이어드·세븐스·코드진행)는 오픈 코드+최소 카포 보이싱을 쓰므로 오프셋 항상 0.
+         인터벌은 두 음 그대로이므로 기존 octaveForSound 변환(기타 {0,+12})을 유지한다. */
+      var gtrChord = state.sound === 'guitar';
       if (session.question) {
         var qsw = session.question;
         if (qsw.mode === 'progression') {
-          var fixedSw = state.settings.progression.octaveMode === 'fixed';
+          var fixedSw = gtrChord || state.settings.progression.octaveMode === 'fixed';
           (qsw.chords || []).forEach(function (ch) {
             ch.octaveOffset = fixedSw ? 0 : octaveForSound(chordOctaveOffset(qsw, ch), state.sound);
           });
@@ -4239,11 +4488,13 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
             qsw.desc.octaveOffsets = (qsw.chords || []).map(function (ch) { return ch.octaveOffset; });
           }
         } else if (qsw.mode === 'triad' || qsw.mode === 'seventh' || qsw.mode === 'interval') {
-          var fixedSw2 = state.settings[qsw.mode].octaveMode === 'fixed';
+          var fixedSw2 = state.settings[qsw.mode].octaveMode === 'fixed'
+            || (gtrChord && (qsw.mode === 'triad' || qsw.mode === 'seventh'));
           qsw.octaveOffset = fixedSw2 ? 0 : octaveForSound(qsw.octaveOffset, state.sound);
           if (qsw.desc) qsw.desc.octaveOffset = qsw.octaveOffset;
         }
       }
+      renderSettings();
     });
 
     answerSeg.addEventListener('click', function (e) {
@@ -5108,7 +5359,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
       if (!q) return null;
       return JSON.parse(JSON.stringify({
         mode: q.mode, signature: q.signature, desc: q.desc, prompt: q.prompt,
-        answerKey: q.answerKey, qNumber: session.qNumber,
+        answerKey: q.answerKey, qNumber: currentQNumber(),
         choices: session.choices, answered: !!session.answered,
         result: session.result ? { correct: session.result.correct, userDisplay: session.result.userDisplay } : null,
         playStyle: q.playStyle || null, played: !!session.played,
@@ -5134,6 +5385,12 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     intervalNotesText: intervalNotesText,
     questionIntervalMidis: questionIntervalMidis,
     intervalSpellPair: intervalSpellPair,
+    /* v12: 기타 오픈 코드+최소 카포 보이싱 검증용 */
+    chordMidis: chordMidis,
+    guitarChordMidis: guitarChordMidis,
+    guitarVoicing: guitarVoicing,
+    questionChordMidis: questionChordMidis,
+    guitarShapes: function () { return JSON.parse(JSON.stringify(GUITAR_SHAPES)); },
     getReviewState: function () {
       return {
         active: !!session.review,
@@ -5165,7 +5422,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=11', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=12', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 })();
