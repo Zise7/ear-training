@@ -2952,11 +2952,26 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     return pat.chords.map(function (c) { return chordName(c, key); }).join(' - ');
   }
 
-  function buildProgressionQuestion(patternId, fixedKeyIndex, fixedOctave, fixedOctaves) {
+  /* 오답 노트 desc에서 진행 정의를 찾는다 — 삭제된 커스텀 진행은 문제에 저장해 둔 스냅샷(chords·name)으로 재구성 */
+  function progressionFromDesc(d) {
+    if (!d || !d.patternId) return null;
+    var pat = patternById(d.patternId);
+    if (pat) return pat;
+    if (Array.isArray(d.chords) && d.chords.length) {
+      return { id: d.patternId, name: String(d.name || ''), builtin: false, chords: d.chords.map(cloneChord) };
+    }
+    return null;
+  }
+
+  function buildProgressionQuestion(patternId, fixedKeyIndex, fixedOctave, fixedOctaves, snapshot) {
     var pats = allPatterns();
     var enabled = pats.filter(function (p) { return state.settings.progression.enabled[p.id]; });
     var pat = null;
     if (patternId) pat = patternById(patternId);
+    /* 삭제된 커스텀 진행을 오답 복습할 때는 문제에 저장해 둔 정의로 같은 진행을 재구성 */
+    if (!pat && patternId && snapshot && Array.isArray(snapshot.chords) && snapshot.chords.length) {
+      pat = { id: patternId, name: String(snapshot.name || ''), builtin: false, chords: snapshot.chords.map(cloneChord) };
+    }
     if (!pat) pat = pick(enabled.length ? enabled : pats);
     var kIdx;
     if (typeof fixedKeyIndex === 'number') kIdx = fixedKeyIndex;
@@ -3018,7 +3033,10 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
         aliases: patternAliases(pat)
       },
       signature: 'prog|' + pat.id,
-      desc: { patternId: pat.id, keyIndex: kIdx, octaveOffset: oct, octaveOffsets: octs.slice() }
+      desc: {
+        patternId: pat.id, keyIndex: kIdx, octaveOffset: oct, octaveOffsets: octs.slice(),
+        chords: pat.chords.map(cloneChord), name: name
+      }
     };
   }
 
@@ -3134,7 +3152,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 
   function buildFromDesc(entry) {
     var d = entry.desc || {};
-    if (entry.mode === 'progression') return buildProgressionQuestion(d.patternId, d.keyIndex, d.octaveOffset, Array.isArray(d.octaveOffsets) ? d.octaveOffsets : null);
+    if (entry.mode === 'progression') return buildProgressionQuestion(d.patternId, d.keyIndex, d.octaveOffset, Array.isArray(d.octaveOffsets) ? d.octaveOffsets : null, { chords: d.chords, name: d.name });
     if (entry.mode === 'triad') return buildTriadQuestion({ typeId: d.typeId, inversion: d.inversion, label: d.label, ko: d.ko, intervals: d.intervals, octaveOffset: d.octaveOffset });
     if (entry.mode === 'seventh') return buildSeventhQuestion({ typeId: d.typeId, label: d.label, ko: d.ko, intervals: d.intervals, octaveOffset: d.octaveOffset });
     return buildIntervalQuestion({ semitone: d.semitone, direction: d.direction, playback: d.playback, octaveOffset: d.octaveOffset });
@@ -3432,7 +3450,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 
   function wrongEntryView(w) {
     if (w.mode === 'progression' && w.desc && w.desc.patternId) {
-      var pat = patternById(w.desc.patternId);
+      var pat = progressionFromDesc(w.desc);
       if (pat) {
         return {
           answer: patternRoman(pat, notationStyle()),
@@ -4286,7 +4304,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
     renderWrongList();
     var q = session.question;
     if (q && q.mode === 'progression') {
-      var pat = patternById(q.patternId);
+      var pat = progressionFromDesc(q.desc);
       if (pat) {
         var st = notationStyle();
         q.patternRoman = patternRoman(pat, st);
@@ -4380,6 +4398,14 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
   function deleteCustomProgression(id) {
     var idx = state.settings.progression.custom.findIndex(function (c) { return c.id === id; });
     if (idx < 0) return;
+    /* 삭제 전에 기존 오답 노트 항목에도 진행 정의(코드 구성·이름)를 저장해 두어 같은 진행으로 복습할 수 있게 */
+    var removedPat = customPattern(state.settings.progression.custom[idx]);
+    (state.wrong || []).forEach(function (w) {
+      if (w && w.mode === 'progression' && w.desc && w.desc.patternId === id && !(Array.isArray(w.desc.chords) && w.desc.chords.length)) {
+        w.desc.chords = removedPat.chords.map(cloneChord);
+        w.desc.name = patternName(removedPat);
+      }
+    });
     state.settings.progression.custom.splice(idx, 1);
     delete state.settings.progression.enabled[id];
     if (enabledCount(state.settings.progression.enabled) < 2) {
@@ -5460,7 +5486,7 @@ grant select, insert, update, delete on public.app_docs to anon, authenticated;<
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js?v=13', { updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js?v=14', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 })();
